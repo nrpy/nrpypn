@@ -27,7 +27,7 @@ direction inputs do not automatically receive this orientation.
 Claim evidence:
 - Claim: With the shortcut vectors, the assembled Hamiltonian uses p1 = (-Pr, Pt, 0), p2 = (Pr, -Pt, 0), and inward-positive Pr; dr_dt denotes minus the separation velocity.
 - Role: descriptive behavior
-- Deciding authority: [PN_p_r.py](../../../nrpypn/PN_p_r.py), `PN_p_r.f_Htot_xyplane_binary.make_replacements` and `f_dr_dt`; [NRPyPN_shortcuts.py](../../../nrpypn/NRPyPN_shortcuts.py), derived direction and momentum vectors.
+- Deciding authority: [PN_p_r.py](../../../nrpypn/PN_p_r.py), `_plane_hamiltonian` and `PN_p_r.f_Htot_xyplane_binary`; [NRPyPN_shortcuts.py](../../../nrpypn/NRPyPN_shortcuts.py), derived direction and momentum vectors.
 - Corroboration: [quasicirc.py](../../../nrpypn/quasicirc.py), `main`, describes body 1 at positive x and assigns a negative x component to its inward momentum in the initial-data instructions.
 
 ### Circular derivative and flux balance
@@ -51,8 +51,28 @@ positive; the routine does not enforce positivity.
 Claim evidence:
 - Claim: f_dr_dt constructs the displayed circular derivative and flux ratio at fixed supplied masses and spins, leaving Pt substitution to evaluation and imposing no positivity check.
 - Role: descriptive behavior
-- Deciding authority: [PN_p_r.py](../../../nrpypn/PN_p_r.py), `PN_p_r.f_dr_dt`, assignments to `dHcirc_dr` and `self.dr_dt`.
+- Deciding authority: [PN_p_r.py](../../../nrpypn/PN_p_r.py), `_circular_balance` for the derivative terms and `PN_p_r.f_dr_dt` for their sum in the balance ratio.
 - Corroboration: [eval_p_t_and_p_r.py](../../../nrpypn/eval_p_t_and_p_r.py), `eval__P_t__and__P_r`, evaluates the tangential expression first and passes `nPt` to radial evaluation; [PN_dE_GW_dt_and_dM_dt.py](../../../nrpypn/PN_dE_GW_dt_and_dM_dt.py), `PN_dE_GW_dt_and_dM_dt.f_dE_GW_dt_and_dM_dt`, defines the numerator.
+
+### Numerical chirp
+
+Let $R=r/M$, $T=t/M$, and $W=M\Omega_\phi$ with fixed $M=m_1+m_2$.
+At zero radial momentum let $D=H_R+H_{P_t}p_t'(R)$, evaluated on the
+circular sequence. The combined signed flux is $F=\dot E_{\mathrm{GW}}+
+\dot M$ in units of $d(E/M)/dT$. The circular evaluator returns the inward
+speed $F/D$ and chirp $dW/dT=-W'(R)F/D$, with fixed spin angular momenta.
+It uses the 3.5PN circular momentum and frequency, the assembled plane
+Hamiltonian, and the implemented flux including the mass term. It evaluates
+the composed ratio without re-expansion. In the Newtonian limit the chirp is
+$(96/5)\eta W^{11/3}$. Formally re-expanding the nonspinning result in
+$x=W^{2/3}$ gives the relative 1PN term $-(743/336+11\eta/4)x$.
+[Evaluator](../../../nrpypn/eval_quasicircular_orbit.py) · [Radial drift](../../../nrpypn/PN_p_r.py) · [Blanchet, Eqs. (478)–(479)](https://arxiv.org/html/1310.1528#S3.EGx239)
+
+Claim evidence:
+- Claim: The circular evaluator uses the unexpanded signed flux divided by the along-sequence Hamiltonian derivative, and multiplies by the negative frequency slope for the chirp. Re-expansion at a common invariant frequency gives the nonspinning Newtonian and 1PN chirp coefficients.
+- Role: descriptive behavior
+- Deciding authority: [eval_quasicircular_orbit.py](../../../nrpypn/eval_quasicircular_orbit.py), `_circular_functions` and `eval_quasicircular_orbit`, and [PN_p_r.py](../../../nrpypn/PN_p_r.py), `_circular_balance`.
+- Corroboration: [Blanchet, Eqs. (478)–(479)](https://arxiv.org/html/1310.1528#S3.EGx239), differentiate t(x) to check the re-expanded nonspinning coefficients.
 
 ### Alternative based on Hamiltonian derivatives
 

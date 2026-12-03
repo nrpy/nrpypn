@@ -20,6 +20,13 @@
 | `raw/source-docs/nrpy-expression-validation.md` | Verbatim selected `compare_or_generate_trusted_results` and `output_trusted` definitions from NRPy's `nrpy/validate_expressions/validate_expressions.py` in the reference checkout. The preserved definitions establish the cited helper behavior, not behavior of every unpinned dependency release. | frozen | ingested |
 | `raw/source-docs/nrpy-expression-sampling.md` | Verbatim selected `convert_free_symbols_set_to_mpf_dict` definition from NRPy's `nrpy/validate_expressions/validate_expressions.py` in the reference checkout. Describes the preserved sample-selection implementation, not every unpinned dependency release. | frozen | ingested |
 
+## Published Derivations
+
+| Source | Content |
+| --- | --- |
+| `https://arxiv.org/html/1310.1528` | Blanchet, frequency-domain energy balance and nonspinning chirp. |
+| `https://arxiv.org/html/1810.00036v2` | Ramos-Buades, Husa and Pratten, conservative 1PN frequency response. |
+
 ## Repository Sources
 
 Exact repository paths provide provenance. Source dependencies and ingest scope
@@ -50,6 +57,8 @@ are recorded in [Source Map](../wiki/source-map.md).
 | `nrpypn/PN_Hamiltonian_SSS.py` | living |
 | `nrpypn/PN_MOmega.py` | living |
 | `nrpypn/PN_dE_GW_dt_and_dM_dt.py` | living |
+| `nrpypn/eval_quasicircular_orbit.py` | living |
+| `nrpypn/PN_small_eccentricity.py` | living |
 | `nrpypn/PN_p_r.py` | living |
 | `nrpypn/PN_p_t.py` | living |
 | `nrpypn/__init__.py` | living |

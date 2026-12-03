@@ -86,6 +86,44 @@ Claim evidence:
 - Deciding authority: [PN_p_r.py](../../../nrpypn/PN_p_r.py), `PN_p_r.f_dr_dt`; [eval_p_t_and_p_r.py](../../../nrpypn/eval_p_t_and_p_r.py), `eval__P_t__and__P_r`.
 - Corroboration: [NRPyPN_shortcuts.py](../../../nrpypn/NRPyPN_shortcuts.py), `num_eval`, substitutes `nPt` for `Pt` when the supplied value is truthy.
 
+### Nonspinning radial frequency and momentum response
+
+At fixed initial separation $R=r/M$, the conservative response uses
+$h=H/\mu$, $j=RP_t/\eta$, $w=-P_{\mathrm{in}}/\eta$, and $\eta=\mu/M$.
+Here both momenta are divided by $M$, $P_{\mathrm{in}}>0$ points
+inward, and the canonical time variable is $T=t/M$. On the circular
+solution $w=0$, $h_R=0$, the radial derivatives hold $j$ fixed. With
+$A=h_{RR}$, $G=h_{ww}$, and $L=h_{Rj}$, the radial frequency is
+$\kappa=\sqrt{AG}$. Expand all terms consistently through 1PN. This gives
+$M\Omega_\phi=R^{-3/2}[1+(\eta-3)/(2R)]$ and
+$M\Omega_r=R^{-3/2}[1+(\eta-9)/(2R)]$. Also check the separately
+expanded $AG=R^{-3}[1+(\eta-9)/R]$ for positive, resolved stiffness.
+[Nonspinning Hamiltonian](../../../nrpypn/PN_Hamiltonian_NS.py) · [Response derivation in Python](../../../nrpypn/PN_small_eccentricity.py)
+
+Claim evidence:
+- Claim: The implemented conservative 1PN radial frequency uses fixed canonical angular momentum and the circular root of the nonspinning Hamiltonian, with a separate positive, resolved test of the truncated squared frequency.
+- Role: descriptive behavior
+- Deciding authority: [PN_small_eccentricity.py](../../../nrpypn/PN_small_eccentricity.py), `_response_terms` and `eval_small_eccentricity_response`.
+- Corroboration: [Ramos-Buades et al., Sec. III](https://arxiv.org/html/1810.00036v2#S3), Eqs. (25)–(26) and (34)–(35) give the periastron advance.
+
+For raw $M\Omega$ residual coefficients at the initial epoch, the forward
+cosine and sine gains are $R L^2/(\eta A)$ and $-LG/(\eta\kappa)$.
+Their strict 1PN values are $4[1+3(\eta-1)/(2R)]/(\eta R)$ and
+$2[1+(\eta-5)/(2R)]/(\eta R)$. The additive correction multiplies
+each observed-minus-secular coefficient by the negative of the separately
+expanded inverse. In this raw frequency convention the canonical radial
+gain differs at 1PN from the direct reading of Eq. (70) with its Newtonian
+reference frequency. Applying Eqs. (32)–(33) and (41)–(42) and converting
+the coordinate speed with $\delta(dR/dT)=G\delta w$ gives the canonical
+gain. The derivation assumes small perturbations in the nonspinning weak
+field. [Response derivation in Python](../../../nrpypn/PN_small_eccentricity.py) · [Ramos-Buades et al., Sec. III](https://arxiv.org/html/1810.00036v2#S3)
+
+Claim evidence:
+- Claim: The forward gain maps a tangential momentum change to the cosine coefficient and an inward radial change to the sine coefficient. The additives to cancel these coefficients use the separately expanded inverse gains with a minus sign.
+- Role: descriptive behavior
+- Deciding authority: [PN_small_eccentricity.py](../../../nrpypn/PN_small_eccentricity.py), `_response_terms` and `small_eccentricity_correction`.
+- Corroboration: [Ramos-Buades et al., Sec. III](https://arxiv.org/html/1810.00036v2#S3), Eqs. (32)–(33) and (41)–(42) with the 1PN canonical-to-velocity conversion support the raw radial coefficient.
+
 ## Sources
 
 - [PN_p_t.py](../../../nrpypn/PN_p_t.py) — `PN_p_t.__init__`, `p_t__a_2_thru_a_4`, `p_t__a_5_thru_a_6`, `p_t__a_7`, and `f_p_t`.

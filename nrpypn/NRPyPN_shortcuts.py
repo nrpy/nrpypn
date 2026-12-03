@@ -13,7 +13,10 @@ num_eval(expr): Numerically evaluates NRPyPN expressions
 Author:  Zachariah B. Etienne
          zachetie **at** gmail **dot* com
 """
-from typing import List, cast, Optional
+
+from math import isfinite
+from numbers import Complex, Real
+from typing import List, cast, Optional, Tuple
 import sympy as sp  # SymPy: The Python computer algebra package upon which NRPy+ depends
 import nrpy.indexedexp as ixp  # NRPy+: Symbolic indexed expression (e.g., tensors, vectors, etc.) support
 
@@ -51,6 +54,36 @@ for _ in range(3):
     n21U[_] = -nU[_]
     p1U[_] = +pU[_]
     p2U[_] = -pU[_]
+
+
+def _finite_float(value: float, name: str) -> float:
+    """Convert a real input to a finite float and name the failing quantity."""
+    if isinstance(value, (str, bytes, bool)) or (
+        isinstance(value, Complex) and not isinstance(value, Real)
+    ):
+        raise ValueError(f"{name} must be real and finite")
+    try:
+        result = float(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(f"{name} must be real and finite") from exc
+    if not isfinite(result):
+        raise ValueError(f"{name} must be real and finite")
+    return result
+
+
+def _normalized_orbit(qmassratio: float, r_over_m: float) -> Tuple[float, float, float]:
+    """Return both normalized masses and the positive separation."""
+    mass_ratio = _finite_float(qmassratio, "qmassratio")
+    radius = _finite_float(r_over_m, "r_over_m")
+    if mass_ratio < 1.0:
+        raise ValueError("qmassratio must be at least one")
+    if radius <= 0.0:
+        raise ValueError("r_over_m must be positive")
+    mass1 = 1.0 / (1.0 + mass_ratio)
+    mass2 = mass_ratio / (1.0 + mass_ratio)
+    if mass1 * mass2 <= 0.0:
+        raise ValueError("symmetric mass ratio must be positive")
+    return mass1, mass2, radius
 
 
 # Step 2.a: Define dot and cross product of vectors
