@@ -32,8 +32,11 @@ Load relevant routes and skills only. Skip cross-model review unless explicitly
 requested; never ask whether to run it. Requested paired review uses
 `.agents/skills/dialectic/SKILL.md`; requested trialectic review uses
 `.agents/skills/trialectic/SKILL.md`. Read the selected skill and
-`.agents/review-protocol.md`. Merely mentioning, auditing, or editing a review
-skill does not activate it. Spawn parallel workers only with explicit user or
+`.agents/review-protocol.md`. A requested Borda panel ("use borda") uses
+`.agents/skills/borda/SKILL.md`: ask for a missing task or agent count `N` and
+infer the output filename. The skill imposes no naming restrictions; repository
+filename rules still apply. Merely mentioning, auditing, or editing a review skill
+does not activate it. Spawn parallel workers only with explicit user or
 applicable instruction authorization; never simulate independent agents.
 
 Review subsequent deltas, unresolved findings, and affected code/docs dependencies,
@@ -76,8 +79,9 @@ clause when it blocks completion, distinguishing it from your interpretation.
 | Add sources or maintain KB pages | [Workflows](wiki/workflows.md) |
 
 The project `README.md` remains the package introduction. The development
-guide `.agents/README.md` retains NRPyPN scientific and execution rules; it is not a second KB root. A nested `nrpy-main/` checkout is reference
-material, not part of the NRPyPN discovery or execution scope. Its implementation
+guide `.agents/README.md` retains NRPyPN scientific and execution rules; it is not
+a second KB root. A nested NRPy checkout such as `nrpy/` or `nrpy-main/` is
+reference material, not part of the NRPyPN discovery or execution scope. Its implementation
 facts must not be imported as NRPyPN facts.
 
 ## Human-Facing Language
@@ -159,9 +163,10 @@ Use Black and strict mypy with `--allow-untyped-calls` as described by
 [Validation](wiki/validation/index.md). Preserve declared Python compatibility.
 Inspect effects first; run generators, builds, reference updates, installation,
 and blanket formatters only in an isolated intended-change copy or worktree with
-owned output and cache. Do not execute the recursive standalone script blindly
-or delete a shared cache. Available scoped commands must uphold the inherited
-checks when an upstream wrapper is absent; do not invent a wrapper dependency.
+owned output and cache. Do not execute the recursive
+`.github/full_nrpy_local_ci.sh` blindly or delete a shared cache. Available
+scoped commands must uphold the inherited checks when an upstream wrapper is
+absent; do not invent a wrapper dependency.
 
 ## KB Checker And Coordination Scope
 

@@ -1,6 +1,6 @@
 # NRPyPN Agent Guide
 
-This repository is `nrpy/nrpypn`: SymPy implementations of post-Newtonian
+This is the GitHub repository `nrpy/nrpypn`: SymPy implementations of post-Newtonian
 Hamiltonians, orbital frequency, energy and mass fluxes, and tangential and radial
 momenta for quasicircular binary black hole initial data. Start with the root
 [knowledge base](../AGENTS.md), follow its branch routers to the sourced pages,
@@ -25,11 +25,14 @@ When requested, use [dialectic](skills/dialectic/SKILL.md) for two independent
 reviewers or [trialectic](skills/trialectic/SKILL.md) for three. Invoke explicitly
 with `$dialectic` (`use di`) or `$trialectic` (`use tri`). Read the selected
 skill and [shared review protocol](review-protocol.md); do not simulate independent
-reviewers in one context. Other changes still need appropriate verification.
+reviewers in one context. A requested Borda panel (`$borda`, `use borda`) follows
+the self-contained [borda skill](skills/borda/SKILL.md) instead of the shared
+protocol. Other changes still need appropriate verification.
 
-Discover the repository root from the working tree. A sibling or nested
-`nrpy-main/` checkout, when present, is dependency reference material, not the
-NRPyPN source tree. Its instructions govern its files, not this repository.
+Discover the repository root from the working tree. A sibling or nested NRPy
+checkout such as `nrpy/` or `nrpy-main/`, when present, is dependency reference
+material, not the NRPyPN source tree. Its instructions govern its files, not this
+repository.
 Scope file discovery and checks to NRPyPN so reference checkouts are not swept into
 tests, packaging, or edits.
 
@@ -45,7 +48,7 @@ tests, packaging, or edits.
 | [`eval_p_t_and_p_r.py`](../nrpypn/eval_p_t_and_p_r.py), [`quasicirc.py`](../nrpypn/quasicirc.py) | Public numerical evaluator, trusted physical cases, and command-line interface. |
 | [`nrpypn/tests/`](../nrpypn/tests/) | Stored high-precision expression results; these are reference data, not a pytest suite. |
 | [`setup.py`](../setup.py), [`requirements.txt`](../requirements.txt), [`MANIFEST.in`](../MANIFEST.in), [`release.txt`](../nrpypn/release.txt), [`py.typed`](../nrpypn/py.typed) | Installation, dependencies, version, and distributed typing information. |
-| [CI workflow](../.github/workflows/main.yml), [standalone script](../.github/standalone_bash_script.sh), [Pylint configuration](../.pylintrc), [Python 3.6 configuration](../.pylintrc_python36) | Existing execution, formatting, typing, and lint checks. Inspect command effects before running scripts. |
+| [CI workflow](../.github/workflows/main.yml), [single-file static analysis](../.github/single_file_static_analysis.sh), [full local CI driver](../.github/full_nrpy_local_ci.sh), [coding style](../coding_style.md), [Pylint configuration](../.pylintrc), [Python 3.6 configuration](../.pylintrc_python36) | Existing execution, formatting, typing, and lint checks, and the NRPy coding style. Inspect command effects before running scripts. |
 
 The `nrpy` package supplies indexed-expression helpers and expression validation.
 Do not import NRPy's infrastructure or generated C projects into an NRPyPN task
@@ -117,8 +120,9 @@ its doctests and expression comparisons where provided), Black, strict mypy with
 `--allow-untyped-calls`, and Pylint using the repository configuration. New
 handwritten Python files require **10.00/10.00**; existing handwritten files must
 not regress from their pre-change score, including a grandfathered score at or
-below `9.5`. The standalone script's configured floor of `9.5` does not lower
-these requirements. Inspect diagnostics as well as the score. Preserve the declared
+below `9.5`. The configured floors of `9.91` in
+`.github/single_file_static_analysis.sh` and `9.5` in CI do not lower these
+requirements. Inspect diagnostics as well as the score. Preserve the declared
 Python 3.6+ compatibility and CI's Python 3.6.7 exception for Black/mypy; use
 `.pylintrc_python36` for that interpreter. Report unavailable interpreters or tools
 as missing checks, not as passes.
@@ -133,6 +137,19 @@ python -m black --check "$changed_file"
 PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}" python -m mypy --strict --pretty --allow-untyped-calls "$changed_file"
 PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}" python -m pylint --rcfile=.pylintrc "$changed_file"
 ```
+
+[`coding_style.md`](../coding_style.md) also asks for
+`.github/single_file_static_analysis.sh "$changed_file"` on each modified handwritten
+Python file; run it as well. Run it from the root of the isolated copy with
+`PYTHONPATH` set to that root, as above: besides Black, mypy, and Pylint, it runs
+isort, pydocstyle, darglint, and `python3 "$changed_file"`, which executes the module
+and can write reference data and tool caches. Without that `PYTHONPATH`, sibling
+imports can resolve to an installed `nrpypn` instead of the copy. The script applies
+`.pylintrc` and its `9.91` floor on every interpreter, so judge legacy-Python and
+grandfathered scores by the rules above.
+Its isort, pydocstyle, and darglint steps have no NRPyPN configuration and can
+fail on unchanged code; compare their results with the pre-change file, report
+pre-existing failures, and do not reformat unrelated code to clear them.
 
 `DOCTEST_MODE=1` is the CI convention; it does not disable reference-data writes.
 The PN modules call `compare_or_generate_trusted_results`, which can create missing
@@ -160,11 +177,16 @@ python -m nrpypn.quasicirc --help
 python -m nrpypn.quasicirc 1 12 0 0 0 0 0 0
 ```
 
-The standalone CI script removes `~/.cache/nrpy`, installs packages, and recursively
-discovers Python files. Do not run it blindly in a shared tree or with a nested
-reference checkout. Use scoped commands and owned output/cache directories.
-Run generators, reference updates, blanket formatters, and packaging in isolation;
-inspect outputs before applying authorized changes. Do not clean shared caches.
+The full local CI driver `.github/full_nrpy_local_ci.sh` deletes `~/.cache/nrpy`
+and installs packages into the active environment. It then installs
+`requirements-dev.txt`, which NRPyPN does not provide, so here it stops with an
+error after those changes. Its later steps would write `python_files.txt`,
+recursively check discovered Python files, including a nested reference checkout,
+and run NRPy example scripts that NRPyPN lacks. Do not run it blindly in a shared tree or
+with a nested reference checkout. Use scoped commands and owned output/cache
+directories. Run generators, reference updates, blanket formatters, and packaging
+in isolation; inspect outputs before applying authorized changes. Do not clean
+shared caches.
 
 Do not modify `.github/workflows/main.yml` unless the user explicitly authorizes
 that exact file in the current request. General requests for tests or validation

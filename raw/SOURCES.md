@@ -41,6 +41,7 @@ are recorded in [Source Map](../wiki/source-map.md).
 | `tools/test_kb_lint.py` | living |
 | `.agents/README.md` | living |
 | `.agents/review-protocol.md` | living |
+| `.agents/skills/borda/SKILL.md` | living |
 | `.agents/skills/dialectic/SKILL.md` | living |
 | `.agents/skills/trialectic/SKILL.md` | living |
 | `nrpypn/NRPyPN_shortcuts.py` | living |
