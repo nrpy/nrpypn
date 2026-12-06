@@ -21,11 +21,7 @@ to `setup`. `read_requirements_file` reads `requirements.txt` with
 requests `sympy`, `black`, and `nrpy` without version constraints. Black is
 therefore included in the declared installation dependencies.
 
-Claim evidence:
-- Claim: Package setup declares Python `>=3.6` and unpinned installation dependencies `sympy`, `black`, and `nrpy`; these are declarations rather than proof that every dependency combination installs or runs.
-- Role: descriptive behavior
-- Deciding authority: [setup.py](../../setup.py), `check_python_version`, `read_requirements_file`, and the `setup` call's `python_requires` and `install_requires`; [requirements.txt](../../requirements.txt), dependency entries.
-- Corroboration: none available for successful execution across dependency combinations; package declarations alone cannot supply that evidence.
+Evidence (descriptive behavior): `setup.py::check_python_version`; `requirements.txt`.
 
 The README's `Installation instructions` gives Python 3.6+, SymPy 1.2+,
 and NRPy+ 2.0+ as prerequisites. Its package guidance is more specific about
@@ -35,11 +31,7 @@ asked to install; use the README to identify the documented prerequisites.
 Do not describe those README lower bounds as enforced dependency pins or as
 verified runtime compatibility.
 
-Claim evidence:
-- Claim: The README recommends Python 3.6+, SymPy 1.2+, and NRPy+ 2.0+, while the installation metadata requests unpinned `sympy`, `black`, and `nrpy`; the README lower bounds are not encoded in `install_requires`.
-- Role: descriptive behavior
-- Deciding authority: [setup.py](../../setup.py), `read_requirements_file` and `setup(install_requires=requirements)`; [requirements.txt](../../requirements.txt), dependency entries; [README.md](../../README.md), `## Installation instructions`, for the stated guidance.
-- Corroboration: none available; the comparison is between the defining package inputs and their accompanying installation instructions, not a compatibility test.
+Evidence (descriptive behavior): `setup.py::read_requirements_file`; `requirements.txt`; `README.md::Installation instructions`.
 
 ### Installation Commands
 
@@ -53,11 +45,7 @@ pip install nrpypn
 python3 -m nrpypn.quasicirc
 ```
 
-Claim evidence:
-- Claim: The documented package-index route creates and activates a virtual environment, installs `nrpypn` with pip, and invokes `nrpypn.quasicirc`; this is an instruction sequence, not recorded evidence of a successful install or calculation.
-- Role: descriptive behavior
-- Deciding authority: [README.md](../../README.md), `### Quick Install from the Command Line (Bash Shell)`.
-- Corroboration: [quasicirc.py](../../nrpypn/quasicirc.py), `if __name__ == "__main__"`, calls `main` for module execution.
+Evidence (descriptive behavior): `README.md::Quick Install from the Command Line (Bash Shell)`; corroboration: `nrpypn/quasicirc.py::main`.
 
 For installation from a local source checkout, the `setup.py` module
 docstring specifies `pip install .` from the directory containing
@@ -65,11 +53,7 @@ docstring specifies `pip install .` from the directory containing
 release. Resolution of dependencies and execution of the installed package
 still require separate checks.
 
-Claim evidence:
-- Claim: The source-checkout installation instruction is `pip install .` from the repository root containing `setup.py`; it does not itself demonstrate dependency compatibility or successful numerical evaluation.
-- Role: descriptive behavior
-- Deciding authority: [setup.py](../../setup.py), installation instruction in the module docstring and the guarded `setup` call.
-- Corroboration: [MANIFEST.in](../../MANIFEST.in), `include requirements.txt` and `include nrpypn/release.txt`, identifies source-distribution inputs read by setup.
+Evidence (descriptive behavior): `setup.py::setup`; corroboration: `MANIFEST.in`.
 
 ### Package Metadata and Included Data
 
@@ -82,11 +66,7 @@ such line is found. `package_data` requests the `nrpypn/py.typed` marker.
 `nrpypn/release.txt` in the source distribution. These statements describe
 the build inputs and inclusion rules, not inspected distribution contents.
 
-Claim evidence:
-- Claim: Setup discovers packages, reads version information from `nrpypn/release.txt`, and requests inclusion of `py.typed`; the manifest explicitly includes the requirements and release files in the source distribution, without proving the contents of a built distribution.
-- Role: descriptive behavior
-- Deciding authority: [setup.py](../../setup.py), `get_nrpypn_version` and the `setup` call's `name`, `packages`, `version`, and `package_data`; [MANIFEST.in](../../MANIFEST.in), `include` directives.
-- Corroboration: [release.txt](../../nrpypn/release.txt), `version` assignment; [py.typed](../../nrpypn/py.typed), package typing marker.
+Evidence (descriptive behavior): `setup.py::get_nrpypn_version`; `MANIFEST.in`; corroboration: `nrpypn/release.txt`, `nrpypn/py.typed`.
 
 ### Module Invocation and Imports
 
@@ -96,11 +76,7 @@ empty, so import the numerical function from
 `nrpypn.eval_p_t_and_p_r`, as shown in
 [Numerical Evaluation](../usage/numerical-evaluation.md).
 
-Claim evidence:
-- Claim: Setup declares no console-script entry point, `nrpypn.__init__` re-exports no API, and the documented CLI is the `nrpypn.quasicirc` module.
-- Role: descriptive behavior
-- Deciding authority: [setup.py](../../setup.py), complete `setup` keyword list; [__init__.py](../../nrpypn/__init__.py), empty package initializer; [README.md](../../README.md), `### Quick Install from the Command Line (Bash Shell)`.
-- Corroboration: [quasicirc.py](../../nrpypn/quasicirc.py), import of `eval__P_t__and__P_r` and its `__main__` block.
+Evidence (descriptive behavior): `setup.py::setup`; `nrpypn/__init__.py`; `README.md::Quick Install from the Command Line (Bash Shell)`; corroboration: `nrpypn/quasicirc.py::eval__P_t__and__P_r`.
 
 ## Sources
 
@@ -115,7 +91,6 @@ Claim evidence:
 
 ## See Also
 
-- Parent: [Architecture](index.md)
 - See also: [Calculation Overview](overview.md)
 - Example: [Numerical Evaluation](../usage/numerical-evaluation.md)
 - Example: [Command Line and TwoPunctures](../usage/command-line-and-twopunctures.md)

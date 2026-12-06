@@ -1,4 +1,6 @@
 """
+Spin-orbit post-Newtonian Hamiltonian terms through 3.5PN order.
+
 As documented in the NRPyPN notebook
 PN-Hamiltonian-Spin-Orbit.ipynb, this Python script
 generates spin-orbit coupling pieces of the
@@ -8,13 +10,15 @@ including 3.5PN order.
 Author:  Zachariah B. Etienne
          zachetie **at** gmail **dot* com
 """
-from typing import List, cast
-import sympy as sp
+
+from typing import List
+
 import nrpy.indexedexp as ixp  # NRPy+: Symbolic indexed expression (e.g., tensors, vectors, etc.) support
 import nrpy.validate_expressions.validate_expressions as ve
+import sympy as sp
 
 # NRPyPN: shortcuts for e.g., vector operations
-from nrpypn.NRPyPN_shortcuts import div, dot, cross
+from nrpypn.NRPyPN_shortcuts import cross, div, dot
 
 
 class PN_Hamiltonian_SO:
@@ -24,7 +28,7 @@ class PN_Hamiltonian_SO:
     The Hamiltonians are calculated up to 3.5PN order based on Damour, Jaranowski, and Schäfer (2008).
     Reference: https://arxiv.org/abs/0711.1048
 
-    Attributes:
+    Stored expressions:
     H_SO_1p5PN : sympy.Expr
         1.5PN Hamiltonian term
     H_SO_2p5PN : sympy.Expr
@@ -76,9 +80,19 @@ class PN_Hamiltonian_SO:
         r12: sp.Expr,
     ) -> None:
         """
-        1.5PN spin-orbit coupling term, from Eq. 4.11a of
-           Damour, Jaranowski, and Schäfer (2008)
-             https://arxiv.org/abs/0711.1048
+        Compute the 1.5PN spin-orbit term H_SO_1p5PN from Eq. 4.11a of Damour, Jaranowski, and Schäfer (2008).
+
+        https://arxiv.org/abs/0711.1048
+
+        :param m1: Mass of the first object
+        :param m2: Mass of the second object
+        :param n12U: Unit vector (x1 - x2)/r12, from object 2 to object 1
+        :param n21U: Unit vector (x2 - x1)/r12, from object 1 to object 2
+        :param S1U: Spin vector of object 1
+        :param S2U: Spin vector of object 2
+        :param p1U: Momentum vector of object 1
+        :param p2U: Momentum vector of object 2
+        :param r12: Scalar distance between object 1 and object 2
         """
 
         def f_Omega1(
@@ -89,7 +103,17 @@ class PN_Hamiltonian_SO:
             p2U: List[sp.Expr],
             r12: sp.Expr,
         ) -> List[sp.Expr]:
-            """Compute Omega vector"""
+            """
+            Compute the 1.5PN Omega vector of one object.
+
+            :param m1: Mass of the object whose Omega vector is computed
+            :param m2: Mass of the other object
+            :param n12U: Unit vector from the other object to this object
+            :param p1U: Momentum vector of this object
+            :param p2U: Momentum vector of the other object
+            :param r12: Scalar distance between the two objects
+            :return: 1.5PN Omega vector of this object, which multiplies its spin in H_SO_1p5PN
+            """
             Omega1 = ixp.zerorank1()
             for i in range(3):
                 Omega1[i] = (
@@ -117,9 +141,19 @@ class PN_Hamiltonian_SO:
         r12: sp.Expr,
     ) -> None:
         """
-        2.5PN spin-orbit coupling term, from Eq. 4.11b of
-           Damour, Jaranowski, and Schäfer (2008)
-             https://arxiv.org/abs/0711.1048
+        Compute the 2.5PN spin-orbit term H_SO_2p5PN from Eq. 4.11b of Damour, Jaranowski, and Schäfer (2008).
+
+        https://arxiv.org/abs/0711.1048
+
+        :param m1: Mass of the first object
+        :param m2: Mass of the second object
+        :param n12U: Unit vector (x1 - x2)/r12, from object 2 to object 1
+        :param n21U: Unit vector (x2 - x1)/r12, from object 1 to object 2
+        :param S1U: Spin vector of object 1
+        :param S2U: Spin vector of object 2
+        :param p1U: Momentum vector of object 1
+        :param p2U: Momentum vector of object 2
+        :param r12: Scalar distance between object 1 and object 2
         """
 
         def f_Omega_SO_2p5PN(
@@ -130,7 +164,17 @@ class PN_Hamiltonian_SO:
             p2U: List[sp.Expr],
             r12: sp.Expr,
         ) -> List[sp.Expr]:
-            """Compute Omega vector"""
+            """
+            Compute the 2.5PN Omega vector of one object.
+
+            :param m1: Mass of the object whose Omega vector is computed
+            :param m2: Mass of the other object
+            :param n12U: Unit vector from the other object to this object
+            :param p1U: Momentum vector of this object
+            :param p2U: Momentum vector of the other object
+            :param r12: Scalar distance between the two objects
+            :return: 2.5PN Omega vector of this object, which multiplies its spin in H_SO_2p5PN
+            """
             Omega1 = ixp.zerorank1()
             # fmt: off
             for i in range(3):
@@ -164,8 +208,17 @@ class PN_Hamiltonian_SO:
         p2U: List[sp.Expr],
         r12: sp.Expr,
     ) -> List[sp.Expr]:
-        """3.5PN H_SO:  Omega_1, part 1:"""
+        """
+        Compute part 1 of the 3.5PN spin-orbit Omega vector of one object.
 
+        :param m1: Mass of the object whose Omega vector is computed
+        :param m2: Mass of the other object
+        :param n12U: Unit vector from the other object to this object
+        :param p1U: Momentum vector of this object
+        :param p2U: Momentum vector of the other object
+        :param r12: Scalar distance between the two objects
+        :return: Part 1 of the 3.5PN Omega vector of this object
+        """
         Omega1 = ixp.zerorank1()
         # fmt: off
         for i in range(3):
@@ -192,7 +245,17 @@ class PN_Hamiltonian_SO:
         p2U: List[sp.Expr],
         r12: sp.Expr,
     ) -> List[sp.Expr]:
-        """3.5PN H_SO:  Omega_1, part 2:"""
+        """
+        Compute part 2 of the 3.5PN spin-orbit Omega vector of one object.
+
+        :param m1: Mass of the object whose Omega vector is computed
+        :param m2: Mass of the other object
+        :param n12U: Unit vector from the other object to this object
+        :param p1U: Momentum vector of this object
+        :param p2U: Momentum vector of the other object
+        :param r12: Scalar distance between the two objects
+        :return: Part 2 of the 3.5PN Omega vector of this object
+        """
         Omega1 = ixp.zerorank1()
         # fmt: off
         for i in range(3):
@@ -218,7 +281,7 @@ class PN_Hamiltonian_SO:
         r12: sp.Expr,
     ) -> List[sp.Expr]:
         """
-        3.5PN H_SO:  Omega_1, part 3:
+        Compute part 3 of the 3.5PN spin-orbit Omega vector of one object.
 
         The bracket ends with +(n12.p2)(p2.p2)/(m1 m2^3), as printed in all versions of
         Hartung and Steinhoff (2011), https://arxiv.org/abs/1104.3079. History of the discrepancy:
@@ -228,6 +291,14 @@ class PN_Hamiltonian_SO:
         (p1 x p2) vanishes, so the difference was not detected. NRPyPN 2.0.1 inherited the
         omission. The term is proportional to (p1 x p2) and vanishes in the centre-of-mass
         frame, so p_t, M*Omega and p_r are unchanged.
+
+        :param m1: Mass of the object whose Omega vector is computed
+        :param m2: Mass of the other object
+        :param n12U: Unit vector from the other object to this object
+        :param p1U: Momentum vector of this object
+        :param p2U: Momentum vector of the other object
+        :param r12: Scalar distance between the two objects
+        :return: Part 3 of the 3.5PN Omega vector of this object
         """
         Omega1 = ixp.zerorank1()
         # fmt: off
@@ -250,7 +321,17 @@ class PN_Hamiltonian_SO:
         p2U: List[sp.Expr],
         r12: sp.Expr,
     ) -> List[sp.Expr]:
-        """3.5PN H_SO:  Omega_1, part 4:"""
+        """
+        Compute part 4 of the 3.5PN spin-orbit Omega vector of one object.
+
+        :param m1: Mass of the object whose Omega vector is computed
+        :param m2: Mass of the other object
+        :param n12U: Unit vector from the other object to this object
+        :param p1U: Momentum vector of this object
+        :param p2U: Momentum vector of the other object
+        :param r12: Scalar distance between the two objects
+        :return: Part 4 of the 3.5PN Omega vector of this object
+        """
         Omega1 = ixp.zerorank1()
         # fmt: off
         for i in range(3):
@@ -272,7 +353,17 @@ class PN_Hamiltonian_SO:
         p2U: List[sp.Expr],
         r12: sp.Expr,
     ) -> List[sp.Expr]:
-        """3.5PN H_SO:  Omega_1, part 5:"""
+        """
+        Compute part 5 of the 3.5PN spin-orbit Omega vector of one object.
+
+        :param m1: Mass of the object whose Omega vector is computed
+        :param m2: Mass of the other object
+        :param n12U: Unit vector from the other object to this object
+        :param p1U: Momentum vector of this object
+        :param p2U: Momentum vector of the other object
+        :param r12: Scalar distance between the two objects
+        :return: Part 5 of the 3.5PN Omega vector of this object
+        """
         Omega1 = ixp.zerorank1()
         # fmt: off
         for i in range(3):
@@ -294,7 +385,17 @@ class PN_Hamiltonian_SO:
         p2U: List[sp.Expr],
         r12: sp.Expr,
     ) -> List[sp.Expr]:
-        """3.5PN H_SO:  Omega_1, part 6:"""
+        """
+        Compute part 6 of the 3.5PN spin-orbit Omega vector of one object.
+
+        :param m1: Mass of the object whose Omega vector is computed
+        :param m2: Mass of the other object
+        :param n12U: Unit vector from the other object to this object
+        :param p1U: Momentum vector of this object
+        :param p2U: Momentum vector of the other object
+        :param r12: Scalar distance between the two objects
+        :return: Part 6 of the 3.5PN Omega vector of this object
+        """
         Omega1 = ixp.zerorank1()
         # fmt: off
         for i in range(3):
@@ -311,7 +412,17 @@ class PN_Hamiltonian_SO:
         p2U: List[sp.Expr],
         r12: sp.Expr,
     ) -> List[sp.Expr]:
-        """3.5PN H_SO:  Omega_1, part 7:"""
+        """
+        Compute part 7 of the 3.5PN spin-orbit Omega vector of one object.
+
+        :param m1: Mass of the object whose Omega vector is computed
+        :param m2: Mass of the other object
+        :param n12U: Unit vector from the other object to this object
+        :param p1U: Momentum vector of this object
+        :param p2U: Momentum vector of the other object
+        :param r12: Scalar distance between the two objects
+        :return: Part 7 of the 3.5PN Omega vector of this object
+        """
         Omega1 = ixp.zerorank1()
         # fmt: off
         for i in range(3):
@@ -333,13 +444,23 @@ class PN_Hamiltonian_SO:
         r12: sp.Expr,
     ) -> None:
         """
-        3.5PN spin-orbit coupling term, from Eq. 5 of
-        Hartung and Steinhoff (2011)
+        Compute the 3.5PN spin-orbit term H_SO_3p5PN from Eq. 5 of Hartung and Steinhoff (2011).
+
         https://arxiv.org/abs/1104.3079
 
-        3.5PN H_SO: Combining all the above Omega terms
-        into the full 3.5PN S-O Hamiltonian
-        expression
+        Combine all the above Omega parts
+        into the full 3.5PN spin-orbit Hamiltonian
+        expression.
+
+        :param m1: Mass of the first object
+        :param m2: Mass of the second object
+        :param n12U: Unit vector (x1 - x2)/r12, from object 2 to object 1
+        :param n21U: Unit vector (x2 - x1)/r12, from object 1 to object 2
+        :param S1U: Spin vector of object 1
+        :param S2U: Spin vector of object 2
+        :param p1U: Momentum vector of object 1
+        :param p2U: Momentum vector of object 2
+        :param r12: Scalar distance between object 1 and object 2
         """
         Omega1_3p5PNU = ixp.zerorank1()
         Omega2_3p5PNU = ixp.zerorank1()
@@ -404,13 +525,13 @@ if __name__ == "__main__":
         print(f"Doctest passed: All {results.attempted} test(s) passed")
 
     in_m1, in_m2, in_r12 = sp.symbols("m1 m2 r12")
-    in_n12U: List[sp.Expr] = cast(List[sp.Expr], ixp.declarerank1("n12U"))
-    in_n21U: List[sp.Expr] = cast(List[sp.Expr], ixp.declarerank1("n21U"))
-    in_S1U: List[sp.Expr] = cast(List[sp.Expr], ixp.declarerank1("S1U"))
-    in_S2U: List[sp.Expr] = cast(List[sp.Expr], ixp.declarerank1("S2U"))
-    in_p1U: List[sp.Expr] = cast(List[sp.Expr], ixp.declarerank1("p1U"))
-    in_p2U: List[sp.Expr] = cast(List[sp.Expr], ixp.declarerank1("p2U"))
-    in_nU: List[sp.Expr] = cast(List[sp.Expr], ixp.declarerank1("nU"))
+    in_n12U: List[sp.Expr] = ixp.declarerank1("n12U")
+    in_n21U: List[sp.Expr] = ixp.declarerank1("n21U")
+    in_S1U: List[sp.Expr] = ixp.declarerank1("S1U")
+    in_S2U: List[sp.Expr] = ixp.declarerank1("S2U")
+    in_p1U: List[sp.Expr] = ixp.declarerank1("p1U")
+    in_p2U: List[sp.Expr] = ixp.declarerank1("p2U")
+    in_nU: List[sp.Expr] = ixp.declarerank1("nU")
     non_spinning_Hamiltonian = PN_Hamiltonian_SO(
         in_m1, in_m2, in_n12U, in_n21U, in_S1U, in_S2U, in_p1U, in_p2U, in_r12
     )

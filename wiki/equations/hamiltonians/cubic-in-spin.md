@@ -22,11 +22,7 @@ This classification is the repository's stated interpretation; references
 in its docstrings are bibliographic attributions rather than independent
 verification of the derivation.
 
-Claim evidence:
-- Claim: H_SSS_3PN is the retained identifier for the leading cubic-spin expression, which the defining docstrings classify as 3.5PN for rapidly rotating bodies.
-- Role: descriptive behavior
-- Deciding authority: [PN_Hamiltonian_SSS.py](../../../nrpypn/PN_Hamiltonian_SSS.py), module docstring, `PN_Hamiltonian_SSS` class docstring, `__init__`, and `f_H_SSS_3PN`.
-- Corroboration: none available for an independent scientific PN classification; the repeated docstrings belong to the same defining source and are not independent derivations.
+Evidence (descriptive behavior): `nrpypn/PN_Hamiltonian_SSS.py::PN_Hamiltonian_SSS`.
 
 ### Coefficient and body exchange
 
@@ -49,11 +45,7 @@ transcriptions of that factor. Code establishes which expression is used
 here; the docstring's account of the cited equations does not itself
 establish which printed derivation is correct.
 
-Claim evidence:
-- Claim: The implemented per-body m1/m2 block has coefficient -9/4 before its common denominator, and the total expression adds the body-exchanged contribution; the earlier -3/2 coefficient is reported by the docstring.
-- Role: descriptive behavior
-- Deciding authority: [PN_Hamiltonian_SSS.py](../../../nrpypn/PN_Hamiltonian_SSS.py), `PN_Hamiltonian_SSS.f_H_SSS_3PN.f_H_SSS_3PN_pt`, final `H_SSS_3PN` assignment, and class docstring.
-- Corroboration: [README.md](../../../README.md), `Validation`, identifies the cubic-spin coefficient and dependent orbital expressions as corrected. It is a separate repository account, not independent scientific authority for the coefficient.
+Evidence (descriptive behavior): `nrpypn/PN_Hamiltonian_SSS.py::PN_Hamiltonian_SSS.f_H_SSS_3PN.f_H_SSS_3PN_pt`; corroboration: `README.md::Validation`.
 
 The class docstring separately reports that Hergt and Schaefer,
 arXiv:0809.2208, Eq. 2.13 prints prefactor `3*m2/(4*m1)` where
@@ -63,11 +55,7 @@ grouping history above. Equal-mass comparisons cannot distinguish those
 reciprocal ratios. The publications have not been independently checked here;
 this page preserves the module's account rather than confirming a printed error.
 
-Claim evidence:
-- Claim: The cubic-spin class docstring reports a separate reciprocal mass-prefactor warning for Hergt and Schaefer Eq. 2.13, comparing printed 3*m2/(4*m1) with reported-needed 3*m1/(4*m2) to reproduce Levi and Steinhoff Eq. 3.12; the publications remain independently unverified here.
-- Role: descriptive behavior
-- Deciding authority: [PN_Hamiltonian_SSS.py](../../../nrpypn/PN_Hamiltonian_SSS.py), `PN_Hamiltonian_SSS` class docstring
-- Corroboration: none available from independently verified publication evidence; the defining docstring is authority only for the warning it reports.
+Evidence (descriptive behavior): `nrpypn/PN_Hamiltonian_SSS.py::PN_Hamiltonian_SSS`.
 
 ### Related orbital expressions
 
@@ -78,11 +66,7 @@ alone does not regenerate those formulas. In contrast, the radial module
 constructs `Htot_xyplane_binary` by adding `H_SSS_3PN` and its other
 Hamiltonian contributions directly.
 
-Claim evidence:
-- Claim: The separately written tangential, frequency, and closed radial formulas document dependence on the SSS coefficient, while the radial total Hamiltonian directly includes H_SSS_3PN.
-- Role: descriptive behavior
-- Deciding authority: [PN_p_t.py](../../../nrpypn/PN_p_t.py), `PN_p_t.p_t__a_7`; [PN_MOmega.py](../../../nrpypn/PN_MOmega.py), `PN_MOmega.MOmega__a_7`; [PN_p_r.py](../../../nrpypn/PN_p_r.py), `PN_p_r.f_p_r` and `f_Htot_xyplane_binary`.
-- Corroboration: [README.md](../../../README.md), `Validation`, describes the same dependent expressions; it does not independently derive their coefficients.
+Evidence (descriptive behavior): `nrpypn/PN_p_t.py::PN_p_t.p_t__a_7`; `nrpypn/PN_MOmega.py::PN_MOmega.MOmega__a_7`; `nrpypn/PN_p_r.py::PN_p_r.f_p_r`; corroboration: `README.md::Validation`.
 
 The numerical `trusted_dict` contains a reference for `H_SSS_3PN`.
 Regression agreement with that value checks the stored expression, not the
@@ -99,7 +83,6 @@ coefficient's scientific derivation.
 
 ## See Also
 
-- Parent: [Hamiltonians](index.md)
 - See also: [Spin-spin](spin-spin.md)
 - See also: [Tangential momentum and frequency](../orbital-quantities/tangential-momentum-and-frequency.md)
 - See also: [Radial momentum](../orbital-quantities/radial-momentum.md)

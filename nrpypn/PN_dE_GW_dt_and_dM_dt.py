@@ -1,4 +1,6 @@
 """
+Gravitational-wave energy flux dE_GW/dt and mass flux dM/dt.
+
 As documented in the NRPyPN notebook
 PN-dE_GW_dt.ipynb, this Python script
 generates dE_GW/dt at highest known
@@ -8,10 +10,12 @@ least).
 Author:  Zachariah B. Etienne
          zachetie **at** gmail **dot* com
 """
+
 from typing import List, Tuple, cast
-import sympy as sp  # SymPy: The Python computer algebra package upon which NRPy+ depends
+
 import nrpy.indexedexp as ixp  # NRPy+: Symbolic indexed expression (e.g., tensors, vectors, etc.) support
 import nrpy.validate_expressions.validate_expressions as ve
+import sympy as sp  # SymPy: The Python computer algebra package upon which NRPy+ depends
 
 # NRPyPN: shortcuts for e.g., vector operations
 from nrpypn.NRPyPN_shortcuts import div, dot, gamma_EulerMascheroni
@@ -19,7 +23,8 @@ from nrpypn.NRPyPN_shortcuts import div, dot, gamma_EulerMascheroni
 
 class PN_dE_GW_dt_and_dM_dt:
     """
-    This class calculates gravitational-wave energy flux and mass flux.
+    Calculate the gravitational-wave energy flux and mass flux.
+
     Implements Eqs: A1-13 of https://arxiv.org/abs/1502.01747
     Eqs A22-28 of https://arxiv.org/abs/1502.01747, with
     Eq A.14 of https://arxiv.org/abs/0709.0093 for Mdot
@@ -61,7 +66,7 @@ class PN_dE_GW_dt_and_dM_dt:
         sp.Expr, sp.Expr, List[sp.Expr], List[sp.Expr], List[sp.Expr], sp.Expr, sp.Expr
     ]:  # _n12U unused.
         """
-        This method calculates and returns several constants based on given parameters.
+        Calculate and return several constants based on given parameters.
 
         :param m1: Mass of first object
         :param m2: Mass of second object
@@ -107,7 +112,8 @@ class PN_dE_GW_dt_and_dM_dt:
         S2U: List[sp.Expr],
     ) -> None:
         """
-        This method calculates and updates the class attributes `dE_GW_dt_plus_dM_dt`, `dE_GW_dt`, `dM_dt`.
+        Calculate and update the class attributes `dE_GW_dt_plus_dM_dt`, `dE_GW_dt`, `dM_dt`.
+
         Based on Eqs A22-28 of https://arxiv.org/abs/1502.01747, with
            Eq A.14 of https://arxiv.org/abs/0709.0093 for Mdot
            and correction on b[7] term by comparison with
@@ -166,7 +172,7 @@ class PN_dE_GW_dt_and_dM_dt:
                    +(-div(16285,504) + div(214745,1728)*nu + div(193385,3024)*nu**2)*sp.pi)
             b[8] =(+(-div(3485,96)*sp.pi + div(13879,72)*sp.pi*nu)*s_l
                    +(-div(7163,672)*sp.pi + div(130583,2016)*sp.pi*nu)*delta*sigma_l)
-            b_sum = sp.sympify(1)
+            b_sum: sp.Expr = sp.sympify(1)
             for k in range(9):
                 b_sum += b[k]*x**div(k,2)
             return cast(sp.Expr, div(32,5)*nu**2*x**5*b_sum)
@@ -192,9 +198,9 @@ if __name__ == "__main__":
         print(f"Doctest passed: All {results.attempted} test(s) passed")
 
     in_mOmega, in_m1, in_m2 = sp.symbols("mOmega m1 m2")
-    in_n12U: List[sp.Expr] = cast(List[sp.Expr], ixp.declarerank1("n12U"))
-    in_S1U: List[sp.Expr] = cast(List[sp.Expr], ixp.declarerank1("S1U"))
-    in_S2U: List[sp.Expr] = cast(List[sp.Expr], ixp.declarerank1("S2U"))
+    in_n12U: List[sp.Expr] = ixp.declarerank1("n12U")
+    in_S1U: List[sp.Expr] = ixp.declarerank1("S1U")
+    in_S2U: List[sp.Expr] = ixp.declarerank1("S2U")
     mass_energy_fluxes = PN_dE_GW_dt_and_dM_dt(
         in_mOmega, in_m1, in_m2, in_n12U, in_S1U, in_S2U
     )

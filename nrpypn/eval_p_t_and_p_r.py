@@ -1,33 +1,33 @@
 """
-As documented in the NRPyPN notebook
-NRPyPN_shortcuts.ipynb, this Python script
-provides useful shortcuts for inputting
-post-Newtonian expressions into SymPy/NRPy+
+Numerical evaluation of the tangential and radial momenta P_t and P_r.
 
-Basic functions:
+eval__P_t__and__P_r substitutes the mass ratio, separation, and spins into the
+PN_p_t and PN_p_r expressions; test_results_against_trusted compares its
+results with stored physical cases.
 
 Author:  Zachariah B. Etienne
          zachetie **at** gmail **dot* com
 """
-from typing import Tuple, Dict
+
 from collections import namedtuple
+from typing import Dict, Tuple
 
 from nrpypn.NRPyPN_shortcuts import (
-    m1,
-    m2,
-    chi1U,
-    chi2U,
-    r,
-    n12U,
-    n21U,
     S1U,
     S2U,
+    chi1U,
+    chi2U,
+    m1,
+    m2,
+    n12U,
+    n21U,
+    num_eval,
     p1U,
     p2U,
-    num_eval,
+    r,
 )
-from nrpypn.PN_p_t import PN_p_t
 from nrpypn.PN_p_r import PN_p_r
+from nrpypn.PN_p_t import PN_p_t
 
 
 def eval__P_t__and__P_r(
@@ -41,7 +41,7 @@ def eval__P_t__and__P_r(
     nchi2z: float,
 ) -> Tuple[float, float]:
     """
-    Core function to numerically evaluate P_t and P_r
+    Evaluate P_t and P_r numerically.
 
     :param qmassratio: mass ratio q >= 1
     :param nr: Orbital separation (total coordinate distance between black holes)

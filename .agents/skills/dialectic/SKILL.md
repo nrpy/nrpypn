@@ -1,19 +1,23 @@
 ---
 name: dialectic
-description: Use only when explicitly asked for NRPyPN dialectic, "use di", "run di", or paired independent review. Do not activate merely to mention, audit, or edit this skill, and never ask whether to run it. Two independent seats, focused follow-ups, and verified delivery.
+description: Use only when explicitly asked for NRPyPN dialectic, "use di", "run di", or paired independent review. Do not activate merely to mention, audit, or edit this skill, and never ask whether to run it. Two independent seats; delta-and-impact follow-ups; verified /work/ delivery.
 ---
 
 # NRPyPN Dialectic
 
 Read [the required shared protocol](../../review-protocol.md) for modes, independence,
 coverage, budgets, validation, and delivery, and the [NRPyPN agent guide](../../README.md)
-for source locations and scientific standards. Load only the relevant source and
-reference notes in addition to these instructions; distribute these files together.
+for source locations and scientific standards. Root loads this skill, the protocol,
+and the guide. Seats do not read the protocol file: paste into each seat's brief only
+this skill's `Roles` and the protocol sections `Preparation And Independence`,
+`Decisions And Coverage`, `Delta And Impact`, and `Proportionate Validation`
+(add `KB Candidates` for KB work and the guide's `Scientific Standards` for
+equation or Python changes).
 
 Use exactly two independent seats. Root owns live writes; seats never delegate
-or edit live targets. Default to `review`, including scientific documentation and
-instruction changes. Cross-model review requires an explicit user request.
-Use `design` or `dual-build` only under the shared criteria and limits.
+or edit live targets. Default to `review`, including scientific documentation,
+instruction changes, and all KB work. Cross-model review requires an explicit user
+request. Use `design` or `dual-build` only under the shared criteria and limits.
 
 ## Roles
 
@@ -27,9 +31,9 @@ or circular-orbit substitutions that can hide terms.
 
 **Integration and simplification reviewer.** Check NRPyPN's shared symbols and
 vector helpers, SymPy types, public evaluator and CLI, Python compatibility,
-`nrpy` dependency use, reference-data ownership, module checks, and equation notes.
-Check downstream effects and stale references. Prefer the simplest sufficient
-implementation; reject unsupported abstractions and compatibility machinery.
+`nrpy` dependency use, reference-data ownership, module checks, equation notes,
+downstream effects, docs/KB links, and stale references. Prefer the simplest
+sufficient implementation; reject unsupported abstractions and compatibility machinery.
 
 For non-software work, use a first-principles analyst and a domain/implementation expert.
 Roles add complementary scrutiny, not duplicate test suites.

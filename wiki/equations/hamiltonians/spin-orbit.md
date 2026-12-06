@@ -26,11 +26,7 @@ where the second angular-velocity expression is built by exchanging body
 labels, including `n12U` with `n21U` and `p1U` with `p2U`. The routines
 do not replace the independently supplied momenta by opposite vectors.
 
-Claim evidence:
-- Claim: PN_Hamiltonian_SO constructs the named 1.5PN, 2.5PN, and 3.5PN contributions by spin contraction and body-label exchange, without imposing p2U = -p1U.
-- Role: descriptive behavior
-- Deciding authority: [PN_Hamiltonian_SO.py](../../../nrpypn/PN_Hamiltonian_SO.py), `PN_Hamiltonian_SO.__init__`, `f_H_SO_1p5PN`, `f_H_SO_2p5PN`, and `f_H_SO_3p5PN`.
-- Corroboration: [NRPyPN_shortcuts.py](../../../nrpypn/NRPyPN_shortcuts.py), derived `p1U` and `p2U`, imposes opposite momenta separately for callers using those shortcuts.
+Evidence (descriptive behavior): `nrpypn/PN_Hamiltonian_SO.py::PN_Hamiltonian_SO.__init__`; corroboration: `nrpypn/NRPyPN_shortcuts.py::p1U`.
 
 ### Leading expression
 
@@ -44,16 +40,10 @@ The leading angular-velocity vector is implemented as
 
 The method docstrings attribute the leading and next terms to Damour,
 Jaranowski, and Schäfer, and the 3.5PN method to Hartung and Steinhoff.
-References in docstrings are bibliographic attributions; this page describes
-the implementation rather than independently verifying its derivation.
 The broader class docstring is not sufficient to attribute every term to
 the leading-order reference.
 
-Claim evidence:
-- Claim: The leading Omega expression is as displayed; the per-method docstrings attribute the lower-order terms and the 3.5PN term to different references. These attributions do not independently verify derivation.
-- Role: descriptive behavior
-- Deciding authority: [PN_Hamiltonian_SO.py](../../../nrpypn/PN_Hamiltonian_SO.py), `PN_Hamiltonian_SO.f_H_SO_1p5PN.f_Omega1`, `f_H_SO_2p5PN`, and `f_H_SO_3p5PN` docstrings.
-- Corroboration: none available; the references are bibliographic attributions, and the numerical `trusted_dict` does not corroborate attribution or derivation.
+Evidence (descriptive behavior): `nrpypn/PN_Hamiltonian_SO.py::PN_Hamiltonian_SO.f_H_SO_1p5PN.f_Omega1`.
 
 Claim status: contested; contradiction: CONTR-0005.
 See [CONTR-0005](../../contradictions.md#contr-0005) for deciding evidence and resolution.
@@ -74,11 +64,7 @@ frame cannot detect omission of this term. The method docstring reports such
 an omission in earlier transcriptions; the expression here establishes its
 presence in this implementation, not correctness against the cited paper.
 
-Claim evidence:
-- Claim: The displayed pt3 contribution is present and vanishes for opposite momenta, so a center-of-mass-only comparison cannot test its presence in the general Hamiltonian.
-- Role: descriptive behavior
-- Deciding authority: [PN_Hamiltonian_SO.py](../../../nrpypn/PN_Hamiltonian_SO.py), `PN_Hamiltonian_SO.HS2011_Omega_SO_3p5PN_pt3`, expression and explanatory docstring.
-- Corroboration: [NRPyPN_shortcuts.py](../../../nrpypn/NRPyPN_shortcuts.py), derived `p1U` and `p2U`, and [eval_p_t_and_p_r.py](../../../nrpypn/eval_p_t_and_p_r.py), `eval__P_t__and__P_r`, establish use of that restriction in numerical momentum evaluation; they are not independent scientific derivations.
+Evidence (descriptive behavior): `nrpypn/PN_Hamiltonian_SO.py::PN_Hamiltonian_SO.HS2011_Omega_SO_3p5PN_pt3`; corroboration: `nrpypn/NRPyPN_shortcuts.py::p1U`, `nrpypn/eval_p_t_and_p_r.py::eval__P_t__and__P_r`.
 
 The registered `trusted_dict` provides references for the named SO expressions.
 For the distinction between numerical comparison and scientific evidence, see
@@ -93,7 +79,6 @@ For the distinction between numerical comparison and scientific evidence, see
 
 ## See Also
 
-- Parent: [Hamiltonians](index.md)
 - Depends on: [Symbols and conventions](../symbols-and-conventions.md)
 - See also: [Spin-spin](spin-spin.md)
 - Validated by: [Expression regressions](../../validation/expression-regressions.md)

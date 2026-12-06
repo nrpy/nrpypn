@@ -1,4 +1,6 @@
 """
+Nonspinning post-Newtonian Hamiltonian terms through 3PN order.
+
 As documented in the NRPyPN notebook
 PN-Hamiltonian-Nonspinning.ipynb, this Python script
 generates nonspinning pieces of the post-Newtonian (PN)
@@ -8,10 +10,11 @@ Author:  Zachariah B. Etienne
          zachetie **at** gmail **dot* com
 """
 
-from typing import List, cast
-import sympy as sp  # SymPy: The Python computer algebra package upon which NRPy+ depends
+from typing import List
+
 import nrpy.indexedexp as ixp  # NRPy+: Symbolic indexed expression (e.g., tensors, vectors, etc.) support
 import nrpy.validate_expressions.validate_expressions as ve
+import sympy as sp  # SymPy: The Python computer algebra package upon which NRPy+ depends
 
 # NRPyPN: shortcuts for e.g., vector operations
 from nrpypn.NRPyPN_shortcuts import div, dot
@@ -27,7 +30,7 @@ class PN_Hamiltonian_NS:
     :param nU: Unit vector pointing from m1 to m2
     :param q: Scalar related to the separation between m1 and m2
 
-    Attributes:
+    Stored expressions:
     - H_Newt (sp.Expr): Newtonian Hamiltonian
     - H_NS_1PN (sp.Expr): 1st order Post-Newtonian Hamiltonian
     - H_NS_2PN (sp.Expr): 2nd order Post-Newtonian Hamiltonian
@@ -58,6 +61,12 @@ class PN_Hamiltonian_NS:
     ) -> None:
         """
         Compute H_Newt, H_NS_1PN, and H_NS_2PN and store them in the class variables of the same names.
+
+        :param m1: Mass of the first object
+        :param m2: Mass of the second object
+        :param PU: Momentum 3-vector
+        :param nU: Unit vector nU, as in the class parameters
+        :param q: Scalar related to the separation between m1 and m2
         """
         mu = m1 * m2 / (m1 + m2)
         eta = m1 * m2 / (m1 + m2) ** 2
@@ -85,6 +94,12 @@ class PN_Hamiltonian_NS:
     ) -> None:
         """
         Compute H_NS_3PN and store it in the class variable of the same name.
+
+        :param m1: Mass of the first object
+        :param m2: Mass of the second object
+        :param PU: Momentum 3-vector
+        :param nU: Unit vector nU, as in the class parameters
+        :param q: Scalar related to the separation between m1 and m2
         """
         mu = m1 * m2 / (m1 + m2)
         eta = m1 * m2 / (m1 + m2) ** 2
@@ -119,8 +134,8 @@ if __name__ == "__main__":
         print(f"Doctest passed: All {results.attempted} test(s) passed")
 
     in_m1, in_m2, in_q = sp.symbols("m1 m2 q")
-    in_PU: List[sp.Expr] = cast(List[sp.Expr], ixp.declarerank1("PU"))
-    in_nU: List[sp.Expr] = cast(List[sp.Expr], ixp.declarerank1("nU"))
+    in_PU: List[sp.Expr] = ixp.declarerank1("PU")
+    in_nU: List[sp.Expr] = ixp.declarerank1("nU")
     non_spinning_Hamiltonian = PN_Hamiltonian_NS(in_m1, in_m2, in_PU, in_nU, in_q)
     results_dict = ve.process_dictionary_of_expressions(
         non_spinning_Hamiltonian.__dict__, fixed_mpfs_for_free_symbols=True

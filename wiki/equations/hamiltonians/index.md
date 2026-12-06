@@ -9,4 +9,4 @@
 | [Spin-spin](spin-spin.md) | Distinguish mixed-spin and self-spin terms and their radial derivatives. |
 | [Cubic in spin](cubic-in-spin.md) | Interpret the SSS name, coefficient grouping, and related orbital expressions. |
 
-Parent: [Equations](../index.md) · Root: [NRPyPN Knowledge Base](../../../AGENTS.md)
+Up to [Equations](../index.md). Back to [AGENTS.md](../../../AGENTS.md).

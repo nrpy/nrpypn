@@ -6,12 +6,13 @@
 ## Summary
 
 New handwritten Python files require Pylint `10.00/10.00`; existing handwritten
-files must not regress from their pre-change score. The configured workflow and
-standalone script instead compare parsed Pylint scores with `9.5`. They also
-execute modules and perform formatting and type checks with a legacy-Python
-exception. Configuration describes intended checks, not successful runs.
-Use scoped commands in an isolated copy: the standalone script deletes the
-NRPy cache, installs dependencies, and recursively discovers Python files.
+files must not regress from their pre-change score. The configured workflow
+compares a parsed Pylint score with `9.5`, and the two local scripts compare
+it with `9.91`; none of them classifies new and existing files. Configuration
+describes intended checks, not successful runs. Run the scoped commands and
+`.github/single_file_static_analysis.sh` in an isolated copy. Run
+`.github/full_nrpy_local_ci.sh` only in an isolated copy and Python
+environment, because it installs packages and executes every PN module.
 
 ## Detail
 
@@ -25,73 +26,67 @@ tool version. Generated trusted dictionaries are exempt from per-file
 analysis; their handwritten calculation and comparison code is not. Do not
 add suppressions or weaken scientific checks to obtain a passing result.
 
-Claim evidence:
-- Claim: New handwritten Python requires Pylint `10.00/10.00`; existing handwritten Python must not regress from its pre-change score, and generated trusted dictionaries alone receive the per-file exemption.
-- Role: normative rule
-- Deciding authority: [AGENTS.md](../../AGENTS.md), `## Python Quality Requirements`
-- Corroboration: [agent guide](../../.agents/README.md), `## Validation`, handwritten-Python checks and score requirements
+Evidence (normative rule): `AGENTS.md::Agent Working Rules`; `coding_style.md::Static Analysis Configuration`; corroboration: `.agents/README.md::Validation`.
 
 ### Configured Workflow
 
-The workflow's `on.push.branches` selects `main`. Its `jobs.build` commands
-install dependencies and discover Python files recursively from the checkout
-root, excluding `__init__.py`, `build/`, `*/tests/*`, and the named CarpetX
-path. For discovered files it executes the module with `DOCTEST_MODE=1`, then
-checks Black and strict mypy except in the legacy matrix branch, and parses a
-Pylint score. A separate final step calls
-`eval_p_t_and_p_r.test_results_against_trusted()`. These configured commands
-do not establish that a run passed or that a formula is scientifically valid.
+The workflow follows the static-analysis job of NRPy's workflow. It runs on
+pushes and pull requests to `main` and on a twice-monthly schedule. Its
+`jobs.build` matrix pairs `ubuntu-22.04` and `ubuntu-24.04` with Python
+`3.7.13` (`ubuntu-22.04` only), `3.8.12`, `3.9.19`, and `3.x`; on `3.x` it
+replaces the released SymPy with SymPy's development branch, and on `3.8.12`
+it pins Pylint `3.2.0`. The job selects the same files as the full local
+driver: root Python scripts and the Python files under `nrpypn/` and `tools/`,
+excluding `__init__.py`, hidden directories, and `nrpypn/tests/`. It executes
+each selected module not in the root directory with `DOCTEST_MODE=1`, runs
+Black on Python `3.10` and newer, runs isort and strict mypy except on
+`3.7.13` and `3.8.12`, then Pylint (`.pylintrc_python36` on `3.7.13` and
+`3.8.12`), pydocstyle, and `darglint -v 2`. Failed steps are collected, and
+the step fails after the file loop if any failed. The executed modules include
+`tools/kb_lint.py`, whose `__main__` runs its doctests and then the KB checks,
+so a KB check failure fails the job, and the checker must run on Python
+`3.7.13`. A final step runs the physical-case momentum regression with the
+finite-momentum check, then `python -m nrpypn.quasicirc 1 12 0 0 0 0 0 0`.
+No matrix entry uses Python `3.6`, because the hosted Ubuntu runners do not
+provide it, so CI does not test the declared Python `3.6` compatibility.
+These configured commands do not establish that a run passed or that a formula
+is scientifically valid.
 
-Claim evidence:
-- Claim: The workflow configures module execution, conditional Black and mypy, Pylint score parsing, and a separate momentum regression on pushes to `main`; its text is not evidence of a successful execution.
-- Role: CI behavior
-- Deciding authority: [main.yml](../../.github/workflows/main.yml), `on.push.branches`, `jobs.build`, steps `Run doctests, black, mypy, and pylint on each file.` and `Run validation tests, comparing p_t and p_r against trusted values from original implementation of NRPyPN.`
-- Corroboration: [eval_p_t_and_p_r.py](../../nrpypn/eval_p_t_and_p_r.py), `test_results_against_trusted`, the configured final comparison function
+Evidence (CI behavior): `.github/workflows/main.yml::push`, `.github/workflows/main.yml::run_test_step`; `tools/kb_lint.py::_main`; corroboration: `nrpypn/eval_p_t_and_p_r.py::test_results_against_trusted`.
 
 Both Pylint configuration files set `[MASTER]` `fail-under=10`. The workflow
-and standalone script extract the displayed score, test whether it is below
-`9.5`, and suppress nonzero exits from their diagnostic Pylint calls with
-`|| true`. They neither distinguish new handwritten files from existing ones
-nor compare an existing file's score before and after a change. Thus their
-configured score check does not enforce the adopted contributor rule; a
-reviewer must apply that rule separately. A new file can meet the configured
-threshold without meeting `10.00`, and an existing file's lower score can
-remain above `9.5`. Conversely, the configured threshold can reject a
-grandfathered existing score below `9.5` even when it has not regressed.
+captures Pylint's output with `|| true`, extracts the score from the
+`rated at` line, and tests whether it is below `9.5`. The local
+scripts `.github/single_file_static_analysis.sh` and
+`.github/full_nrpy_local_ci.sh` test the parsed score against `9.91`. None of
+these checks distinguishes new handwritten files from existing ones or
+compares an existing file's score before and after a change, so a reviewer
+must apply the contributor rule separately. A new file can pass either floor
+without reaching `10.00`, and an existing file can regress while staying
+above the floor. Conversely, a floor can reject a grandfathered existing score
+below it even when that score has not regressed.
 
-Claim evidence:
-- Claim: The workflow and standalone script use a parsed-score threshold of `9.5`, despite `fail-under=10` in the Pylint configurations, and do not enforce the new-file or no-regression distinction.
-- Role: CI behavior
-- Deciding authority: [main.yml](../../.github/workflows/main.yml), `jobs.build` inline `pylint_score` comparison; [standalone_bash_script.sh](../../.github/standalone_bash_script.sh), `pylint_score` comparison and diagnostic calls
-- Corroboration: [.pylintrc](../../.pylintrc) and [.pylintrc_python36](../../.pylintrc_python36), `[MASTER]` `fail-under`; [AGENTS.md](../../AGENTS.md), `## Python Quality Requirements`
+Evidence (CI behavior): `.github/workflows/main.yml::build`; `.github/single_file_static_analysis.sh::pylint_score`; `.github/full_nrpy_local_ci.sh::pylint_score`; corroboration: `.pylintrc`, `.pylintrc_python36`, `coding_style.md::Static Analysis Configuration`.
 
 Claim status: contested; contradiction: CONTR-0001.
 See [CONTR-0001](../contradictions.md#contr-0001) for the unresolved difference
 between contributor requirements and configured score enforcement.
 
-The final workflow step calls its references values from the original
-implementation. The deciding test-source comments state that spinning cases
-were regenerated after scientific corrections. Read that label as historical
-wording, not a guarantee that the values remain unchanged from the original
-implementation.
+The final workflow step compares the momenta with the stored physical-case
+regression values. The comments preceding `case_dict` state that the spinning
+cases were regenerated after scientific corrections, so these values are
+regression values for the current code, not values from the original
+implementation or an independent reference.
 
-Claim evidence:
-- Claim: The workflow's original-implementation label does not guarantee unchanged reference values; the test documents regenerated spinning-case values.
-- Role: descriptive behavior
-- Deciding authority: [eval_p_t_and_p_r.py](../../nrpypn/eval_p_t_and_p_r.py), `test_results_against_trusted`, comments preceding `case_dict`
-- Corroboration: [README.md](../../README.md), `## Validation`; competing wording is the final validation step name in [main.yml](../../.github/workflows/main.yml)
-
-Claim status: contested; contradiction: CONTR-0006.
-See [CONTR-0006](../contradictions.md#contr-0006) for the reference-provenance
-qualification and the resolution test for the workflow label.
+Evidence (descriptive behavior): `nrpypn/eval_p_t_and_p_r.py::test_results_against_trusted`; corroboration: `README.md::Validation`, `.github/workflows/main.yml`.
 
 ### Scoped Local Checks
 
-NRPyPN does not provide the upstream single-file wrapper. Apply equivalent
-scoped checks from the NRPyPN root in an isolated intended-change copy with
-owned output and cache directories. Inspect the selected module's `__main__`
-effects and require its expected trusted files before execution. The following
-example selects a handwritten equation module:
+Run checks from the root of an isolated intended-change copy of the NRPyPN
+tree, with owned output and cache directories and `PYTHONPATH` set to that
+root. Inspect the selected module's `__main__` effects and require its expected
+trusted files before execution. The following example selects a handwritten
+equation module:
 
 ```bash
 changed_file=nrpypn/PN_p_t.py
@@ -101,14 +96,31 @@ PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}" python -m mypy --strict --pretty --
 PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}" python -m pylint --rcfile=.pylintrc "$changed_file"
 ```
 
-Claim evidence:
-- Claim: Scoped module execution, Black, strict mypy with `--allow-untyped-calls`, and Pylint are the local check route when the upstream wrapper is absent; the adopted Pylint score requirements still apply.
-- Role: normative rule
-- Deciding authority: [AGENTS.md](../../AGENTS.md), `## Python Quality Requirements`
-- Corroboration: [agent guide](../../.agents/README.md), `## Validation`, scoped command example
+Also run `.github/single_file_static_analysis.sh "$changed_file"` from the
+same root, as `coding_style.md` requires for each modified handwritten Python
+file. Besides Black, strict mypy, and Pylint with `.pylintrc` and its `9.91`
+floor, it runs `isort --check-only`, `pydocstyle`, `darglint -v 2`, and
+`python3 "$changed_file"`, which executes the module without `DOCTEST_MODE` and
+can write missing reference data, as described in
+[Expression Regressions](expression-regressions.md#missing-data-and-radial-momentum-branches).
+It runs every step and exits nonzero if any step failed. The tools read
+NRPyPN's configuration files: `.isort.cfg` selects isort's Black-compatible
+profile, `.mypy.ini` ignores missing SymPy and setuptools type information,
+`.pydocstyle` lists the ignored pydocstyle codes, and `.darglint` selects
+Sphinx-style docstrings. `.mypy.ini` matches NRPy's file except for its
+setuptools section: NRPy installs `types-setuptools`, which neither the CI
+workflow nor the local driver installs. Compare each step's output with the
+pre-change file and report pre-existing failures instead of reformatting
+unrelated code.
 
-Use `.pylintrc_python36` for the declared legacy interpreter; the configured
-Python `3.6.7` branch skips Black and mypy. Preserve declared compatibility and
+Evidence (normative rule): `AGENTS.md::Agent Working Rules`; `coding_style.md::Static Analysis Configuration`; corroboration: `.github/single_file_static_analysis.sh::run_test_step`, `.agents/README.md::Validation`, `.isort.cfg`, `.mypy.ini`, `.pydocstyle`, `.darglint`.
+
+Use `.pylintrc_python36` for legacy interpreters; the workflow uses it on
+Python `3.7.13` and `3.8.12`, where it skips isort and mypy, and runs Black
+only on Python `3.10` and newer. The two Pylint configuration files
+match NRPy's, except that `.pylintrc_python36` keeps `no-self-use` disabled:
+that check is on by default in the Pylint releases that Python `3.6` can
+install. Preserve declared compatibility and
 report unavailable checks as missing checks. Pylint's direct exit status can
 reflect `fail-under=10`, so judge a grandfathered existing file using the
 required score comparison and its diagnostics rather than treating the
@@ -118,51 +130,55 @@ substitutions change, also run the physical-case regression with the
 The unwrapped comparison can accept NaNs, so its exit status alone does not
 establish finite numerical agreement.
 
-Claim evidence:
-- Claim: The legacy workflow branch omits Black and mypy and uses `.pylintrc_python36`; changes to momenta or substitutions additionally require finite evaluated momenta and the stored physical-case comparison.
-- Role: normative rule
-- Deciding authority: [agent guide](../../.agents/README.md), `## Validation`
-- Corroboration: [main.yml](../../.github/workflows/main.yml), `matrix.python-version` conditions; [.pylintrc_python36](../../.pylintrc_python36), `[MASTER]` `fail-under`
+Evidence (normative rule): `.agents/README.md::Validation`; corroboration: `.github/workflows/main.yml::matrix.python-version`, `.pylintrc_python36`.
 
-### Standalone Script Effects And Isolation
+### Full Local CI Script Effects
 
-The standalone script starts with `rm -rf ~/.cache/nrpy`, upgrades pip,
-installs dependencies and analysis tools, and builds `python_files` with
-`find .`. Its exclusions do not remove an entire nested `nrpy-main/` checkout,
-so running it from a shared root can execute unrelated reference Python.
-With the preserved delegated helper, `DOCTEST_MODE=1` also does not prevent
-missing trusted dictionaries from being written. Inspect the imported helper
-on dependency changes, as described in [Expression
-Regressions](expression-regressions.md#missing-data-and-radial-momentum-branches).
-An isolated checkout alone does not isolate the user's home cache.
+`.github/full_nrpy_local_ci.sh` is NRPy's full local check driver adapted to
+NRPyPN; run it from the NRPyPN root. It upgrades pip and installs
+`requirements.txt` and the static-analysis tools into the active Python
+environment, then writes `python_files.txt` in the current directory. It
+selects root Python scripts and the Python files under `nrpypn/` and `tools/`,
+excluding `__init__.py`, hidden directories, and `nrpypn/tests/`. It searches
+only those directories, so a nested `nrpy/` reference checkout is not checked.
+It executes each selected module not in the root directory,
+including the PN expression comparisons and `tools/kb_lint.py`. It runs Black,
+isort, and strict mypy except on Python `3.6.7`, `3.7.13`, and `3.8.18`, then
+Pylint with the `9.91` floor (`.pylintrc_python36` on `3.6.7` and `3.7.13`),
+pydocstyle, and darglint. Failed steps are collected, and the script exits
+nonzero after the file loop if any step failed. Only if every per-file step
+passed does it run the physical-case momentum regression with a
+finite-momentum check, then `python -m nrpypn.quasicirc 1 12 0 0 0 0 0 0`. A
+failing step for any selected file, including a root script such as
+`setup.py`, makes the script exit before the physical-case regression and the
+command-line example; run those directly when they are needed as evidence. It
+does not delete `~/.cache/nrpy`.
 
-Claim evidence:
-- Claim: The standalone script deletes `~/.cache/nrpy`, installs packages, and recursively executes discovered Python without excluding a nested `nrpy-main/`; with the preserved delegated helper, module execution can also generate missing trusted data.
-- Role: descriptive behavior
-- Deciding authority: [standalone_bash_script.sh](../../.github/standalone_bash_script.sh), opening cache removal, dependency installation, `python_files`, and module-execution loop; [preserved NRPy helper definitions](../../raw/source-docs/nrpy-expression-validation.md), `## compare_or_generate_trusted_results` and `## output_trusted`
-- Corroboration: [agent guide](../../.agents/README.md), `## Validation`, standalone-script and `DOCTEST_MODE` warnings
+Evidence (descriptive behavior): `.github/full_nrpy_local_ci.sh::find`; corroboration: `.agents/README.md::Validation`.
 
-Prefer the scoped commands above. If reproducing the standalone script is
-separately authorized, use an owned disposable copy containing only the
-intended NRPyPN tree, an isolated home and cache, owned outputs, and bounded
-execution resources. Inspect installation and network effects first. Never
-delete a shared cache or execute the recursive script in the shared tree.
+Executing a PN module writes its reference results when the file is missing,
+as described in
+[Expression Regressions](expression-regressions.md#missing-data-and-radial-momentum-branches).
+Never run this script in the shared tree or environment, and never delete a
+shared cache.
 Workflow edits require explicit authorization naming
 `.github/workflows/main.yml`.
 
-Claim evidence:
-- Claim: Commands with output or deletion effects require owned isolation; the recursive standalone script must not run blindly in the shared tree, and the protected workflow requires exact-file authorization to edit.
-- Role: normative rule
-- Deciding authority: [AGENTS.md](../../AGENTS.md), `## Python Quality Requirements` and `## Protected Workflow File`
-- Corroboration: [agent guide](../../.agents/README.md), `## Validation`; [standalone_bash_script.sh](../../.github/standalone_bash_script.sh), opening cache removal and recursive discovery
+Evidence (normative rule): `AGENTS.md::Agent Working Rules`; `AGENTS.md::Protected Workflow File`; corroboration: `.agents/README.md::Validation`.
 
 ## Sources
 
-- [AGENTS.md](../../AGENTS.md) — `## Python Quality Requirements`, `## Protected Workflow File`.
+- [AGENTS.md](../../AGENTS.md) — `## Agent Working Rules`, `## Protected Workflow File`.
 - [Agent guide](../../.agents/README.md) — `## Validation`, `## Scientific Standards`.
-- [CI workflow](../../.github/workflows/main.yml) — `on.push.branches`, `jobs.build`, per-file loop and final validation step.
-- [Standalone script](../../.github/standalone_bash_script.sh) — cache removal, installation, `python_files`, module loop, score comparison.
-- [Preserved NRPy helper definitions](../../raw/source-docs/nrpy-expression-validation.md) — `## compare_or_generate_trusted_results`, `## output_trusted`; selected dependency behavior only.
+- [CI workflow](../../.github/workflows/main.yml) — triggers, `build` job matrix, installation, per-file loop, `pylint_score` comparison, final regression step.
+- [Single-file static analysis](../../.github/single_file_static_analysis.sh) — `run_test_step` calls, `pylint_score` comparison.
+- [Full local CI script](../../.github/full_nrpy_local_ci.sh) — installation, `find` file selection, `pylint_score` comparison, physical-case regression, command-line example.
+- [Coding style](../../coding_style.md) — `## Static Analysis Configuration`.
+- [darglint configuration](../../.darglint) — `docstring_style`.
+- [isort configuration](../../.isort.cfg) — `profile`.
+- [mypy configuration](../../.mypy.ini) — `[mypy-sympy.*]` and `[mypy-setuptools.*]` `ignore_missing_imports`.
+- [pydocstyle configuration](../../.pydocstyle) — `ignore`.
+- [KB checker](../../tools/kb_lint.py) — `__main__` doctests and `_main`.
 - [Pylint configuration](../../.pylintrc) — `[MASTER]` `fail-under`.
 - [Legacy Pylint configuration](../../.pylintrc_python36) — `[MASTER]` `fail-under`.
 - [Numerical evaluator](../../nrpypn/eval_p_t_and_p_r.py) — `test_results_against_trusted`, comments preceding `case_dict`.
@@ -170,7 +186,6 @@ Claim evidence:
 
 ## See Also
 
-- Parent: [Validation](index.md)
 - Depends on: [Expression Regressions](expression-regressions.md)
 - Contrasts with: [Scientific Evidence](scientific-evidence.md)
 - See also: [Scientific Corrections](scientific-corrections.md)

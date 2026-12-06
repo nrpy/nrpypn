@@ -8,4 +8,4 @@
 | [Hamiltonians](hamiltonians/index.md) | Locate conservative nonspinning and spin-dependent expressions. |
 | [Orbital quantities](orbital-quantities/index.md) | Follow tangential momentum, frequency, radial momentum, and flux calculations. |
 
-Parent/root: [NRPyPN Knowledge Base](../../AGENTS.md)
+Back to [AGENTS.md](../../AGENTS.md).

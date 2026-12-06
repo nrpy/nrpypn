@@ -31,11 +31,7 @@ The defining module docstrings describe the series as including terms
 through 3.5PN. Their leading factors use the unit-total-mass numerical
 normalization described in [Symbols and conventions](../symbols-and-conventions.md).
 
-Claim evidence:
-- Claim: The displayed series, distinct coefficient attributes, and leading a_2 values are implemented by PN_p_t and PN_MOmega, whose module docstrings describe terms through 3.5PN; numerical evaluation normalizes total mass to unity.
-- Role: descriptive behavior
-- Deciding authority: [PN_p_t.py](../../../nrpypn/PN_p_t.py), module docstring, `PN_p_t.__init__`, `p_t__a_2_thru_a_4`, and `f_p_t`; [PN_MOmega.py](../../../nrpypn/PN_MOmega.py), module docstring, `PN_MOmega.__init__`, `MOmega__a_2_thru_a_4`, and `f_MOmega`; [NRPyPN_shortcuts.py](../../../nrpypn/NRPyPN_shortcuts.py), `num_eval`.
-- Corroboration: [tests/PN_p_t.py](../../../nrpypn/tests/PN_p_t.py) and [tests/PN_MOmega.py](../../../nrpypn/tests/PN_MOmega.py), `trusted_dict`, contain references for the coefficients and final expressions. They support numerical regression, not independent scientific PN classification.
+Evidence (descriptive behavior): `nrpypn/PN_p_t.py::PN_p_t.f_p_t`; `nrpypn/PN_MOmega.py::PN_MOmega.f_MOmega`; `nrpypn/NRPyPN_shortcuts.py::num_eval`; corroboration: `nrpypn/tests/PN_p_t.py`, `nrpypn/tests/PN_MOmega.py::trusted_dict`.
 
 ### Tangential sign choice
 
@@ -53,11 +49,7 @@ changes coefficient attributes, but does not itself rebuild the stored
 comparison between bibliographic references; that attribution is not an
 independent derivation of the sign.
 
-Claim evidence:
-- Claim: The standard constructor uses the displayed negative first-body a_5 term through the default FixSignError=True; directly recomputing coefficients does not automatically reconstruct p_t.
-- Role: descriptive behavior
-- Deciding authority: [PN_p_t.py](../../../nrpypn/PN_p_t.py), `PN_p_t.p_t__a_5_thru_a_6`, `__init__`, and `f_p_t`.
-- Corroboration: none available for independent scientific verification of the sign; the registered coefficient references preserve the implemented values and do not independently derive them.
+Evidence (descriptive behavior): `nrpypn/PN_p_t.py::PN_p_t.p_t__a_5_thru_a_6`.
 
 ### Cubic-spin coefficients and radial use
 
@@ -65,26 +57,16 @@ Claim evidence:
 relate their coefficients to the `-9/4` block in `PN_Hamiltonian_SSS`.
 These are separately written formulas; neither class derives its expression
 by differentiating that Hamiltonian at construction time. Their docstrings
-report differences from cited printed expressions. References in docstrings
-are bibliographic attributions; this page describes the implementation
-rather than independently verifying its derivation.
+report differences from cited printed expressions.
 
-Claim evidence:
-- Claim: The implemented a_7 formulas include cubic-spin terms attributed to the SSS coefficient, but the constructors assemble separately written coefficients rather than deriving them from the Hamiltonian.
-- Role: descriptive behavior
-- Deciding authority: [PN_p_t.py](../../../nrpypn/PN_p_t.py), `PN_p_t.p_t__a_7` and `f_p_t`; [PN_MOmega.py](../../../nrpypn/PN_MOmega.py), `PN_MOmega.MOmega__a_7` and `f_MOmega`.
-- Corroboration: [PN_Hamiltonian_SSS.py](../../../nrpypn/PN_Hamiltonian_SSS.py), `PN_Hamiltonian_SSS.f_H_SSS_3PN.f_H_SSS_3PN_pt`, implements the cited `-9/4` factor. This is a related implementation, not independent evidence for the derivation of a_7.
+Evidence (descriptive behavior): `nrpypn/PN_p_t.py::PN_p_t.p_t__a_7`; `nrpypn/PN_MOmega.py::PN_MOmega.MOmega__a_7`; corroboration: `nrpypn/PN_Hamiltonian_SSS.py::PN_Hamiltonian_SSS.f_H_SSS_3PN.f_H_SSS_3PN_pt`.
 
 In `PN_p_r.f_dr_dt`, the tangential series supplies \(dp_t/dr\) in the
 circular-Hamiltonian derivative, and `.MOmega` supplies the flux input.
 The numerical driver evaluates `.p_t` first and passes its numerical value
 as `nPt` when evaluating `.p_r`.
 
-Claim evidence:
-- Claim: The radial drift calculation uses the tangential series derivative and the frequency series; the numerical driver evaluates p_t before substituting it into p_r.
-- Role: descriptive behavior
-- Deciding authority: [PN_p_r.py](../../../nrpypn/PN_p_r.py), `PN_p_r.f_dr_dt`; [eval_p_t_and_p_r.py](../../../nrpypn/eval_p_t_and_p_r.py), `eval__P_t__and__P_r`.
-- Corroboration: [NRPyPN_shortcuts.py](../../../nrpypn/NRPyPN_shortcuts.py), `num_eval`, substitutes `nPt` for `Pt` when the supplied value is truthy.
+Evidence (descriptive behavior): `nrpypn/PN_p_r.py::PN_p_r.f_dr_dt`; `nrpypn/eval_p_t_and_p_r.py::eval__P_t__and__P_r`; corroboration: `nrpypn/NRPyPN_shortcuts.py::num_eval`.
 
 ### Nonspinning radial frequency and momentum response
 
@@ -100,11 +82,7 @@ $M\Omega_r=R^{-3/2}[1+(\eta-9)/(2R)]$. Also check the separately
 expanded $AG=R^{-3}[1+(\eta-9)/R]$ for positive, resolved stiffness.
 [Nonspinning Hamiltonian](../../../nrpypn/PN_Hamiltonian_NS.py) · [Response derivation in Python](../../../nrpypn/PN_small_eccentricity.py)
 
-Claim evidence:
-- Claim: The implemented conservative 1PN radial frequency uses fixed canonical angular momentum and the circular root of the nonspinning Hamiltonian, with a separate positive, resolved test of the truncated squared frequency.
-- Role: descriptive behavior
-- Deciding authority: [PN_small_eccentricity.py](../../../nrpypn/PN_small_eccentricity.py), `_response_terms` and `eval_small_eccentricity_response`.
-- Corroboration: [Ramos-Buades et al., Sec. III](https://arxiv.org/html/1810.00036v2#S3), Eqs. (25)–(26) and (34)–(35) give the periastron advance.
+Evidence (descriptive behavior): `nrpypn/PN_small_eccentricity.py::_response_terms`, `nrpypn/PN_small_eccentricity.py::eval_small_eccentricity_response`; corroboration: Ramos-Buades et al., arXiv:1810.00036v2, Eqs. (25)–(26) and (34)–(35).
 
 For raw $M\Omega$ residual coefficients at the initial epoch, the forward
 cosine and sine gains are $R L^2/(\eta A)$ and $-LG/(\eta\kappa)$.
@@ -118,11 +96,7 @@ the coordinate speed with $\delta(dR/dT)=G\delta w$ gives the canonical
 gain. The derivation assumes small perturbations in the nonspinning weak
 field. [Response derivation in Python](../../../nrpypn/PN_small_eccentricity.py) · [Ramos-Buades et al., Sec. III](https://arxiv.org/html/1810.00036v2#S3)
 
-Claim evidence:
-- Claim: The forward gain maps a tangential momentum change to the cosine coefficient and an inward radial change to the sine coefficient. The additives to cancel these coefficients use the separately expanded inverse gains with a minus sign.
-- Role: descriptive behavior
-- Deciding authority: [PN_small_eccentricity.py](../../../nrpypn/PN_small_eccentricity.py), `_response_terms` and `small_eccentricity_correction`.
-- Corroboration: [Ramos-Buades et al., Sec. III](https://arxiv.org/html/1810.00036v2#S3), Eqs. (32)–(33) and (41)–(42) with the 1PN canonical-to-velocity conversion support the raw radial coefficient.
+Evidence (descriptive behavior): `nrpypn/PN_small_eccentricity.py::_response_terms`, `nrpypn/PN_small_eccentricity.py::small_eccentricity_correction`; corroboration: Ramos-Buades et al., arXiv:1810.00036v2, Eqs. (32)–(33) and (41)–(42).
 
 ## Sources
 
@@ -130,14 +104,16 @@ Claim evidence:
 - [PN_MOmega.py](../../../nrpypn/PN_MOmega.py) — `PN_MOmega.__init__`, `MOmega__a_2_thru_a_4`, `MOmega__a_7`, and `f_MOmega`.
 - [PN_Hamiltonian_SSS.py](../../../nrpypn/PN_Hamiltonian_SSS.py) — `PN_Hamiltonian_SSS.f_H_SSS_3PN`.
 - [PN_p_r.py](../../../nrpypn/PN_p_r.py) — `PN_p_r.f_dr_dt`.
+- [PN_Hamiltonian_NS.py](../../../nrpypn/PN_Hamiltonian_NS.py) — nonspinning ADM Hamiltonian through 1PN.
+- [PN_small_eccentricity.py](../../../nrpypn/PN_small_eccentricity.py) — `_response_terms`, `eval_small_eccentricity_response`, `small_eccentricity_correction`.
 - [eval_p_t_and_p_r.py](../../../nrpypn/eval_p_t_and_p_r.py) — `eval__P_t__and__P_r`.
 - [NRPyPN_shortcuts.py](../../../nrpypn/NRPyPN_shortcuts.py) — `num_eval`.
 - [tests/PN_p_t.py](../../../nrpypn/tests/PN_p_t.py) — `trusted_dict`.
 - [tests/PN_MOmega.py](../../../nrpypn/tests/PN_MOmega.py) — `trusted_dict`.
+- [Ramos-Buades et al., arXiv:1810.00036v2](https://arxiv.org/html/1810.00036v2) — Sec. III, conservative 1PN frequency response.
 
 ## See Also
 
-- Parent: [Orbital quantities](index.md)
 - Depends on: [Symbols and conventions](../symbols-and-conventions.md)
 - See also: [Cubic in spin](../hamiltonians/cubic-in-spin.md)
 - See also: [Radial momentum](radial-momentum.md)

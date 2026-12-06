@@ -1,4 +1,6 @@
 """
+Command-line driver for quasicircular tangential and radial momenta.
+
 Driver Python script for generating quasicircular
 parameters, accurate to 3.5PN, for tangential
 and radial momenta for e.g., binary black holes.
@@ -8,13 +10,12 @@ Author:  Zachariah B. Etienne
 """
 
 import argparse
+
 from nrpypn.eval_p_t_and_p_r import eval__P_t__and__P_r
 
 
 def main() -> None:
-    """
-    Main function for evaluating P_t and P_r for in quasi-circular orbits.
-    """
+    """Evaluate P_t and P_r for quasicircular orbits from the command-line arguments."""
     parser = argparse.ArgumentParser(
         description="Evaluate P_t and P_r for e.g., black holes in quasi-circular orbits."
     )

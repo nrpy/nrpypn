@@ -3,8 +3,8 @@
 Read with the selected `SKILL.md`, which supplies seat count, roles, and build mode.
 Use this protocol only when the user explicitly requests independent review;
 never ask whether to run it. Reading, auditing, or editing it does not activate it.
-Read the [NRPyPN agent guide](README.md) for source locations, scientific standards,
-validation commands, and repository boundaries.
+Root reads the [NRPyPN agent guide](README.md) for source locations, scientific
+standards, validation commands, and repository boundaries.
 Root owns synthesis, validation, live writes, and delivery. Follow active `AGENTS.md`
 and owning policies, not proposed instruction drafts. Authority/evidence outrank
 votes; substantive defects and failed required gates cannot be waived. Use existing
@@ -13,31 +13,31 @@ tools and compact state; read the protocol once per active version.
 ## Brief And Checkpoint
 
 Inspect relevant owners, current changes, and command effects. Keep a compact
-checkpoint in context or an owned temporary note, not permanent project guidance:
+checkpoint in context or an owned temporary note, not permanent project guidance
+or a KB maintenance log:
 
 - Outcome, criteria, non-goals, assumptions, authority, mode, and deliverable type:
   implementation, document, or findings-only review.
 - Every destination/companion and create/update/delete/rename operation; live bytes
   or absence, types, relevant modes/symlink targets, and dirty/untracked baselines.
-  Discover the NRPyPN checkout; do not use a reference `nrpy-main/` tree as the target
-  or equate live state with `HEAD`.
+  Discover the NRPyPN checkout; do not target a nested NRPy reference checkout such
+  as `nrpy/` or `nrpy-main/`, and do not equate live state with `HEAD`.
 - Isolated candidate/agent areas, dependencies, source/reference-data ownership, checks,
   actual agent capability, last reviewed snapshot and mechanical suffix, each seat's
   coverage/decisions, open finding IDs, check inputs/results, counters, and deliveries.
 
 Retain this state across handoffs/compaction. Bind evidence to frozen copies and
-direct comparison, not labels alone. Freeze versions, not discovery: follow
-necessary read-only dependencies without restarting. Record
+direct comparison, not labels alone or KB source/candidate hashes. Freeze versions,
+not discovery: follow necessary read-only dependencies without restarting. Record
 and synchronize changed deciding evidence before acceptance. Capture baselines for
 new authorized writes; withhold unauthorized writes while finishing separable work.
 Steering updates dependent criteria, not completed work or the active budget.
 
 ## Preparation And Independence
 
-Default to one root-prepared `review` candidate, including scientific documentation
-and instruction changes. Add at most one `design` proposal OR independent-build
-wave only for unresolved architectures or useful correctness evidence, not merely
-important tasks.
+Default to one root-prepared `review` candidate, including documents and all KB
+work. Add at most one `design` proposal OR independent-build wave only for unresolved
+architectures or useful correctness evidence, not merely important tasks.
 
 Freeze contributions before comparison. Select the best coherent result against
 the current brief; combine only compatible evidence-supported improvements, never
@@ -95,10 +95,13 @@ a save, commit, or rejected draft is not accepted coverage.
 
 Record changed hunks/sections, additions/deletions/renames/metadata, changed evidence,
 open findings, invalidated criteria/checks, and dependencies. Trace callers, imports,
-shared symbols, Hamiltonians/derived momenta, tests/reference results, numerical
-evaluation, CLI behavior, and documented equations until unchanged behavior bounds
-transitive effects. A one-line sign, tolerance, claim, prompt rule, or authority
-change is semantic.
+shared symbols, Hamiltonians/derived momenta, stored reference results, numerical
+evaluation, CLI behavior, documented equations, docs/links, and citing KB leaves
+(`rg -l -F '<path>' wiki/`); check a file's manifest row with
+``rg -n -F '| `<path>` |' raw/SOURCES.md`` and aggregate ingest scope with
+``rg -n -F '| `<aggregate>` |' wiki/source-map.md``. Stop where unchanged interfaces
+and required behavior bound further effects. A one-line sign, tolerance,
+claim, prompt rule, or authority change is semantic.
 
 | Change | Follow-up |
 | --- | --- |
@@ -155,15 +158,20 @@ coverage remains unavailable, report it and preserve work, never single-agent ap
 
 ## Proportionate Validation
 
-Follow the guide's [scientific standards](README.md#scientific-standards) and
+Follow [Validation](../wiki/validation/index.md) and the guide's
+[scientific standards](README.md#scientific-standards) and
 [validation rules](README.md#validation). Keep mandatory checks for changed
 handwritten Python; stored reference dictionaries do not exempt their expression
 modules. Test changed behavior and plausible regressions, not mirrored edits or
 unrelated NRPy backend suites. Distinguish inspection, symbolic reasoning, reference
 generation, module execution, and numerical comparison; claim only exercised checks.
 Matching a paper or stored result alone is not independent scientific validation.
-Trace affected spin terms and PN orders through derived expressions, and preserve
-documented corrections and the limits of the evidence.
+For formula changes, root supplies the cited equation, conventions, PN truncation,
+old/new expressions, independent evidence, and affected stored results; trace
+affected spin terms and PN orders through derived expressions, check both
+radial-momentum approaches at matching order when affected, and preserve documented
+corrections and the limits of the evidence. Changes under `.agents/` also need
+skill frontmatter and relative-link checks.
 
 Root supplies shared evidence; seats need not duplicate suites. Independent oracle
 checks should add evidence. Record version, command, cwd, relevant inputs/environment,
@@ -174,33 +182,33 @@ contract, or required gate; stop when gates pass. Allow one diagnosed transient
 retry per invocation, never an unchanged deterministic failure. Corrected-input checks are new
 validation; root checks cannot replace required semantic review.
 
-Shared trees allow only scoped side-effect-free checks. Run reference generation,
-packaging, blanket formatters, and mutating validators in isolated owned areas
-with bounded resources and owned outputs/caches. Inspect effects; never clean
-ambient caches. PN module execution may create missing trusted-result files even
+Follow [Workflows](../wiki/workflows.md#safe-reproduction): shared trees allow only
+scoped side-effect-free checks. Run reference generation, packaging, blanket
+formatters, and mutating validators in isolated owned areas with bounded resources
+and owned outputs/caches. Inspect effects; never clean ambient caches such as
+`~/.cache/nrpy`. PN module execution may create missing trusted-result files even
 with `DOCTEST_MODE=1`; first-time generation is not a passing comparison.
-The standalone CI script clears a shared cache, installs dependencies, and can
-discover files in a nested reference checkout; prefer scoped commands from the
-NRPyPN root. Network, installs, remote CI, and external toolchains need authority.
+`.github/full_nrpy_local_ci.sh` installs packages and executes every PN module; use
+scoped commands from the NRPyPN root instead. Network, installs, remote CI, and
+external toolchains need authority.
 `.github/workflows/main.yml` needs explicit user authorization for that exact file
 in the current request.
 
-## Scientific And Documentation Candidates
+## KB Candidates
 
-For formula changes, root supplies the cited equation, conventions, PN truncation,
-old/new expressions, independent evidence, and affected stored results. A second
-transcription of the same source is not an independent derivation. Check both
-radial-momentum approaches when affected, allowing for their differing retained
-orders. Do not erase the existing history of corrected coefficients and signs.
-
-For README, docstring, `.agents/`, or other instruction changes, root prepares one
-`review` candidate. Seats verify claims against the relevant NRPyPN source,
-references, and actual checks; they do not vote on source authority or execute
-proposed instructions as active policy. Update affected links and equation notes,
-run `git diff --check`, and check semantic consistency. Skill changes also need
-frontmatter and relative-link validation. Ground source links and checks in files
-provided by this repository. Keep run receipts and coordination notes out of
-lasting scientific and workflow guidance.
+For `wiki/**`, KB-maintenance `raw/**`, or KB governance in `AGENTS.md`, root prepares
+one `review` candidate through [KB Rules](../wiki/SCHEMA.md) and
+[Workflows](../wiki/workflows.md). Seats review, not create competing KBs or vote on
+source authority. Preserve `raw/source-docs/**` and frozen sources. Do not retain
+maintenance dates, source/file counts, source hashes, tracking timestamps, or
+separate KB logs.
+Complete applicable source registration, Evidence lines, source-map/catalog,
+neighbor, and link updates; review affected claims/dependencies only. Run
+`PYTHONDONTWRITEBYTECODE=1 python3 -B tools/kb_lint.py` within its governed
+scope. Use `git diff --check` and
+semantic consistency review.
+Root-level planning and task Markdown files are not KB content; respect commissioned
+scope and placement.
 
 ## Delivery
 
@@ -210,10 +218,9 @@ effort for copying/verification. Select the best coherent version by current
 criteria/evidence, not recency, length, or votes.
 
 **Map and preflight.** User paths control; otherwise use owning targets in the
-actual `/work/` checkout. Place requested plans at their authorized document paths.
-Unowned documents use a fresh `/work/review-results/<task>/` outside source and
-active instruction locations, preferably outside the checkout. Map all
-companions/operations. Confirm
+actual `/work/` checkout. Commissioned plans follow coordination rules. Unowned
+documents use a fresh `/work/review-results/<task>/` outside source, KB, and active
+instruction locations, preferably outside the checkout. Map all companions/operations. Confirm
 authority, coverage/checks, parents, selected bytes, types/modes, and resolved paths.
 Create missing authorized parents when permitted; absent `/work/` alone need not
 block. Symlinks cannot redirect unauthorized writes. Immediately compare live
@@ -228,7 +235,7 @@ budget. Conflicts or missing review capacity block installation, not preservatio
   Explicitly requested unfinished drafts may use designated draft paths with accurate
   status, not release approval.
 - Rejected/incomplete work: copy the best draft/companions with relative layout to
-  fresh `/work/review-results/<task>/unapproved/`, outside live source and active
+  fresh `/work/review-results/<task>/unapproved/`, outside live source, KB, and active
   instruction/skill discovery paths. Do not execute/activate proposed instructions.
   An adjacent status note lists blockers, intended paths, pending checks, and
   unapplied deletions without altering candidate bytes. Label useful partials
@@ -264,5 +271,6 @@ Report delivery separately from review: installed/document paths, preserved draf
 or `REVIEW ONLY`; accepted initial-plus-delta coverage, `LEAD-FINALIZED`, or unapproved
 status. Include checks run/reused/missing, blockers/partial writes, isolation limits,
 and concise wave/recovery/retry counts. Name unreviewed mechanical edits. Keep
-receipts in the checkpoint, not repeated transcripts or permanent guidance. Do not
-claim measured token savings or model gains without an actual evaluation.
+receipts in the checkpoint, not repeated transcripts, permanent project guidance,
+or KB logs. Do not claim
+measured token savings or model gains without an actual evaluation.

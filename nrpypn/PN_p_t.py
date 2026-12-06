@@ -1,4 +1,6 @@
 """
+Tangential momentum p_t through 3.5PN order.
+
 As documented in the NRPyPN notebook
 PN-p_t.ipynb, this Python script
 generates the expression for the transverse
@@ -16,20 +18,23 @@ printed in the former; see p_t__a_7.
 Author:  Zachariah B. Etienne
          zachetie **at** gmail **dot* com
 """
-from typing import List, cast
-import sympy as sp  # SymPy: The Python computer algebra package upon which NRPy+ depends
+
+from typing import List
+
 import nrpy.indexedexp as ixp  # NRPy+: Symbolic indexed expression (e.g., tensors, vectors, etc.) support
 import nrpy.validate_expressions.validate_expressions as ve
+import sympy as sp  # SymPy: The Python computer algebra package upon which NRPy+ depends
 
 from nrpypn.NRPyPN_shortcuts import div  # NRPyPN: shortcuts for e.g., vector operations
 
 
 class PN_p_t:
     """
-    Basic equation for p_t can be written in the
-    form:
-    p_t = q / (sqrt(r) * (1 + q)^2) * (1 + sum_{k=2}^7 (a_k / r^{k/2}))
-    where we construct the a_k terms in the sum below.
+    Construct the tangential momentum p_t through 3.5PN order.
+
+    The expression has the form
+    p_t = q / (sqrt(r) * (1 + q)^2) * (1 + sum_{k=2}^7 (a_k / r^{k/2})),
+    where the methods below construct the a_k terms.
 
     :param m1: mass of object 1
     :param m2: mass of object 2
@@ -71,8 +76,8 @@ class PN_p_t:
         chi2z: sp.Expr,
     ) -> None:
         """
-        Step 1: Construct terms a_2, a_3, and a_4, from
-        Eq A2 of Ramos-Buades, Husa, and Pratten (2018)
+        Construct terms a_2, a_3, and a_4 from Eq A2 of Ramos-Buades, Husa, and Pratten (2018).
+
         https://arxiv.org/abs/1810.00036
         These terms have been independently validated
         against the same terms in Eq 7 of
@@ -117,8 +122,8 @@ class PN_p_t:
         FixSignError: bool = True,
     ) -> None:
         """
-        Construct terms a_5 and a_6, from
-        Eq A2 of Ramos-Buades, Husa, and Pratten (2018)
+        Construct terms a_5 and a_6 from Eq A2 of Ramos-Buades, Husa, and Pratten (2018).
+
         https://arxiv.org/abs/1810.00036
         These terms have been independently validated
         against the same terms in Eq 7 of
@@ -170,9 +175,9 @@ class PN_p_t:
         chi2z: sp.Expr,
     ) -> None:
         """
-        Construct term a_7, from Eq A2 of
-         Ramos-Buades, Husa, and Pratten (2018)
-           https://arxiv.org/abs/1810.00036
+        Construct term a_7 from Eq A2 of Ramos-Buades, Husa, and Pratten (2018).
+
+        https://arxiv.org/abs/1810.00036
 
         The cubic-in-spin terms follow from PN_Hamiltonian_SSS.py, in which the m1/m2 block of
         Eq. 3.12 of Levi and Steinhoff (2015) has coefficient -9/4. The a_7 printed in the paper
@@ -226,7 +231,8 @@ class PN_p_t:
         r: sp.Expr,
     ) -> None:
         """
-        Finally, sum the expressions for a_k to construct p_t as prescribed:
+        Sum the expressions for a_k to construct p_t.
+
         p_t = q/(sqrt(r)*(1+q)^2) (1 + sum_{k=2}^7 (a_k/r^{k/2}))
 
         :param m1: mass of object 1
@@ -271,8 +277,8 @@ if __name__ == "__main__":
         print(f"Doctest passed: All {results.attempted} test(s) passed")
 
     in_m1, in_m2, in_r = sp.symbols("m1 m2, r")
-    in_chi1U: List[sp.Expr] = cast(List[sp.Expr], ixp.declarerank1("chi1U"))
-    in_chi2U: List[sp.Expr] = cast(List[sp.Expr], ixp.declarerank1("chi2U"))
+    in_chi1U: List[sp.Expr] = ixp.declarerank1("chi1U")
+    in_chi2U: List[sp.Expr] = ixp.declarerank1("chi2U")
     tangential_momentum = PN_p_t(in_m1, in_m2, in_chi1U, in_chi2U, in_r)
     results_dict = ve.process_dictionary_of_expressions(
         tangential_momentum.__dict__, fixed_mpfs_for_free_symbols=True
