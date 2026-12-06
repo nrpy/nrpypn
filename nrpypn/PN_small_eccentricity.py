@@ -38,7 +38,13 @@ _QUANTITIES = (
 
 
 def _through_1pn(expr: sp.Expr, order: sp.Symbol) -> sp.Expr:
-    """Keep the Newtonian and first-order terms in the formal PN parameter."""
+    """
+    Keep the Newtonian and first-order terms in the formal PN parameter.
+
+    :param expr: Expression in the formal PN parameter
+    :param order: Formal PN parameter
+    :return: Factored expression through first order
+    """
     return cast(
         sp.Expr,
         sp.factor(expr.subs(order, 0) + order * sp.diff(expr, order).subs(order, 0)),
@@ -48,7 +54,14 @@ def _through_1pn(expr: sp.Expr, order: sp.Symbol) -> sp.Expr:
 def _response_terms(
     radius: sp.Symbol, eta: sp.Symbol, order: sp.Symbol
 ) -> Tuple[sp.Expr, ...]:
-    """Derive the circular values and signed gains from the source Hamiltonian."""
+    """
+    Derive the circular values and signed gains from the source Hamiltonian.
+
+    :param radius: Separation r/M
+    :param eta: Symmetric mass ratio
+    :param order: Formal PN parameter
+    :return: Circular values and gains in the order of _QUANTITIES, each through 1PN
+    """
     outward, angular = sp.symbols("w j", real=True)
     hamiltonian = PN_Hamiltonian_NS(
         m1,
@@ -96,7 +109,11 @@ def _response_terms(
 
 @lru_cache(maxsize=1)
 def _response_function() -> Callable[[float, float], Tuple[Tuple[float, float], ...]]:
-    """Compile the retained expressions alongside their Newtonian scales."""
+    """
+    Compile the retained expressions alongside their Newtonian scales.
+
+    :return: Function of (M/r, eta) returning (Newtonian scale, 1PN correction factor) pairs
+    """
     radius, eta, order, inverse_radius = sp.symbols("R eta gamma u", positive=True)
     pairs = []
     for term in _response_terms(radius, eta, order):
@@ -117,7 +134,8 @@ def _response_function() -> Callable[[float, float], Tuple[Tuple[float, float], 
 def eval_small_eccentricity_response(
     qmassratio: float, r_over_m: float
 ) -> SmallEccentricityResponse:
-    """Evaluate the radial frequency and signed response at the initial separation.
+    """
+    Evaluate the radial frequency and signed response at the initial separation.
 
     Mass ratio is m2/m1 >= 1 and separation is r/M. Input momenta are
     normalized by M and the radial sign is positive inward. The angular
@@ -147,6 +165,11 @@ def eval_small_eccentricity_response(
     True
     >>> eval_small_eccentricity_response(1, 1e90).m_kappa > 0
     True
+
+    :param qmassratio: Mass ratio q = m2/m1 >= 1
+    :param r_over_m: Separation r/M, with M = m1 + m2
+    :return: Both frequencies and the forward and inverse gains
+    :raises ValueError: If an input is invalid, the response cannot be evaluated, or a response quantity is not positive and resolved
     """
     mass1, mass2, radius = _normalized_orbit(qmassratio, r_over_m)
     evaluate = _response_function()
@@ -170,7 +193,8 @@ def eval_small_eccentricity_response(
 def small_eccentricity_correction(
     response: SmallEccentricityResponse, omega_cos: float, omega_sin: float
 ) -> Tuple[float, float]:
-    """Cancel the observed-minus-secular raw frequency quadratures at launch.
+    """
+    Cancel the observed-minus-secular raw frequency quadratures at launch.
 
     Return additive changes in (tangential, inward radial) momentum, in
     units of M. The inverse acts on both signs and is defined at zero
@@ -183,6 +207,11 @@ def small_eccentricity_correction(
     True
     >>> small_eccentricity_correction(response, 0, 0) == (0, 0)
     True
+
+    :param response: Response from eval_small_eccentricity_response
+    :param omega_cos: Cosine coefficient of observed minus secular M Omega
+    :param omega_sin: Sine coefficient of observed minus secular M Omega
+    :return: Additive changes in P_t/M and inward P_r/M
     """
     cos_amplitude = _finite_float(omega_cos, "omega_cos")
     sin_amplitude = _finite_float(omega_sin, "omega_sin")

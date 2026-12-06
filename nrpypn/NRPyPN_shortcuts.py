@@ -60,7 +60,14 @@ for _ in range(3):
 
 
 def _finite_float(value: float, name: str) -> float:
-    """Convert a real input to a finite float and name the failing quantity."""
+    """
+    Convert a real input to a finite float and name the failing quantity.
+
+    :param value: Real input value
+    :param name: Quantity name used in the error message
+    :return: The value as a finite float
+    :raises ValueError: If the value is not real or not finite
+    """
     if isinstance(value, (str, bytes, bool)) or (
         isinstance(value, Complex) and not isinstance(value, Real)
     ):
@@ -75,7 +82,15 @@ def _finite_float(value: float, name: str) -> float:
 
 
 def _normalized_orbit(qmassratio: float, r_over_m: float) -> Tuple[float, float, float]:
-    """Return both normalized masses and the positive separation."""
+    """
+    Return both normalized masses and the positive separation.
+
+    :param qmassratio: Mass ratio q = m2/m1 >= 1
+    :param r_over_m: Separation r/M, with M = m1 + m2
+    :return: m1/M, m2/M, and r/M
+    :raises ValueError: If the mass ratio is below one or not finite, the separation
+        is not positive and finite, or the symmetric mass ratio is not positive
+    """
     mass_ratio = _finite_float(qmassratio, "qmassratio")
     radius = _finite_float(r_over_m, "r_over_m")
     if mass_ratio < 1.0:

@@ -45,7 +45,20 @@ def _plane_hamiltonian(
     p2U: List[sp.Expr],
     r: sp.Expr,
 ) -> sp.Expr:
-    """Assemble the Hamiltonian for instantaneous motion in the xy plane."""
+    """
+    Assemble the Hamiltonian for instantaneous motion in the xy plane.
+
+    :param m1: Mass of object 1
+    :param m2: Mass of object 2
+    :param n12U: Unit vector (x1 - x2)/r12, from object 2 to object 1
+    :param n21U: Unit vector n21U = -n12U
+    :param S1U: Spin vector of object 1
+    :param S2U: Spin vector of object 2
+    :param p1U: Momentum vector of object 1
+    :param p2U: Momentum vector of object 2
+    :param r: Separation between object 1 and object 2
+    :return: Hamiltonian in terms of Pt and Pr, with p1 = (-Pr, Pt, 0) and p2 = -p1
+    """
 
     def make_replacements(expr: sp.Expr) -> sp.Expr:
         zero = sp.sympify(0)
@@ -97,11 +110,24 @@ def _circular_balance(
     r: sp.Expr,
     flux_frequency: Optional[sp.Expr] = None,
 ) -> Tuple[sp.Expr, sp.Expr, sp.Expr, sp.Expr, sp.Expr]:
-    """Return circular momentum, frequency, energy derivative terms, and total flux.
+    """
+    Return circular momentum, frequency, energy derivative terms, and total flux.
 
     Leave Pt symbolic in the energy derivative for callers that evaluate the
     tangential momentum separately. A separate frequency symbol lets a numerical
     caller check the circular frequency before evaluating the flux.
+
+    :param hamiltonian: Hamiltonian from _plane_hamiltonian
+    :param m1: Mass of object 1
+    :param m2: Mass of object 2
+    :param n12U: Unit vector (x1 - x2)/r12, from object 2 to object 1
+    :param chi1U: Dimensionless spin vector of object 1
+    :param chi2U: Dimensionless spin vector of object 2
+    :param S1U: Spin vector of object 1
+    :param S2U: Spin vector of object 2
+    :param r: Separation between object 1 and object 2
+    :param flux_frequency: Frequency passed to the flux; None uses M Omega
+    :return: Circular p_t, M Omega, partial H/partial r at fixed Pt and dH/dPt dp_t/dr (both at Pr = 0), and the total flux
     """
     p_t = PN_p_t(m1, m2, chi1U, chi2U, r).p_t
     h_circ = hamiltonian.subs(Pr, sp.S.Zero)
@@ -192,7 +218,6 @@ class PN_p_r:
         :param p2U: Momentum vector of object 2
         :param r: Separation between object 1 and object 2
         """
-
         self.Htot_xyplane_binary = _plane_hamiltonian(
             m1, m2, n12U, n21U, S1U=S1U, S2U=S2U, p1U=p1U, p2U=p2U, r=r
         )

@@ -8,9 +8,9 @@ from typing import Callable, NamedTuple, Tuple, cast
 import sympy as sp
 
 from nrpypn.NRPyPN_shortcuts import (
-    Pt,
     S1U,
     S2U,
+    Pt,
     _finite_float,
     _normalized_orbit,
     chi1U,
@@ -39,7 +39,14 @@ _ScalarCalculation = Callable[..., Tuple[sp.Expr, sp.Expr, sp.Expr]]
 
 
 def _checked_spin(spin: Spin, name: str) -> Spin:
-    """Check an instantaneous dimensionless spin vector."""
+    """
+    Check an instantaneous dimensionless spin vector.
+
+    :param spin: Three spin components in the orbital frame
+    :param name: Argument name used in the error message
+    :return: The components as finite floats
+    :raises ValueError: If the spin does not have three finite components or its norm exceeds one
+    """
     try:
         x_component, y_component, z_component = spin
     except (TypeError, ValueError) as exc:
@@ -55,7 +62,11 @@ def _checked_spin(spin: Spin, name: str) -> Spin:
 
 @lru_cache(maxsize=1)
 def _circular_functions() -> Tuple[_ScalarCalculation, _ScalarCalculation]:
-    """Build scalar evaluators from the same equations used in the radial drift."""
+    """
+    Build scalar evaluators from the same equations used in the radial drift.
+
+    :return: Evaluators for (M Omega, -dM Omega/dr, p_t) and for (partial H/partial r at fixed Pt, dH/dPt dp_t/dr, flux)
+    """
     frequency = sp.Symbol("m_omega", positive=True)
     h_plane = _plane_hamiltonian(
         m1, m2, n12U, n21U, S1U=S1U, S2U=S2U, p1U=p1U, p2U=p2U, r=r
@@ -95,7 +106,8 @@ def eval_quasicircular_orbit(
     chi1: Spin = (0.0, 0.0, 0.0),
     chi2: Spin = (0.0, 0.0, 0.0),
 ) -> QuasicircularOrbit:
-    """Evaluate the existing circular frequency and unexpanded balance ratio.
+    """
+    Evaluate the existing circular frequency and unexpanded balance ratio.
 
     The mass ratio is m2/m1 >= 1, the separation is r/M, and the spin
     components are in the instantaneous NRPyPN orbital frame. Derivatives
@@ -104,7 +116,6 @@ def eval_quasicircular_orbit(
     quotient are evaluated as written, including higher-order products
     from the quotient and composition.
 
-    Raise ValueError for invalid inputs or an unevaluable inspiral branch.
     Use the result as a slow-inspiral estimate in the weak field.
 
     >>> orbit = eval_quasicircular_orbit(2, 30, chi2=(0, 0, 0.3))
@@ -117,6 +128,13 @@ def eval_quasicircular_orbit(
     >>> extreme = eval_quasicircular_orbit(1e159, 10).m2_domega_dt * 1e159
     >>> isclose(common, extreme, rel_tol=1e-12)
     True
+
+    :param qmassratio: Mass ratio q = m2/m1 >= 1
+    :param r_over_m: Separation r/M, with M = m1 + m2
+    :param chi1: Dimensionless spin vector of object 1
+    :param chi2: Dimensionless spin vector of object 2
+    :return: M Omega, M^2 dOmega/dt, and -dr/dt
+    :raises ValueError: If an input is invalid or the inspiral branch cannot be evaluated
     """
     masses_and_radius = _normalized_orbit(qmassratio, r_over_m)
     # Keep the exponent range through F / D. The individual flux can be
