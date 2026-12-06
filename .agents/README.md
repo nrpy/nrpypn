@@ -123,8 +123,10 @@ not regress from their pre-change score, including a grandfathered score at or
 below `9.5`. The configured floors of `9.91` in
 `.github/single_file_static_analysis.sh` and `9.5` in CI do not lower these
 requirements. Inspect diagnostics as well as the score. Preserve the declared
-Python 3.6+ compatibility and CI's Python 3.6.7 exception for Black/mypy; use
-`.pylintrc_python36` for that interpreter. Report unavailable interpreters or tools
+Python 3.6+ compatibility, which CI does not test: its oldest interpreter is
+Python 3.7.13. CI runs Black only on Python 3.10 and newer, skips isort and mypy
+on Python 3.7.13 and 3.8.12, and uses `.pylintrc_python36` there; use that file
+for any interpreter older than Python 3.9. Report unavailable interpreters or tools
 as missing checks, not as passes.
 
 For example, select the affected module, then run these commands in an isolated

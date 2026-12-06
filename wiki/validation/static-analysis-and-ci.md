@@ -30,23 +30,33 @@ Evidence (normative rule): `AGENTS.md::Agent Working Rules`; `coding_style.md::S
 
 ### Configured Workflow
 
-The workflow's `on.push.branches` selects `main`. Its `jobs.build` commands
-install dependencies and discover Python files recursively from the checkout
-root, excluding `__init__.py`, `build/`, `*/tests/*`, and the named CarpetX
-path. For discovered files it executes the module with `DOCTEST_MODE=1`, then
-checks Black and strict mypy except in the legacy matrix branch, and parses a
-Pylint score. The loop also executes `tools/kb_lint.py`, whose `__main__`
-runs its doctests and then the KB checks, so a KB check failure fails the job
-on both matrix interpreters, and the checker must run on Python `3.6.7`. A
-separate final step calls `eval_p_t_and_p_r.test_results_against_trusted()`.
+The workflow follows the static-analysis job of NRPy's workflow. It runs on
+pushes and pull requests to `main` and on a twice-monthly schedule. Its
+`jobs.build` matrix pairs `ubuntu-22.04` and `ubuntu-24.04` with Python
+`3.7.13` (`ubuntu-22.04` only), `3.8.12`, `3.9.19`, and `3.x`; on `3.x` it
+replaces the released SymPy with SymPy's development branch, and on `3.8.12`
+it pins Pylint `3.2.0`. The job selects the same files as the full local
+driver: root Python scripts and the Python files under `nrpypn/` and `tools/`,
+excluding `__init__.py`, hidden directories, and `nrpypn/tests/`. It executes
+each selected module not in the root directory with `DOCTEST_MODE=1`, runs
+Black on Python `3.10` and newer, runs isort and strict mypy except on
+`3.7.13` and `3.8.12`, then Pylint (`.pylintrc_python36` on `3.7.13` and
+`3.8.12`), pydocstyle, and `darglint -v 2`. Failed steps are collected, and
+the step fails after the file loop if any failed. The executed modules include
+`tools/kb_lint.py`, whose `__main__` runs its doctests and then the KB checks,
+so a KB check failure fails the job, and the checker must run on Python
+`3.7.13`. A final step runs the physical-case momentum regression with the
+finite-momentum check, then `python -m nrpypn.quasicirc 1 12 0 0 0 0 0 0`.
+No matrix entry uses Python `3.6`, because the hosted Ubuntu runners do not
+provide it, so CI does not test the declared Python `3.6` compatibility.
 These configured commands do not establish that a run passed or that a formula
 is scientifically valid.
 
-Evidence (CI behavior): `.github/workflows/main.yml::push`; `tools/kb_lint.py::_main`; corroboration: `nrpypn/eval_p_t_and_p_r.py::test_results_against_trusted`.
+Evidence (CI behavior): `.github/workflows/main.yml::push`, `.github/workflows/main.yml::run_test_step`; `tools/kb_lint.py::_main`; corroboration: `nrpypn/eval_p_t_and_p_r.py::test_results_against_trusted`.
 
 Both Pylint configuration files set `[MASTER]` `fail-under=10`. The workflow
-extracts the displayed score, tests whether it is below `9.5`, and suppresses
-nonzero exits from its diagnostic Pylint calls with `|| true`. The local
+captures Pylint's output with `|| true`, extracts the score from the
+`rated at` line, and tests whether it is below `9.5`. The local
 scripts `.github/single_file_static_analysis.sh` and
 `.github/full_nrpy_local_ci.sh` test the parsed score against `9.91`. None of
 these checks distinguishes new handwritten files from existing ones or
@@ -62,17 +72,13 @@ Claim status: contested; contradiction: CONTR-0001.
 See [CONTR-0001](../contradictions.md#contr-0001) for the unresolved difference
 between contributor requirements and configured score enforcement.
 
-The final workflow step's name calls its reference values trusted values from
-the original implementation. The deciding test-source comments state that spinning cases
-were regenerated after scientific corrections. Read that label as historical
-wording, not a guarantee that the values remain unchanged from the original
-implementation.
+The final workflow step compares the momenta with the stored physical-case
+regression values. The comments preceding `case_dict` state that the spinning
+cases were regenerated after scientific corrections, so these values are
+regression values for the current code, not values from the original
+implementation or an independent reference.
 
 Evidence (descriptive behavior): `nrpypn/eval_p_t_and_p_r.py::test_results_against_trusted`; corroboration: `README.md::Validation`, `.github/workflows/main.yml`.
-
-Claim status: contested; contradiction: CONTR-0006.
-See [CONTR-0006](../contradictions.md#contr-0006) for the reference-provenance
-qualification and the resolution test for the workflow label.
 
 ### Scoped Local Checks
 
@@ -109,8 +115,9 @@ unrelated code.
 
 Evidence (normative rule): `AGENTS.md::Agent Working Rules`; `coding_style.md::Static Analysis Configuration`; corroboration: `.github/single_file_static_analysis.sh::run_test_step`, `.agents/README.md::Validation`, `.isort.cfg`, `.mypy.ini`, `.pydocstyle`, `.darglint`.
 
-Use `.pylintrc_python36` for the declared legacy interpreter; the configured
-Python `3.6.7` branch skips Black and mypy. The two Pylint configuration files
+Use `.pylintrc_python36` for legacy interpreters; the workflow uses it on
+Python `3.7.13` and `3.8.12`, where it skips isort and mypy, and runs Black
+only on Python `3.10` and newer. The two Pylint configuration files
 match NRPy's, except that `.pylintrc_python36` keeps `no-self-use` disabled:
 that check is on by default in the Pylint releases that Python `3.6` can
 install. Preserve declared compatibility and
@@ -163,7 +170,7 @@ Evidence (normative rule): `AGENTS.md::Agent Working Rules`; `AGENTS.md::Protect
 
 - [AGENTS.md](../../AGENTS.md) — `## Agent Working Rules`, `## Protected Workflow File`.
 - [Agent guide](../../.agents/README.md) — `## Validation`, `## Scientific Standards`.
-- [CI workflow](../../.github/workflows/main.yml) — `push` trigger, `build` job, per-file loop and final validation step.
+- [CI workflow](../../.github/workflows/main.yml) — triggers, `build` job matrix, installation, per-file loop, `pylint_score` comparison, final regression step.
 - [Single-file static analysis](../../.github/single_file_static_analysis.sh) — `run_test_step` calls, `pylint_score` comparison.
 - [Full local CI script](../../.github/full_nrpy_local_ci.sh) — installation, `find` file selection, `pylint_score` comparison, physical-case regression, command-line example.
 - [Coding style](../../coding_style.md) — `## Static Analysis Configuration`.

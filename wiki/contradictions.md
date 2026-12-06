@@ -8,7 +8,7 @@ Active source discrepancies and unreconciled drift are tracked below. An entry r
 
 - Follow [KB Rules](SCHEMA.md#contradiction-rules): keep only `contested` and `stale` claims in `## Register`, each paired with a `### CONTR-XXXX` subsection and an inline marker on every affected leaf.
 - Look up one entry with `rg -n -F '| CONTR-0001 |' wiki/contradictions.md` and read its subsection.
-- Retire resolved entries in the resolving commit after the affected leaves are reconciled and their `#contr-*` links removed. Retired IDs: CONTR-0004.
+- Retire resolved entries in the resolving commit after the affected leaves are reconciled and their `#contr-*` links removed. Retired IDs: CONTR-0004, CONTR-0006.
 
 ## Register
 
@@ -18,7 +18,6 @@ Active source discrepancies and unreconciled drift are tracked below. An entry r
 | CONTR-0002 | contested | [Numerical Evaluation](usage/numerical-evaluation.md) | `num_eval` is annotated `float` but returns a SymPy expression through `cast`. |
 | CONTR-0003 | contested | [Nonspinning](equations/hamiltonians/nonspinning.md) | NS docstring says `nU` points from body 1 to 2; the shared caller passes `nU = n12U` (2 to 1). |
 | CONTR-0005 | contested | [Spin-Orbit](equations/hamiltonians/spin-orbit.md) | SO class credits DJS through 3.5PN; `f_H_SO_3p5PN` credits Hartung and Steinhoff. |
-| CONTR-0006 | contested | [Static Analysis](validation/static-analysis-and-ci.md) | CI step calls references "original implementation"; spinning cases were regenerated after corrections. |
 
 ### CONTR-0001
 
@@ -51,11 +50,3 @@ Evidence (descriptive behavior): `nrpypn/PN_Hamiltonian_NS.py::PN_Hamiltonian_NS
 - Resolution check: compare the class attribution with each defining method, make the class description match the explicit method references, and consult a stable publication before calling the attribution verified.
 
 Evidence (descriptive behavior): `nrpypn/PN_Hamiltonian_SO.py::PN_Hamiltonian_SO`; `nrpypn/PN_Hamiltonian_SO.py::PN_Hamiltonian_SO.f_H_SO_3p5PN`.
-
-### CONTR-0006
-
-- Competing sources & authority: the final step name in `.github/workflows/main.yml`, which calls the references values from the original implementation, versus the comments preceding `case_dict` in `test_results_against_trusted`, which document spinning references regenerated after coefficient and sign corrections. The evaluator comments decide provenance; read the workflow label as historical wording, not a guarantee of unchanged or independent references.
-- Recheck trigger: edits to the step name, the reference values, or their comments.
-- Resolution check: compare the workflow label with the evaluator comments and the documented corrections; require wording that identifies the current regression values without implying an independent original reference (the workflow edit needs exact-file authorization).
-
-Evidence (descriptive behavior): `nrpypn/eval_p_t_and_p_r.py::test_results_against_trusted`; corroboration: `.github/workflows/main.yml`, `README.md::Validation`.
