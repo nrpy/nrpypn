@@ -18,11 +18,7 @@ The constructor `PN_Hamiltonian_NS(m1, m2, PU, nU, q)` stores `H_Newt`,
 `H_NS_1PN`, `H_NS_2PN`, and `H_NS_3PN` as separate expressions. It does not
 store their sum. Here `q` is the separation argument, not `m2/m1`.
 
-Claim evidence:
-- Claim: PN_Hamiltonian_NS constructs separate Newtonian, 1PN, 2PN, and 3PN expressions with q as separation and no total-Hamiltonian attribute.
-- Role: descriptive behavior
-- Deciding authority: [PN_Hamiltonian_NS.py](../../../nrpypn/PN_Hamiltonian_NS.py), `PN_Hamiltonian_NS.__init__`, `f_H_Newt__H_NS_1PN__H_NS_2PN`, and `f_H_NS_3PN`.
-- Corroboration: [PN_p_r.py](../../../nrpypn/PN_p_r.py), `PN_p_r.f_Htot_xyplane_binary`, passes `r` for this argument and explicitly adds the stored terms.
+Evidence (descriptive behavior): `nrpypn/PN_Hamiltonian_NS.py::PN_Hamiltonian_NS.__init__`; corroboration: `nrpypn/PN_p_r.py::PN_p_r.f_Htot_xyplane_binary`.
 
 ### Reduced momentum
 
@@ -46,15 +42,13 @@ H_{\rm NS,1PN}=\mu\left[
 \]
 
 These are the expressions as implemented. Passing an already reduced momentum
-as `PU` would apply the division by `mu` again. The numerical path sets
+as `PU` would apply the division by `mu` again; the assembled radial
+calculation, `PN_p_r.f_Htot_xyplane_binary`, passes the body momentum `p1U`
+directly, so the division happens once. The numerical path sets
 \(m_1+m_2=1\); the displayed potential should not be generalized to an
 arbitrary dimensional separation without establishing the corresponding units.
 
-Claim evidence:
-- Claim: The nonspinning methods divide PU by mu and use the displayed Newtonian and 1PN expressions; num_eval supplies a unit-total-mass numerical normalization.
-- Role: descriptive behavior
-- Deciding authority: [PN_Hamiltonian_NS.py](../../../nrpypn/PN_Hamiltonian_NS.py), `PN_Hamiltonian_NS.f_H_Newt__H_NS_1PN__H_NS_2PN` and `f_H_NS_3PN`; [NRPyPN_shortcuts.py](../../../nrpypn/NRPyPN_shortcuts.py), `num_eval`.
-- Corroboration: [PN_p_r.py](../../../nrpypn/PN_p_r.py), `PN_p_r.f_Htot_xyplane_binary`, passes body momentum `p1U` directly, without a prior reduced-mass division. This corroborates the calling convention, not a scientific derivation or a dimensional extension.
+Evidence (descriptive behavior): `nrpypn/PN_Hamiltonian_NS.py::PN_Hamiltonian_NS.f_H_Newt__H_NS_1PN__H_NS_2PN`; `nrpypn/NRPyPN_shortcuts.py::num_eval`; corroboration: `nrpypn/PN_p_r.py::PN_p_r.f_Htot_xyplane_binary`.
 
 ### Direction wording in the shared calculation
 
@@ -66,11 +60,7 @@ caller convention for the assembled calculation; the differing wording alone
 does not establish an error in the nonspinning Hamiltonian or license a sign
 change in another term.
 
-Claim evidence:
-- Claim: The nonspinning class's direction description differs from the shared radial caller's nU = n12U convention; the discrepancy alone establishes no nonspinning equation sign error.
-- Role: descriptive behavior
-- Deciding authority: [PN_Hamiltonian_NS.py](../../../nrpypn/PN_Hamiltonian_NS.py), `PN_Hamiltonian_NS` parameter docstring; [NRPyPN_shortcuts.py](../../../nrpypn/NRPyPN_shortcuts.py), derived `n12U`; [PN_Hamiltonian_SO.py](../../../nrpypn/PN_Hamiltonian_SO.py), `n12U` definition.
-- Corroboration: [PN_p_r.py](../../../nrpypn/PN_p_r.py), `PN_p_r.f_Htot_xyplane_binary`, passes the shared nU and supplies the instantaneous orientation.
+Evidence (descriptive behavior): `nrpypn/PN_Hamiltonian_NS.py::PN_Hamiltonian_NS`; `nrpypn/NRPyPN_shortcuts.py::n12U`; `nrpypn/PN_Hamiltonian_SO.py::n12U`; corroboration: `nrpypn/PN_p_r.py::PN_p_r.f_Htot_xyplane_binary`.
 
 Claim status: contested; contradiction: CONTR-0003.
 See [CONTR-0003](../../contradictions.md#contr-0003) for the direction comparison and resolution test.
@@ -79,14 +69,9 @@ See [CONTR-0003](../../contradictions.md#contr-0003) for the direction compariso
 
 `f_H_NS_3PN` includes terms proportional to `sp.pi**2` and inverse separation
 powers through `q**(-4)`. The checked-in `trusted_dict` stores numerical
-reference values for the named contributions. Those values support expression
-regression; they do not establish the derivation of the Hamiltonian.
+reference values for the named contributions.
 
-Claim evidence:
-- Claim: f_H_NS_3PN includes pi-squared coefficients and inverse separation through q^(-4); its stored numerical references are expression-regression evidence only.
-- Role: descriptive behavior
-- Deciding authority: [PN_Hamiltonian_NS.py](../../../nrpypn/PN_Hamiltonian_NS.py), `PN_Hamiltonian_NS.f_H_NS_3PN` and module `__main__` expression-comparison block.
-- Corroboration: [tests/PN_Hamiltonian_NS.py](../../../nrpypn/tests/PN_Hamiltonian_NS.py), `trusted_dict`, supplies references keyed by the Hamiltonian attributes; it supplies no derivation.
+Evidence (descriptive behavior): `nrpypn/PN_Hamiltonian_NS.py::PN_Hamiltonian_NS.f_H_NS_3PN`; corroboration: `nrpypn/tests/PN_Hamiltonian_NS.py::trusted_dict`.
 
 ## Sources
 
@@ -98,7 +83,6 @@ Claim evidence:
 
 ## See Also
 
-- Parent: [Hamiltonians](index.md)
 - Depends on: [Symbols and conventions](../symbols-and-conventions.md)
 - See also: [Spin-orbit](spin-orbit.md)
 - Validated by: [Expression regressions](../../validation/expression-regressions.md)

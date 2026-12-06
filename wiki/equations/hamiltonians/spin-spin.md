@@ -20,11 +20,7 @@ phrase “spin-orbit” in the docstring of `f_H_SS_S1sq_S2sq_3PN`, that
 method's expression is quadratic in spin, including terms such as
 `dot(p1U, S1U)**2` and `dot(S1U, S1U)`.
 
-Claim evidence:
-- Claim: PN_Hamiltonian_SS stores leading quadratic-spin, mixed-spin 3PN, and self-spin 3PN expressions; the self-spin method's spin-orbit wording conflicts with its quadratic-spin expression.
-- Role: descriptive behavior
-- Deciding authority: [PN_Hamiltonian_SS.py](../../../nrpypn/PN_Hamiltonian_SS.py), `PN_Hamiltonian_SS.__init__`, `f_H_SS_S1sq_S2sq_3PN` docstring, and its nested `f_H_SS_particle` expression.
-- Corroboration: [PN_p_r.py](../../../nrpypn/PN_p_r.py), `PN_p_r.f_Htot_xyplane_binary`, adds these attributes separately from the spin-orbit contributions. This supports their classification in the implementation, not derivation from a paper.
+Evidence (descriptive behavior): `nrpypn/PN_Hamiltonian_SS.py::PN_Hamiltonian_SS.__init__`; corroboration: `nrpypn/PN_p_r.py::PN_p_r.f_Htot_xyplane_binary`.
 
 Claim status: contested; contradiction: CONTR-0004.
 See [CONTR-0004](../../contradictions.md#contr-0004) for deciding evidence and resolution.
@@ -49,11 +45,7 @@ Here `q` is the separation parameter of `f_H_SS_2PN`; the constructor
 passes `r12` for it. The weighted-spin square includes both self-spin
 and mixed-spin terms.
 
-Claim evidence:
-- Claim: f_H_SS_2PN implements the displayed weighted-spin expression with q as separation, including self-spin and mixed-spin terms.
-- Role: descriptive behavior
-- Deciding authority: [PN_Hamiltonian_SS.py](../../../nrpypn/PN_Hamiltonian_SS.py), `PN_Hamiltonian_SS.f_H_SS_2PN` and its call in `__init__`.
-- Corroboration: [tests/PN_Hamiltonian_SS.py](../../../nrpypn/tests/PN_Hamiltonian_SS.py), `trusted_dict["H_SS_2PN"]`, provides a numerical expression reference only; it does not verify the displayed expression symbolically or derive it scientifically.
+Evidence (descriptive behavior): `nrpypn/PN_Hamiltonian_SS.py::PN_Hamiltonian_SS.f_H_SS_2PN`; corroboration: `nrpypn/tests/PN_Hamiltonian_SS.py::trusted_dict`.
 
 ### Momentum choice and radial derivatives
 
@@ -78,11 +70,7 @@ The mixed-spin docstring reports a different momentum in earlier
 transcriptions. References in docstrings are bibliographic attributions;
 the implemented expression decides which momentum is used here.
 
-Claim evidence:
-- Claim: The indicated mixed-spin term uses S1 dot p2 and vanishes at zero radial momentum in the shortcut frame, while its radial momentum derivatives can survive; the docstring reports an earlier S1 dot p1 transcription.
-- Role: descriptive behavior
-- Deciding authority: [PN_Hamiltonian_SS.py](../../../nrpypn/PN_Hamiltonian_SS.py), `PN_Hamiltonian_SS.f_H_SS_S1S2_3PN`, the `3/(2*m2**2*r12**3)` block and its explanatory docstring.
-- Corroboration: [PN_p_r.py](../../../nrpypn/PN_p_r.py), `PN_p_r.f_Htot_xyplane_binary.make_replacements` and `f_p_r_alternative__use_fullHam`, supplies the frame substitutions and takes first and second `Pr` derivatives; [README.md](../../../README.md), `Validation`, separately reports the momentum correction. Neither is an independent scientific derivation.
+Evidence (descriptive behavior): `nrpypn/PN_Hamiltonian_SS.py::PN_Hamiltonian_SS.f_H_SS_S1S2_3PN`; corroboration: `nrpypn/PN_p_r.py::PN_p_r.f_Htot_xyplane_binary.make_replacements`, `README.md::Validation`.
 
 ## Sources
 
@@ -93,7 +81,6 @@ Claim evidence:
 
 ## See Also
 
-- Parent: [Hamiltonians](index.md)
 - Depends on: [Symbols and conventions](../symbols-and-conventions.md)
 - See also: [Cubic in spin](cubic-in-spin.md)
 - See also: [Radial momentum](../orbital-quantities/radial-momentum.md)

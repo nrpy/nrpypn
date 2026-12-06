@@ -1197,7 +1197,7 @@ Python-3.7-compatible and compute complex expressions on preceding lines.
 The `.github/single_file_static_analysis.sh` script runs the following checks.
 The Pylint row states repository policy; the current wrapper does not yet
 enforce its new-versus-grandfathered distinction, as documented in
-[Static Analysis](wiki/validation/static-analysis.md).
+[Static Analysis And CI](wiki/validation/static-analysis-and-ci.md).
 
 Run this script on every modified handwritten Python file before committing.
 Generated trusted `*/tests/*.py` data is exempt, but its handwritten owner is
@@ -1213,7 +1213,7 @@ not. This is the required pre-commit check for handwritten Python changes:
 | **isort** | Import sorting | `--check-only` |
 | **mypy** | Type checking | `--strict --allow-untyped-calls` |
 | **pylint** | Code quality | New handwritten files: 10.00/10.00; existing tracked handwritten files: no regression from their pre-change score, including grandfathered scores at or below 9.5 |
-| **pydocstyle** | Docstring style | `.pydocstyle` config |
+| **pydocstyle** | Docstring style | Default configuration |
 | **darglint** | Docstring argument checking | `-v 2` (verbose) |
 | **doctests** | Embedded tests | `python3 <file>` |
 

@@ -97,8 +97,9 @@ Record changed hunks/sections, additions/deletions/renames/metadata, changed evi
 open findings, invalidated criteria/checks, and dependencies. Trace callers, imports,
 shared symbols, Hamiltonians/derived momenta, stored reference results, numerical
 evaluation, CLI behavior, documented equations, docs/links, and citing KB leaves
-(`rg -l -F '<path>' wiki/`); check a source's ingest scope with
-``rg -n -F '| `<path>` |' wiki/source-map.md``. Stop where unchanged interfaces
+(`rg -l -F '<path>' wiki/`); check a file's manifest row with
+``rg -n -F '| `<path>` |' raw/SOURCES.md`` and aggregate ingest scope with
+``rg -n -F '| `<aggregate>` |' wiki/source-map.md``. Stop where unchanged interfaces
 and required behavior bound further effects. A one-line sign, tolerance,
 claim, prompt rule, or authority change is semantic.
 
@@ -196,14 +197,15 @@ in the current request.
 ## KB Candidates
 
 For `wiki/**`, KB-maintenance `raw/**`, or KB governance in `AGENTS.md`, root prepares
-one `review` candidate through [KB Page Format](../wiki/SCHEMA.md) and
+one `review` candidate through [KB Rules](../wiki/SCHEMA.md) and
 [Workflows](../wiki/workflows.md). Seats review, not create competing KBs or vote on
 source authority. Preserve `raw/source-docs/**` and frozen sources. Do not retain
 maintenance dates, source/file counts, source hashes, tracking timestamps, or
 separate KB logs.
-Complete applicable source registration, claim evidence, source-map/catalog,
+Complete applicable source registration, Evidence lines, source-map/catalog,
 neighbor, and link updates; review affected claims/dependencies only. Run
-`python tools/kb_lint.py` within its governed scope. Use `git diff --check` and
+`PYTHONDONTWRITEBYTECODE=1 python3 -B tools/kb_lint.py` within its governed
+scope. Use `git diff --check` and
 semantic consistency review.
 Root-level planning and task Markdown files are not KB content; respect commissioned
 scope and placement.

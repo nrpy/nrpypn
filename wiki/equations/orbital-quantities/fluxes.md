@@ -29,11 +29,7 @@ The implemented `b[8]` contains only terms linear in the spin projections
 effect through the relative \(x^4\) power is included. `b[6]` includes
 `sp.log(16*x)` and `gamma_EulerMascheroni`.
 
-Claim evidence:
-- Claim: The energy flux uses the displayed x expansion through b[8], with only spin-linear terms in b[8] and logarithmic and Euler-constant terms in b[6]; this does not establish complete physical content at that power.
-- Role: descriptive behavior
-- Deciding authority: [PN_dE_GW_dt_and_dM_dt.py](../../../nrpypn/PN_dE_GW_dt_and_dM_dt.py), `PN_dE_GW_dt_and_dM_dt.f_dE_GW_dt_and_dM_dt.f_compute_quantities`, assignments to `x`, `b[6]`, `b[8]`, and `b_sum`.
-- Corroboration: [PN_p_r.py](../../../nrpypn/PN_p_r.py), `PN_p_r.f_dr_dt`, passes `PN_MOmega.MOmega` as this frequency input. The numerical reference dictionary corroborates expression regression only, not completeness of scientific terms.
+Evidence (descriptive behavior): `nrpypn/PN_dE_GW_dt_and_dM_dt.py::PN_dE_GW_dt_and_dM_dt.f_dE_GW_dt_and_dM_dt.f_compute_quantities`; corroboration: `nrpypn/PN_p_r.py::PN_p_r.f_dr_dt`.
 
 ### Spin projections and fixed orbital normal
 
@@ -56,11 +52,7 @@ passing a differently oriented separation vector does not rotate this flux
 formula. Spin dot products in `b[4]` also retain dependence beyond the
 z projections.
 
-Claim evidence:
-- Claim: The flux constants use the displayed spin definitions and a fixed z-directed orbital normal, ignore the supplied separation direction, and retain full spin dot products in b[4].
-- Role: descriptive behavior
-- Deciding authority: [PN_dE_GW_dt_and_dM_dt.py](../../../nrpypn/PN_dE_GW_dt_and_dM_dt.py), `PN_dE_GW_dt_and_dM_dt.dE_GW_dt_OBKPSS2015_consts` and `f_dE_GW_dt_and_dM_dt.f_compute_quantities`, `b[4]`.
-- Corroboration: [PN_p_r.py](../../../nrpypn/PN_p_r.py), `PN_p_r.f_Htot_xyplane_binary`, establishes the compatible instantaneous xy-plane frame for the shortcut-based radial path. It is a caller restriction, not a separate derivation of the flux formula.
+Evidence (descriptive behavior): `nrpypn/PN_dE_GW_dt_and_dM_dt.py::PN_dE_GW_dt_and_dM_dt.dE_GW_dt_OBKPSS2015_consts`; corroboration: `nrpypn/PN_p_r.py::PN_p_r.f_Htot_xyplane_binary`.
 
 ### Mass change and the summed flux
 
@@ -77,25 +69,15 @@ by definition and vanishes for zero spins. `PN_p_r.f_dr_dt` uses this
 sum directly as the numerator of its inward drift ratio, without an
 additional minus sign.
 
-Claim evidence:
-- Claim: The mass-change expression is as displayed, the summed flux equals the energy expression plus that mass change by construction, and the radial drift numerator uses that sum directly; mass change is not defined as an absolute value.
-- Role: descriptive behavior
-- Deciding authority: [PN_dE_GW_dt_and_dM_dt.py](../../../nrpypn/PN_dE_GW_dt_and_dM_dt.py), `PN_dE_GW_dt_and_dM_dt.f_dE_GW_dt_and_dM_dt.f_compute_quantities`, `b_5_Mdot`, mass-only return, and `b[5]` addition; [PN_p_r.py](../../../nrpypn/PN_p_r.py), `PN_p_r.f_dr_dt`.
-- Corroboration: [tests/PN_dE_GW_dt_and_dM_dt.py](../../../nrpypn/tests/PN_dE_GW_dt_and_dM_dt.py), `trusted_dict`, stores the separate and summed expressions' numerical references; it does not establish a general physical sign or a scientific derivation.
+Evidence (descriptive behavior): `nrpypn/PN_dE_GW_dt_and_dM_dt.py::PN_dE_GW_dt_and_dM_dt.f_dE_GW_dt_and_dM_dt.f_compute_quantities`; `nrpypn/PN_p_r.py::PN_p_r.f_dr_dt`; corroboration: `nrpypn/tests/PN_dE_GW_dt_and_dM_dt.py::trusted_dict`.
 
 ### Bibliographic scope
 
 The class and method docstrings attribute the flux formulas and a `b[7]`
-correction to external references. References in docstrings are bibliographic
-attributions; this page describes the implementation rather than independently
-verifying its derivation. The coefficient assignments, not the module's
-“highest known” wording, decide which terms the code constructs.
+correction to external references. The coefficient assignments, not the
+module's “highest known” wording, decide which terms the code constructs.
 
-Claim evidence:
-- Claim: The docstrings provide bibliographic attributions and report a b[7] correction; the implemented coefficient assignments determine the expression content without establishing a highest-known-order scientific guarantee.
-- Role: descriptive behavior
-- Deciding authority: [PN_dE_GW_dt_and_dM_dt.py](../../../nrpypn/PN_dE_GW_dt_and_dM_dt.py), module docstring, `PN_dE_GW_dt_and_dM_dt` class docstring, and `f_dE_GW_dt_and_dM_dt` docstring and assignments.
-- Corroboration: none available for independent verification of the cited derivations or highest-known-order wording; the registered numerical references only preserve expression values.
+Evidence (descriptive behavior): `nrpypn/PN_dE_GW_dt_and_dM_dt.py::PN_dE_GW_dt_and_dM_dt`.
 
 ## Sources
 
@@ -105,7 +87,6 @@ Claim evidence:
 
 ## See Also
 
-- Parent: [Orbital quantities](index.md)
 - Depends on: [Symbols and conventions](../symbols-and-conventions.md)
 - See also: [Tangential momentum and frequency](tangential-momentum-and-frequency.md)
 - See also: [Radial momentum](radial-momentum.md)

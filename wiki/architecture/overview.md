@@ -22,35 +22,24 @@ command-line implementation evaluates momenta and prints text; it does not
 invoke TwoPunctures or evolve a binary. These sources establish purpose and
 implemented operations, not a measured eccentricity guarantee.
 
-Claim evidence:
-- Claim: The documented goal is momenta for low-eccentricity initial data; the CLI evaluates and prints momenta without invoking an initial-data solver or guaranteeing an evolution's eccentricity.
-- Role: descriptive behavior
-- Deciding authority: [README.md](../../README.md), `## Purpose`; [quasicirc.py](../../nrpypn/quasicirc.py), `main`.
-- Corroboration: [eval_p_t_and_p_r.py](../../nrpypn/eval_p_t_and_p_r.py), `eval__P_t__and__P_r`, returns numerical momenta without a solver call.
+Evidence (descriptive behavior): `README.md::Purpose`; `nrpypn/quasicirc.py::main`; corroboration: `nrpypn/eval_p_t_and_p_r.py::eval__P_t__and__P_r`.
 
 ### Symbolic Expressions
 
 The equation classes construct expressions on their instances. The following
-names identify stored expressions, not independently established accuracy
-guarantees.
+names identify the stored expressions.
 
 | Defining module or class | Expressions used in the calculation |
 | --- | --- |
-| `NRPyPN_shortcuts` | Shared masses, separation symbols, spin and momentum vectors, vector operations, and `num_eval` substitutions. |
-| `PN_Hamiltonian_NS` | `H_Newt`, `H_NS_1PN`, `H_NS_2PN`, `H_NS_3PN`. |
-| `PN_Hamiltonian_SO` | `H_SO_1p5PN`, `H_SO_2p5PN`, `H_SO_3p5PN`. |
-| `PN_Hamiltonian_SS` | `H_SS_2PN`, `H_SS_S1S2_3PN`, `H_SS_S1sq_S2sq_3PN`. |
-| `PN_Hamiltonian_SSS` | `H_SSS_3PN`; retain the identifier when looking up the expression. |
-| `PN_p_t` | `p_t` and its coefficient attributes `a_2` through `a_7`. |
-| `PN_MOmega` | `MOmega` and its coefficient attributes `a_2` through `a_7`. |
-| `PN_dE_GW_dt_and_dM_dt` | `dE_GW_dt`, `dM_dt`, and `dE_GW_dt_plus_dM_dt`. |
-| `PN_p_r` | `Htot_xyplane_binary`, `dr_dt`, and `p_r`. |
-
-Claim evidence:
-- Claim: The listed modules and classes define the shared symbols or store the named symbolic expressions; their identifiers alone do not establish scientific accuracy.
-- Role: descriptive behavior
-- Deciding authority: [NRPyPN_shortcuts.py](../../nrpypn/NRPyPN_shortcuts.py), module-level declarations and `num_eval`; the `__init__` methods and expression-building methods of [PN_Hamiltonian_NS](../../nrpypn/PN_Hamiltonian_NS.py), [PN_Hamiltonian_SO](../../nrpypn/PN_Hamiltonian_SO.py), [PN_Hamiltonian_SS](../../nrpypn/PN_Hamiltonian_SS.py), [PN_Hamiltonian_SSS](../../nrpypn/PN_Hamiltonian_SSS.py), [PN_p_t](../../nrpypn/PN_p_t.py), [PN_MOmega](../../nrpypn/PN_MOmega.py), [PN_dE_GW_dt_and_dM_dt](../../nrpypn/PN_dE_GW_dt_and_dM_dt.py), and [PN_p_r](../../nrpypn/PN_p_r.py).
-- Corroboration: [PN_p_r.py](../../nrpypn/PN_p_r.py), `PN_p_r.f_Htot_xyplane_binary` and `PN_p_r.f_dr_dt`, access these expression attributes in the radial-momentum calculation.
+| `NRPyPN_shortcuts` | Shared masses, separation symbols, spin and momentum vectors, vector operations, and `num_eval` substitutions. (Ev: `nrpypn/NRPyPN_shortcuts.py::num_eval`) |
+| `PN_Hamiltonian_NS` | `H_Newt`, `H_NS_1PN`, `H_NS_2PN`, `H_NS_3PN`. (Ev: `nrpypn/PN_Hamiltonian_NS.py`) |
+| `PN_Hamiltonian_SO` | `H_SO_1p5PN`, `H_SO_2p5PN`, `H_SO_3p5PN`. (Ev: `nrpypn/PN_Hamiltonian_SO.py`) |
+| `PN_Hamiltonian_SS` | `H_SS_2PN`, `H_SS_S1S2_3PN`, `H_SS_S1sq_S2sq_3PN`. (Ev: `nrpypn/PN_Hamiltonian_SS.py`) |
+| `PN_Hamiltonian_SSS` | `H_SSS_3PN`; retain the identifier when looking up the expression. (Ev: `nrpypn/PN_Hamiltonian_SSS.py`) |
+| `PN_p_t` | `p_t` and its coefficient attributes `a_2` through `a_7`. (Ev: `nrpypn/PN_p_t.py`) |
+| `PN_MOmega` | `MOmega` and its coefficient attributes `a_2` through `a_7`. (Ev: `nrpypn/PN_MOmega.py`) |
+| `PN_dE_GW_dt_and_dM_dt` | `dE_GW_dt`, `dM_dt`, and `dE_GW_dt_plus_dM_dt`. (Ev: `nrpypn/PN_dE_GW_dt_and_dM_dt.py`) |
+| `PN_p_r` | `Htot_xyplane_binary`, `dr_dt`, and `p_r`. (Ev: `nrpypn/PN_p_r.py::PN_p_r.f_Htot_xyplane_binary`) |
 
 ### Numerical Call Sequence
 
@@ -60,11 +49,7 @@ same physical inputs plus the computed `nPt`, and returns
 `(float(nPt), float(nPr))`. It constructs the expressions on each call; there
 is no saved-expression cache in this function.
 
-Claim evidence:
-- Claim: `eval__P_t__and__P_r` constructs symbolic momenta on each call, substitutes the tangential result into the radial evaluation, and explicitly converts the returned pair to Python floats.
-- Role: descriptive behavior
-- Deciding authority: [eval_p_t_and_p_r.py](../../nrpypn/eval_p_t_and_p_r.py), `eval__P_t__and__P_r`.
-- Corroboration: [quasicirc.py](../../nrpypn/quasicirc.py), `main`, calls this function and unpacks its pair as `pt, pr`.
+Evidence (descriptive behavior): `nrpypn/eval_p_t_and_p_r.py::eval__P_t__and__P_r`; corroboration: `nrpypn/quasicirc.py::main`.
 
 The radial expression depends on the Hamiltonian modules as well as the
 frequency and flux modules. `f_Htot_xyplane_binary` sums Hamiltonian terms
@@ -74,11 +59,7 @@ constructs `PN_MOmega`, and passes its `MOmega` into
 `PN_dE_GW_dt_and_dM_dt`. It assigns the ratio of the combined flux expression
 to that Hamiltonian derivative to `self.dr_dt`.
 
-Claim evidence:
-- Claim: The implemented radial calculation combines the Hamiltonian expressions, a tangential-momentum expression, orbital frequency, and the combined flux through `f_Htot_xyplane_binary` and `f_dr_dt`; this call sequence is a description of code, not a derivation of the equations.
-- Role: descriptive behavior
-- Deciding authority: [PN_p_r.py](../../nrpypn/PN_p_r.py), `PN_p_r.f_Htot_xyplane_binary` and `PN_p_r.f_dr_dt`.
-- Corroboration: [PN_dE_GW_dt_and_dM_dt.py](../../nrpypn/PN_dE_GW_dt_and_dM_dt.py), `PN_dE_GW_dt_and_dM_dt.__init__` and `f_dE_GW_dt_and_dM_dt`, define the combined flux attribute accessed by `f_dr_dt`.
+Evidence (descriptive behavior): `nrpypn/PN_p_r.py::PN_p_r.f_Htot_xyplane_binary`; `nrpypn/PN_p_r.py::PN_p_r.f_dr_dt`; corroboration: `nrpypn/PN_dE_GW_dt_and_dM_dt.py::PN_dE_GW_dt_and_dM_dt.__init__`.
 
 ### Evaluation and Validation Are Different Entry Points
 
@@ -90,23 +71,10 @@ Claim evidence:
 programs with output-related calls, rather than interchangeable momentum
 printing commands.
 
-Claim evidence:
-- Claim: The CLI enters `quasicirc.main`, while the tangential and radial equation scripts enter doctest and expression-comparison or generation code that receives the working-directory path.
-- Role: descriptive behavior
-- Deciding authority: [quasicirc.py](../../nrpypn/quasicirc.py), `if __name__ == "__main__"`; [PN_p_t.py](../../nrpypn/PN_p_t.py) and [PN_p_r.py](../../nrpypn/PN_p_r.py), their `if __name__ == "__main__"` blocks.
-- Corroboration: [README.md](../../README.md), `### Quick Install from the Command Line (Bash Shell)`, selects `nrpypn.quasicirc` as the user-facing command.
+Evidence (descriptive behavior): `nrpypn/quasicirc.py`; `nrpypn/PN_p_t.py`; `nrpypn/PN_p_r.py`; corroboration: `README.md::Quick Install from the Command Line (Bash Shell)`.
 
-The README's `Validation` section explicitly distinguishes agreement with a
-printed reference from correctness of that reference. The same limit applies
-when using numerical regressions to assess changes: agreement with stored
-values does not establish a scientific derivation or independence of the
-underlying references.
-
-Claim evidence:
-- Claim: Reference-transcription agreement and stored-value regressions do not independently prove scientific correctness or derivation.
-- Role: public/scientific contract
-- Deciding authority: [README.md](../../README.md), `## Validation`.
-- Corroboration: [eval_p_t_and_p_r.py](../../nrpypn/eval_p_t_and_p_r.py), `test_results_against_trusted`, compares numerical momenta with stored values; it supplies no separate scientific derivation.
+[Scientific Evidence](../validation/scientific-evidence.md) states what agreement
+with a printed reference or stored values can establish.
 
 ## Sources
 
@@ -125,7 +93,6 @@ Claim evidence:
 
 ## See Also
 
-- Parent: [Architecture](index.md)
 - Depends on: [Installation and Packaging](installation-and-packaging.md)
 - Example: [Numerical Evaluation](../usage/numerical-evaluation.md)
 - See also: [Command Line and TwoPunctures](../usage/command-line-and-twopunctures.md)

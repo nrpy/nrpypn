@@ -53,7 +53,7 @@ tests, packaging, or edits.
 The `nrpy` package supplies indexed-expression helpers and expression validation.
 Do not import NRPy's infrastructure or generated C projects into an NRPyPN task
 without an actual dependency. NRPyPN's adopted KB conventions are governed by
-[KB Page Format](../wiki/SCHEMA.md) and [Workflows](../wiki/workflows.md); the
+[KB Rules](../wiki/SCHEMA.md) and [Workflows](../wiki/workflows.md); the
 frozen convention sources do not supply NRPyPN implementation facts.
 
 ## Scientific Standards
@@ -147,9 +147,10 @@ and can write reference data and tool caches. Without that `PYTHONPATH`, sibling
 imports can resolve to an installed `nrpypn` instead of the copy. The script applies
 `.pylintrc` and its `9.91` floor on every interpreter, so judge legacy-Python and
 grandfathered scores by the rules above.
-Its isort, pydocstyle, and darglint steps have no NRPyPN configuration and can
-fail on unchanged code; compare their results with the pre-change file, report
-pre-existing failures, and do not reformat unrelated code to clear them.
+Its isort and pydocstyle steps have no NRPyPN configuration, `.darglint` only
+selects Sphinx-style docstrings, and all three steps can fail on unchanged code;
+compare their results with the pre-change file, report pre-existing failures,
+and do not reformat unrelated code to clear them.
 
 `DOCTEST_MODE=1` is the CI convention; it does not disable reference-data writes.
 The PN modules call `compare_or_generate_trusted_results`, which can create missing

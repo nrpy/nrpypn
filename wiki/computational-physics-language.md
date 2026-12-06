@@ -8,9 +8,9 @@
 Write prose by naming the equation, quantity, operation, numerical method, file,
 or result under discussion. This rule applies to every explanation read by a
 person or an agent: KB pages, other documentation, comments, docstrings,
-command-line help, diagnostics, and text emitted by generators. The inherited NRPy language rules supply the preferred style: begin with the problem statement,
-identify inputs and outputs, state mathematical and numerical assumptions, and
-describe exactly which expressions are constructed or evaluated.
+command-line help, diagnostics, and text emitted by generators. Begin with the
+problem statement, identify inputs and outputs, state mathematical and numerical
+assumptions, and describe exactly which expressions are constructed or evaluated.
 
 ## Detail
 
@@ -68,38 +68,33 @@ API name must retain its exact spelling. Format exact names as code or quote the
 then explain their role with the vocabulary above. Outside exact names and direct
 quotations, reserve “artifact” for its archaeological meaning.
 
-### Required Review
+### Required Review And Conciseness
 
 For every new or substantially revised passage read by people or agents:
 
-1. Identify the physical, mathematical, numerical, or file-level subject of each
-   sentence.
-2. Replace vague software-development nouns with the specific subject or
-   operation.
-3. Check the translation table, then inspect nearby wording for the same problem.
-4. Keep mathematical terms and exact identifiers only where their precise meaning
-   requires them.
-5. When uncertain, compare the wording with the [inherited language rules](../raw/source-docs/nrpy-computational-physics-language.md) and this KB's [Glossary](glossary.md).
+1. Replace left-column software metaphors (including inflections such as
+   `owning`, `owned`, `owns`, and `ownership`) with the concrete mathematical,
+   numerical, or file-level subject or operation.
+2. Eliminate prose paragraphs that restate adjacent Markdown table cells; put
+   per-row evidence directly in table cells with compact
+   ``(Ev: `module.py::symbol`)`` tags when needed.
+3. Omit repeated generic regression-scope disclaimers already covered by
+   [KB Rules](SCHEMA.md#volatile-information-policy); state only module-specific
+   gaps such as NaN acceptance or trusted-file generation.
+4. Compare recurring terminology with the [Glossary](glossary.md) and review
+   meaning rather than performing blind global word replacements.
 
-Review the meaning; do not blindly replace words. Older prose outside the changed
-paragraph or section may be translated in a focused follow-up; newly written
-vague wording is not permitted.
+Older prose outside the changed paragraph or section may be translated in a
+focused follow-up; newly written vague wording is not permitted.
 
-Claim evidence:
-
-- Claim: Human- and agent-facing NRPyPN prose must use direct computational-physics language and the required review above.
-- Role: normative rule
-- Deciding authority: [AGENTS.md](../AGENTS.md), `## Human-Facing Language`
-- Corroboration: [Inherited language rules](../raw/source-docs/nrpy-computational-physics-language.md), `### Required Review`, supplies the adopted review procedure.
+Evidence (normative rule): `AGENTS.md::Human-Facing Language`.
 
 ## Sources
 
 - [AGENTS.md](../AGENTS.md) - `## Human-Facing Language`
-- [Inherited language rules](../raw/source-docs/nrpy-computational-physics-language.md) - `### Start From The Computation`, `### Translation Table`, `### Required Review`
 
 ## See Also
 
-- Parent: [NRPyPN Knowledge Base](../AGENTS.md)
 - Depends on: [Glossary](glossary.md)
-- See also: [KB Page Format](SCHEMA.md)
-- See also: [Lint Checks](lint/CHECKS.md)
+- See also: [KB Rules](SCHEMA.md)
+- Validated by: [Workflows](workflows.md#deterministic-and-review-checks)
