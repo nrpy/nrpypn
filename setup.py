@@ -1,4 +1,6 @@
 """
+Installation script for the nrpypn package.
+
 To install the nrpypn package, navigate to this directory and execute:
 
     pip install .
@@ -14,11 +16,13 @@ Instructions for uploading latest release to PyPI:
     rm -rf build dist && python setup.py sdist bdist_wheel && twine check dist/*
     twine upload dist/*
 """
+
 import os
 import sys
 from pathlib import Path
 from typing import List
-from setuptools import setup, find_packages  # type: ignore
+
+from setuptools import find_packages, setup
 
 # pylint: disable=consider-using-f-string
 
@@ -27,7 +31,7 @@ def check_python_version() -> None:
     """
     Check for the minimum Python version (3.6 or newer).
 
-    :raises: SystemExit if the Python version is less than 3.6.
+    :raises SystemExit: If the Python version is less than 3.6.
     """
     if sys.version_info < (3, 6):
         raise SystemExit(
@@ -49,7 +53,7 @@ def read_requirements_file() -> List[str]:
 
 def get_nrpypn_version(pkg_root_directory: str) -> str:
     """
-    Fetches the version from the nrpypn package.
+    Fetch the version from the nrpypn package.
 
     :param pkg_root_directory: Root directory where 'release.txt' is located.
     :return: Version as a string.

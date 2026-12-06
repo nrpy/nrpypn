@@ -99,10 +99,13 @@ can write missing reference data, as described in
 [Expression Regressions](expression-regressions.md#missing-data-and-radial-momentum-branches).
 It runs every step and exits nonzero if any step failed. The tools read
 NRPyPN's configuration files: `.isort.cfg` selects isort's Black-compatible
-profile, `.mypy.ini` ignores the missing SymPy type information, `.pydocstyle`
-lists the ignored pydocstyle codes, and `.darglint` selects Sphinx-style
-docstrings. Compare each step's output with the pre-change file and report
-pre-existing failures instead of reformatting unrelated code.
+profile, `.mypy.ini` ignores missing SymPy and setuptools type information,
+`.pydocstyle` lists the ignored pydocstyle codes, and `.darglint` selects
+Sphinx-style docstrings. `.mypy.ini` matches NRPy's file except for its
+setuptools section: NRPy installs `types-setuptools`, which neither the CI
+workflow nor the local driver installs. Compare each step's output with the
+pre-change file and report pre-existing failures instead of reformatting
+unrelated code.
 
 Evidence (normative rule): `AGENTS.md::Agent Working Rules`; `coding_style.md::Static Analysis Configuration`; corroboration: `.github/single_file_static_analysis.sh::run_test_step`, `.agents/README.md::Validation`, `.isort.cfg`, `.mypy.ini`, `.pydocstyle`, `.darglint`.
 
@@ -166,7 +169,7 @@ Evidence (normative rule): `AGENTS.md::Agent Working Rules`; `AGENTS.md::Protect
 - [Coding style](../../coding_style.md) — `## Static Analysis Configuration`.
 - [darglint configuration](../../.darglint) — `docstring_style`.
 - [isort configuration](../../.isort.cfg) — `profile`.
-- [mypy configuration](../../.mypy.ini) — `[mypy-sympy.*]` `ignore_missing_imports`.
+- [mypy configuration](../../.mypy.ini) — `[mypy-sympy.*]` and `[mypy-setuptools.*]` `ignore_missing_imports`.
 - [pydocstyle configuration](../../.pydocstyle) — `ignore`.
 - [KB checker](../../tools/kb_lint.py) — `__main__` doctests and `_main`.
 - [Pylint configuration](../../.pylintrc) — `[MASTER]` `fail-under`.
