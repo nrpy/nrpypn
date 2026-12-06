@@ -172,7 +172,7 @@ class PN_dE_GW_dt_and_dM_dt:
                    +(-div(16285,504) + div(214745,1728)*nu + div(193385,3024)*nu**2)*sp.pi)
             b[8] =(+(-div(3485,96)*sp.pi + div(13879,72)*sp.pi*nu)*s_l
                    +(-div(7163,672)*sp.pi + div(130583,2016)*sp.pi*nu)*delta*sigma_l)
-            b_sum = sp.sympify(1)
+            b_sum: sp.Expr = sp.sympify(1)
             for k in range(9):
                 b_sum += b[k]*x**div(k,2)
             return cast(sp.Expr, div(32,5)*nu**2*x**5*b_sum)

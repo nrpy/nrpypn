@@ -97,7 +97,8 @@ def div(a: int, b: int) -> sp.Rational:
     :param b: Denominator
     :return: Rational number a/b
     """
-    return cast(sp.Rational, sp.Rational(a, b))
+    rational: sp.Rational = sp.Rational(a, b)
+    return rational
 
 
 # Step 3: num_eval(expr), a means to numerically evaluate SymPy/NRPyPN
