@@ -1,5 +1,9 @@
 #!/bin/bash
 
+# Full local CI for NRPyPN. Run from the NRPyPN repository root.
+# This script installs packages into the active Python environment. Executing a
+# PN module writes its reference results to nrpypn/tests/ when that file is missing.
+
 # Exit immediately if a command exits with a non-zero status, except in specific cases
 set -e
 
@@ -10,17 +14,11 @@ run_test_step() {
   local failure_message="$3"
 
   echo "-={ Step $step_counter: $step_name }=-"
-  eval "$command"
-  if [ $? -ne 0 ]; then
+  if ! eval "$command"; then
     failed_tests+=("$failure_message in $python_file")
   fi
   ((step_counter++))
 }
-
-# Clear cache
-echo "Clearing cache..."
-rm -rf ~/.cache/nrpy
-echo "Cache cleared."
 
 # Display Python version
 python_version=$(python --version 2>&1)
@@ -30,21 +28,8 @@ echo "Python version: $python_version"
 echo "Installing dependencies..."
 python -m pip install --upgrade pip
 pip install -U -r requirements.txt
-
-if [[ "$python_version" != *"3.6.7"* && "$python_version" != *"3.7.13"* ]]; then
-  pip install -U -r requirements-dev.txt
-else
-  # Install packages from requirements-dev.txt except those with a fixed version.
-  grep -v '==' requirements-dev.txt | xargs pip install -U
-  pip install -U clang-format
-fi
+pip install -U black isort mypy pylint pydocstyle darglint setuptools
 echo "Dependencies installed."
-
-# Install NRPyLaTeX and additional dependencies
-echo "Installing NRPyLaTeX and additional dependencies..."
-pip install -U nrpylatex
-pip install -U ipython setuptools
-echo "NRPyLaTeX and additional dependencies installed."
 
 # Display SymPy version
 echo "Running CI tests with SymPy version = $(isympy --version)"
@@ -52,17 +37,14 @@ echo "Running CI tests with SymPy version = $(isympy --version)"
 # Initialize array to store failed tests
 failed_tests=()
 
-# Find all relevant Python files recursively and store them in a temporary file
+# List the NRPyPN Python files: root scripts, the nrpypn package, and tools/.
+# Hidden directories, stored reference results in nrpypn/tests/, and any nested
+# NRPy checkout are excluded.
 echo "Locating Python files..."
-find . -type d -path '*/.*' -prune -o \
-  -type f -name '*.py' \
-  ! -name '__init__.py' \
-  ! -path './project/*' \
-  ! -path './build/*' \
-  ! -path '*/tests/*' \
-  ! -path '*manga*' \
-  ! -path './nrpy/examples/visualization_scripts/*' \
-  -print > python_files.txt
+{
+  find . -maxdepth 1 -type f -name '*.py'
+  find ./nrpypn ./tools -type f -name '*.py' ! -name '__init__.py' ! -path '*/tests/*' ! -path '*/.*'
+} | sort > python_files.txt
 
 # Count total number of Python files
 total_files=$(wc -l < python_files.txt)
@@ -80,11 +62,10 @@ while IFS= read -r python_file; do
 
   echo "-={ $python_file : file $file_counter of $total_files for static analysis }=-"
 
-  # Run Doctests if not in ./ (root directory) or nrpy/examples/
-  if [[ ! $python_file =~ ^./[^/]*\.py && ! $python_file =~ nrpy/examples/.* ]]; then
+  # Run doctests and the module checks, except for root scripts such as setup.py
+  if [[ ! $python_file =~ ^./[^/]*\.py ]]; then
     run_test_step "Doctests" "PYTHONPATH=.:$PYTHONPATH python \"$python_file\"" "doctests"
   fi
-
 
   # Conditional static analysis for specific Python versions
   if [[ "$python_version" != *"3.6.7"* && "$python_version" != *"3.7.13"* && "$python_version" != *"3.8.18"* ]]; then
@@ -145,103 +126,34 @@ fi
 echo ""
 echo "All static analysis tests passed successfully."
 
-# Run example scripts and compile related projects
+# Compare tangential and radial momenta for the stored physical cases. The
+# comparison accepts NaN momenta, so every evaluated momentum must also be finite.
 echo ""
-echo "Running example scripts and compiling related projects..."
+echo "Running the physical-case momentum regression..."
+PYTHONPATH=.:$PYTHONPATH python - <<'PYEOF'
+from math import isfinite
+from unittest.mock import patch
 
-example_scripts=(
-  "nrpy/examples/wave_equation_cartesian.py project/wave_equation_cartesian"
-  "nrpy/examples/wave_equation_curvilinear.py project/wave_equation_curvilinear"
-  "nrpy/examples/nrpyelliptic_conformally_flat.py project/nrpyelliptic_conformally_flat"
-  "nrpy/examples/two_blackholes_collide.py project/two_blackholes_collide"
-  "nrpy/examples/blackhole_spectroscopy.py project/blackhole_spectroscopy"
-  "nrpy/examples/spinning_blackhole.py project/spinning_blackhole"
-  "nrpy/examples/nrpypn_quasicircular_momenta.py project/nrpypn_quasicircular_momenta"
-  "nrpy/examples/wave_equation_multicoordinates.py project/wave_equation_multicoordinates"
-  "nrpy/examples/carpet_baikal_thorns.py project/carpet_baikal_thorns"
-  "nrpy/examples/carpet_wavetoy_thorns.py project/carpet_wavetoy_thorns"
-  "nrpy/examples/carpetx_baikal_thorns.py project/carpetx_baikal_thorns"
-  "nrpy/examples/carpetx_wavetoy_thorns.py project/carpetx_wavetoy_thorns"
-  "nrpy/examples/seobnrv5_aligned_spin_inspiral.py -seobnrv5_bob project/seobnrv5_bob"
-  "nrpy/examples/seobnrv5_aligned_spin_inspiral.py -seobnrv5_nrpy project/seobnrv5_nrpy"
-  "nrpy/examples/seobnrv5_aligned_spin_inspiral.py -seobnrv5_nrnqc_bob project/seobnrv5_nrnqc_bob"
-  "nrpy/examples/seobnrv5_aligned_spin_inspiral.py -seobnrv5_bob -calibration_no_spin project/seobnrv5_bob_calibration_no_spin"
-  "nrpy/examples/seobnrv5_aligned_spin_inspiral.py -seobnrv5_nrpy -calibration_no_spin project/seobnrv5_nrpy_calibration_no_spin"
-  "nrpy/examples/seobnrv5_aligned_spin_inspiral.py -seobnrv5_nrnqc_bob -calibration_no_spin project/seobnrv5_nrnqc_bob_calibration_no_spin"
-  "nrpy/examples/seobnrv5_aligned_spin_inspiral.py -seobnrv5_bob -calibration_spin project/seobnrv5_bob_calibration_spin"
-  "nrpy/examples/seobnrv5_aligned_spin_inspiral.py -seobnrv5_nrpy -calibration_spin project/seobnrv5_nrpy_calibration_spin"
-  "nrpy/examples/seobnrv5_aligned_spin_inspiral.py -seobnrv5_nrnqc_bob -calibration_spin project/seobnrv5_nrnqc_bob_calibration_spin"
-  "nrpy/examples/superB_two_blackholes_collide.py project/superB_two_blackholes_collide"
-  "nrpy/examples/superB_blackhole_spectroscopy.py project/superB_blackhole_spectroscopy"
-  "nrpy/examples/tovola_neutron_star.py project/tovola_neutron_star"
-  "nrpy/examples/hydro_without_hydro.py project/hydro_without_hydro"
-#  "nrpy/examples/manga_bhah_lib.py project/bhah_lib"
-  "nrpy/examples/bhahaha.py project/BHaHAHA"
-  "nrpy/examples/sebobv2.py project/sebobv2"
-  "nrpy/examples/sebobv1_jax.py None"
-)
+import nrpypn.eval_p_t_and_p_r as evaluation
 
-for script_entry in "${example_scripts[@]}"; do
-  # Safely read all tokens into an array to handle scripts with arguments
-  read -ra tokens <<< "$script_entry"
-  length=${#tokens[@]}
+evaluate = evaluation.eval__P_t__and__P_r
 
-  # The last token is always the project directory (or 'None')
-  project_path="${tokens[$((length-1))]}"
 
-  # The remaining tokens safely form the script path and its arguments
-  script_cmd=("${tokens[@]:0:$((length-1))}")
+def evaluate_finite(*args, **kwargs):
+    momenta = evaluate(*args, **kwargs)
+    if not all(isfinite(value) for value in momenta):
+        raise ValueError("Physical-case momenta must be finite")
+    return momenta
 
-  echo ""
-  echo "Running Python script: ${script_cmd[*]}"
-  PYTHONPATH=.:$PYTHONPATH python "${script_cmd[@]}"
-  if [[ $? -ne 0 ]]; then
-    echo "Error: Python script ${script_cmd[0]} failed."
-    exit 1
-  fi
 
-  if [[ "$project_path" != "None" && "${script_cmd[0]}" != *"superB"* && "${script_cmd[0]}" != *"carpet"* ]]; then
-    echo "Compiling project in $project_path..."
-    (cd "$project_path" && make && make clean)
-    if [[ $? -ne 0 ]]; then
-      echo "Error: Compilation in $project_path failed."
-      exit 1
-    fi
-    echo "Compilation in $project_path succeeded."
-  fi
-done
+with patch.object(evaluation, "eval__P_t__and__P_r", evaluate_finite):
+    evaluation.test_results_against_trusted()
+PYEOF
 
-cuda_example_scripts=(
-  "nrpy/examples/wave_equation_curvilinear.py project/wave_equation_curvilinear"
-  "nrpy/examples/nrpyelliptic_conformally_flat.py project/nrpyelliptic_conformally_flat"
-  "nrpy/examples/two_blackholes_collide.py project/two_blackholes_collide"
-  "nrpy/examples/blackhole_spectroscopy.py project/blackhole_spectroscopy"
-  "nrpy/examples/spinning_blackhole.py project/spinning_blackhole"
-  "nrpy/examples/wave_equation_multicoordinates.py project/wave_equation_multicoordinates"
-  "nrpy/examples/tovola_neutron_star.py project/tovola_neutron_star"
-  "nrpy/examples/hydro_without_hydro.py project/hydro_without_hydro"
-)
-for script in "${cuda_example_scripts[@]}"; do
-  IFS=' ' read -r script_path project_path <<< "$script"
-  echo ""
-  echo "Running CUDA-enabled Python script: $script_path"
-  PYTHONPATH=.:$PYTHONPATH python "$script_path" --cuda
-  if [[ $? -ne 0 ]]; then
-    echo "Error: Python script $script_path failed."
-    exit 1
-  fi
-
-  if [[ $script_path != *"superB"* && $script_path != *"carpet"* ]]; then
-    echo "Compiling CUDA-enabled project in $project_path..."
-    (cd "$project_path" && make && make clean)
-    if [[ $? -ne 0 ]]; then
-      echo "Error: Compilation in $project_path failed."
-      exit 1
-    fi
-    echo "CUDA-enabled compilation in $project_path succeeded."
-  fi
-done
-
+# Evaluate momenta for an equal-mass, nonspinning binary at separation 12
+echo ""
+echo "Running the command-line example..."
+PYTHONPATH=.:$PYTHONPATH python -m nrpypn.quasicirc 1 12 0 0 0 0 0 0
 
 echo ""
-echo "All example scripts executed and related projects compiled successfully."
+echo "The physical-case momentum regression and the command-line example ran successfully."

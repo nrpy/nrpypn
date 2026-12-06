@@ -188,7 +188,7 @@ formatters, and mutating validators in isolated owned areas with bounded resourc
 and owned outputs/caches. Inspect effects; never clean ambient caches such as
 `~/.cache/nrpy`. PN module execution may create missing trusted-result files even
 with `DOCTEST_MODE=1`; first-time generation is not a passing comparison.
-`.github/full_nrpy_local_ci.sh` deletes `~/.cache/nrpy` and installs packages; use
+`.github/full_nrpy_local_ci.sh` installs packages and executes every PN module; use
 scoped commands from the NRPyPN root instead. Network, installs, remote CI, and
 external toolchains need authority.
 `.github/workflows/main.yml` needs explicit user authorization for that exact file

@@ -7,12 +7,12 @@
 
 New handwritten Python files require Pylint `10.00/10.00`; existing handwritten
 files must not regress from their pre-change score. The configured workflow
-compares a parsed Pylint score with `9.5`, and the two local scripts copied
-from NRPy compare it with `9.91`; none of them classifies new and existing
-files. Configuration describes intended checks, not successful runs. Run the
-scoped commands and `.github/single_file_static_analysis.sh` in an isolated
-copy; do not run `.github/full_nrpy_local_ci.sh`, which deletes the NRPy cache
-and installs packages before it stops on the absent `requirements-dev.txt`.
+compares a parsed Pylint score with `9.5`, and the two local scripts compare
+it with `9.91`; none of them classifies new and existing files. Configuration
+describes intended checks, not successful runs. Run the scoped commands and
+`.github/single_file_static_analysis.sh` in an isolated copy. Run
+`.github/full_nrpy_local_ci.sh` only in an isolated copy and Python
+environment, because it installs packages and executes every PN module.
 
 ## Detail
 
@@ -120,18 +120,34 @@ Evidence (normative rule): `.agents/README.md::Validation`; corroboration: `.git
 
 ### Full Local CI Script Effects
 
-`.github/full_nrpy_local_ci.sh` is NRPy's full local check driver, copied
-unchanged. It starts with `rm -rf ~/.cache/nrpy`, upgrades pip, installs
-`requirements.txt`, and then installs `requirements-dev.txt`, which NRPyPN does
-not provide; under `set -e` it stops there, after changing the cache and the
-active environment. Its later steps would write `python_files.txt`, check every
-Python file found below the root outside hidden directories, including a
-nested `nrpy/` reference checkout, and run NRPy example scripts that NRPyPN
-lacks. An isolated checkout alone does not isolate the user's home cache.
+`.github/full_nrpy_local_ci.sh` is NRPy's full local check driver adapted to
+NRPyPN; run it from the NRPyPN root. It upgrades pip and installs
+`requirements.txt` and the static-analysis tools into the active Python
+environment, then writes `python_files.txt` in the current directory. It
+selects root Python scripts and the Python files under `nrpypn/` and `tools/`,
+excluding `__init__.py`, hidden directories, and `nrpypn/tests/`. It searches
+only those directories, so a nested `nrpy/` reference checkout is not checked.
+It executes each selected module not in the root directory,
+including the PN expression comparisons and `tools/kb_lint.py`. It runs Black,
+isort, and strict mypy except on Python `3.6.7`, `3.7.13`, and `3.8.18`, then
+Pylint with the `9.91` floor (`.pylintrc_python36` on `3.6.7` and `3.7.13`),
+pydocstyle, and darglint. Failed steps are collected, and the script exits
+nonzero after the file loop if any step failed. Only if every per-file step
+passed does it run the physical-case momentum regression with a
+finite-momentum check, then `python -m nrpypn.quasicirc 1 12 0 0 0 0 0 0`. As
+with the single-file script, the per-file steps can fail on unchanged modules:
+NRPyPN has no isort profile or mypy setting for SymPy, and grandfathered
+Pylint scores can fall below `9.91`. The script then exits before the
+physical-case regression and the command-line example; run those directly when
+they are needed as evidence. It does not delete `~/.cache/nrpy`.
 
 Evidence (descriptive behavior): `.github/full_nrpy_local_ci.sh::find`; corroboration: `.agents/README.md::Validation`.
 
-Never run this script in the shared tree, and never delete a shared cache.
+Executing a PN module writes its reference results when the file is missing,
+as described in
+[Expression Regressions](expression-regressions.md#missing-data-and-radial-momentum-branches).
+Never run this script in the shared tree or environment, and never delete a
+shared cache.
 Workflow edits require explicit authorization naming
 `.github/workflows/main.yml`.
 
@@ -143,7 +159,7 @@ Evidence (normative rule): `AGENTS.md::Agent Working Rules`; `AGENTS.md::Protect
 - [Agent guide](../../.agents/README.md) — `## Validation`, `## Scientific Standards`.
 - [CI workflow](../../.github/workflows/main.yml) — `push` trigger, `build` job, per-file loop and final validation step.
 - [Single-file static analysis](../../.github/single_file_static_analysis.sh) — `run_test_step` calls, `pylint_score` comparison.
-- [Full local CI script](../../.github/full_nrpy_local_ci.sh) — cache removal, installation, `find` file selection, `pylint_score` comparison, `example_scripts`.
+- [Full local CI script](../../.github/full_nrpy_local_ci.sh) — installation, `find` file selection, `pylint_score` comparison, physical-case regression, command-line example.
 - [Coding style](../../coding_style.md) — `## Static Analysis Configuration`.
 - [darglint configuration](../../.darglint) — `docstring_style`.
 - [KB checker](../../tools/kb_lint.py) — `__main__` doctests and `_main`.

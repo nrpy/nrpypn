@@ -8,7 +8,7 @@
 | --- | --- | --- | --- |
 | `nrpypn-package-modules` | Package modules and data files matching `nrpypn/*.py`, `nrpypn/release.txt`, and `nrpypn/py.typed`. | living | ingested |
 | `nrpypn-trusted-results` | Stored `trusted_dict` reference modules matching `nrpypn/tests/*.py`. | living | ingested |
-| `ci-and-local-automation` | GitHub workflow and local static-analysis scripts under `.github/`. | living | partial |
+| `ci-and-local-automation` | GitHub workflow and local check scripts under `.github/`. | living | ingested |
 | `agent-instructions` | Agent guide, review protocol, and review skills under `.agents/`. | living | partial |
 
 ## Preserved Source Documents

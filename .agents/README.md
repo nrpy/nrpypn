@@ -178,13 +178,15 @@ python -m nrpypn.quasicirc --help
 python -m nrpypn.quasicirc 1 12 0 0 0 0 0 0
 ```
 
-The full local CI driver `.github/full_nrpy_local_ci.sh` deletes `~/.cache/nrpy`
-and installs packages into the active environment. It then installs
-`requirements-dev.txt`, which NRPyPN does not provide, so here it stops with an
-error after those changes. Its later steps would write `python_files.txt`,
-recursively check discovered Python files, including a nested reference checkout,
-and run NRPy example scripts that NRPyPN lacks. Do not run it blindly in a shared tree or
-with a nested reference checkout. Use scoped commands and owned output/cache
+The full local CI driver `.github/full_nrpy_local_ci.sh` installs
+`requirements.txt` and the static-analysis tools into the active environment and
+writes `python_files.txt` in the current directory. It checks root scripts and the
+Python files under `nrpypn/` and `tools/`, executing each non-root module, which
+can write missing reference data. Only if every per-file step passed does it run
+the physical-case regression with a finite-momentum check and the CLI example.
+As with the single-file script, the per-file steps can fail on unchanged modules,
+which skips those two; run them directly when they are needed as evidence. Do not
+run it blindly in a shared tree or environment. Use scoped commands and owned output/cache
 directories. Run generators, reference updates, blanket formatters, and packaging
 in isolation; inspect outputs before applying authorized changes. Do not clean
 shared caches.
