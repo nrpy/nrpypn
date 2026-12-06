@@ -39,6 +39,9 @@ Add an exact local path here only when no aggregate row above covers it.
 | `.pylintrc` | living |
 | `.pylintrc_python36` | living |
 | `.darglint` | living |
+| `.isort.cfg` | living |
+| `.mypy.ini` | living |
+| `.pydocstyle` | living |
 | `tools/kb_lint.py` | living |
 
 ## Exclusions

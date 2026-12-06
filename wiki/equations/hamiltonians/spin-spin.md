@@ -15,15 +15,12 @@ circular orbit can still contribute to radial momentum derivatives.
 
 The constructor stores `H_SS_2PN`, `H_SS_S1S2_3PN`, and
 `H_SS_S1sq_S2sq_3PN`. The last expression adds the per-body self-spin
-contribution to the expression with body labels exchanged. Despite the
-phrase “spin-orbit” in the docstring of `f_H_SS_S1sq_S2sq_3PN`, that
-method's expression is quadratic in spin, including terms such as
+contribution to the expression with body labels exchanged. The
+`f_H_SS_S1sq_S2sq_3PN` docstring names this a spin-squared (self-spin) term,
+and its expression is quadratic in spin, including terms such as
 `dot(p1U, S1U)**2` and `dot(S1U, S1U)`.
 
-Evidence (descriptive behavior): `nrpypn/PN_Hamiltonian_SS.py::PN_Hamiltonian_SS.__init__`; corroboration: `nrpypn/PN_p_r.py::PN_p_r.f_Htot_xyplane_binary`.
-
-Claim status: contested; contradiction: CONTR-0004.
-See [CONTR-0004](../../contradictions.md#contr-0004) for deciding evidence and resolution.
+Evidence (descriptive behavior): `nrpypn/PN_Hamiltonian_SS.py::PN_Hamiltonian_SS.__init__`; `nrpypn/PN_Hamiltonian_SS.py::PN_Hamiltonian_SS.f_H_SS_S1sq_S2sq_3PN`; corroboration: `nrpypn/PN_p_r.py::PN_p_r.f_Htot_xyplane_binary`.
 
 ### Leading expression
 

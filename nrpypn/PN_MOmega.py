@@ -1,4 +1,6 @@
 """
+Orbital angular frequency M*Omega through 3.5PN order.
+
 As documented in the NRPyPN notebook
 PN-MOmega.ipynb, this Python script
 generates the expression for the orbital
@@ -14,20 +16,23 @@ cubic-in-spin terms of a_7; see MOmega__a_7.
 Author:  Zachariah B. Etienne
          zachetie **at** gmail **dot* com
 """
-from typing import List, cast
-import sympy as sp  # SymPy: The Python computer algebra package upon which NRPy+ depends
+
+from typing import List
+
 import nrpy.indexedexp as ixp  # NRPy+: Symbolic indexed expression (e.g., tensors, vectors, etc.) support
 import nrpy.validate_expressions.validate_expressions as ve
+import sympy as sp  # SymPy: The Python computer algebra package upon which NRPy+ depends
 
 from nrpypn.NRPyPN_shortcuts import div  # NRPyPN: shortcuts for e.g., vector operations
 
 
 class PN_MOmega:
     """
-    Basic equation for MOmega can be written in the
-      form:
-    MOmega = 1/r^(3/2) * (1 + sum_{k=2}^7 (a_k/r^{k/2}))
-    where we construct the a_k terms in the sum below:
+    Construct the orbital angular frequency M*Omega through 3.5PN order.
+
+    The expression has the form
+    MOmega = 1/r^(3/2) * (1 + sum_{k=2}^7 (a_k/r^{k/2})),
+    where the methods below construct the a_k terms.
     """
 
     def __init__(
@@ -59,13 +64,22 @@ class PN_MOmega:
         chi2z: sp.Expr,
     ) -> None:
         """
-        Construct terms a_2, a_3, and a_4, from
-          Eq A2 of Ramos-Buades, Husa, and Pratten (2018)
+        Construct terms a_2, a_3, and a_4 from Eq A2 of Ramos-Buades, Husa, and Pratten (2018).
+
         https://arxiv.org/abs/1810.00036
         These terms have been independently validated
         against the same terms in Eq 6 of
           Healy, Lousto, Nakano, and Zlochower (2017)
           https://arxiv.org/abs/1702.00872
+
+        :param m1: mass of object 1
+        :param m2: mass of object 2
+        :param chi1x: x-component of spin of object 1
+        :param chi1y: y-component of spin of object 1
+        :param chi1z: z-component of spin of object 1
+        :param chi2x: x-component of spin of object 2
+        :param chi2y: y-component of spin of object 2
+        :param chi2z: z-component of spin of object 2
         """
         q = m2 / m1  # It is assumed that q >= 1, so m2 >= m1.
         # fmt: off
@@ -95,13 +109,22 @@ class PN_MOmega:
         chi2z: sp.Expr,
     ) -> None:
         """
-        Construct terms a_5 and a_6, from
-         Eq A1 of Ramos-Buades, Husa, and Pratten (2018)
-           https://arxiv.org/abs/1810.00036
+        Construct terms a_5 and a_6 from Eq A1 of Ramos-Buades, Husa, and Pratten (2018).
+
+        https://arxiv.org/abs/1810.00036
          These terms have been independently validated
            against the same terms in Eq 6 of
          Healy, Lousto, Nakano, and Zlochower (2017)
            https://arxiv.org/abs/1702.00872
+
+        :param m1: mass of object 1
+        :param m2: mass of object 2
+        :param chi1x: x-component of spin of object 1
+        :param chi1y: y-component of spin of object 1
+        :param chi1z: z-component of spin of object 1
+        :param chi2x: x-component of spin of object 2
+        :param chi2y: y-component of spin of object 2
+        :param chi2z: z-component of spin of object 2
         """
         q = m2 / m1  # It is assumed that q >= 1, so m2 >= m1.
         # fmt: off
@@ -132,8 +155,9 @@ class PN_MOmega:
         chi2z: sp.Expr,
     ) -> None:
         """
-        Construct term a_7, from Eq A1 of  Ramos-Buades, Husa, and Pratten (2018)
-          https://arxiv.org/abs/1810.00036
+        Construct term a_7 from Eq A1 of Ramos-Buades, Husa, and Pratten (2018).
+
+        https://arxiv.org/abs/1810.00036
 
         The cubic-in-spin terms follow from PN_Hamiltonian_SSS.py, in which the m1/m2 block of
         Eq. 3.12 of Levi and Steinhoff (2015) has coefficient -9/4. The a_7 printed in the paper
@@ -144,6 +168,15 @@ class PN_MOmega:
         against that third a_7 shares the coefficient; the history of the discrepancy is
         recorded in PN_Hamiltonian_SSS.py. The a_7 below minus that a_7 is
         9 q B / (8 (q+1)^4), with B as defined in PN_p_t.py (p_t__a_7).
+
+        :param m1: mass of object 1
+        :param m2: mass of object 2
+        :param chi1x: x-component of spin of object 1
+        :param chi1y: y-component of spin of object 1
+        :param chi1z: z-component of spin of object 1
+        :param chi2x: x-component of spin of object 2
+        :param chi2y: y-component of spin of object 2
+        :param chi2z: z-component of spin of object 2
         """
         q = m2 / m1  # It is assumed that q >= 1, so m2 >= m1.
         # fmt: off
@@ -175,8 +208,17 @@ class PN_MOmega:
         chi2U: List[sp.Expr],
         r: sp.Expr,
     ) -> None:
-        """Sum the expressions for a_k to construct p_t as prescribed:
-        MOmega = 1/r^(3/2) * (1 + sum_{k=2}^7 (a_k/r^{k/2}))"""
+        """
+        Sum the expressions for a_k to construct MOmega.
+
+        MOmega = 1/r^(3/2) * (1 + sum_{k=2}^7 (a_k/r^{k/2}))
+
+        :param m1: mass of object 1
+        :param m2: mass of object 2
+        :param chi1U: spin of object 1
+        :param chi2U: spin of object 2
+        :param r: radius of separation
+        """
         a: List[sp.Expr] = ixp.zerorank1(dimension=10)
         self.MOmega__a_2_thru_a_4(
             m1, m2, chi1U[0], chi1U[1], chi1U[2], chi2U[0], chi2U[1], chi2U[2]
@@ -212,8 +254,8 @@ if __name__ == "__main__":
         print(f"Doctest passed: All {results.attempted} test(s) passed")
 
     in_m1, in_m2, in_r = sp.symbols("m1 m2 r")
-    in_chi1U: List[sp.Expr] = cast(List[sp.Expr], ixp.declarerank1("chi1U"))
-    in_chi2U: List[sp.Expr] = cast(List[sp.Expr], ixp.declarerank1("chi2U"))
+    in_chi1U: List[sp.Expr] = ixp.declarerank1("chi1U")
+    in_chi2U: List[sp.Expr] = ixp.declarerank1("chi2U")
     m_omega = PN_MOmega(in_m1, in_m2, in_chi1U, in_chi2U, in_r)
     results_dict = ve.process_dictionary_of_expressions(
         m_omega.__dict__, fixed_mpfs_for_free_symbols=True

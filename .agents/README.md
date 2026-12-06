@@ -147,10 +147,9 @@ and can write reference data and tool caches. Without that `PYTHONPATH`, sibling
 imports can resolve to an installed `nrpypn` instead of the copy. The script applies
 `.pylintrc` and its `9.91` floor on every interpreter, so judge legacy-Python and
 grandfathered scores by the rules above.
-Its isort and pydocstyle steps have no NRPyPN configuration, `.darglint` only
-selects Sphinx-style docstrings, and all three steps can fail on unchanged code;
-compare their results with the pre-change file, report pre-existing failures,
-and do not reformat unrelated code to clear them.
+Its isort, mypy, pydocstyle, and darglint steps read `.isort.cfg`, `.mypy.ini`,
+`.pydocstyle`, and `.darglint`; compare their results with the pre-change file,
+report pre-existing failures, and do not reformat unrelated code to clear them.
 
 `DOCTEST_MODE=1` is the CI convention; it does not disable reference-data writes.
 The PN modules call `compare_or_generate_trusted_results`, which can create missing

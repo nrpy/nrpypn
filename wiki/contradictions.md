@@ -8,7 +8,7 @@ Active source discrepancies and unreconciled drift are tracked below. An entry r
 
 - Follow [KB Rules](SCHEMA.md#contradiction-rules): keep only `contested` and `stale` claims in `## Register`, each paired with a `### CONTR-XXXX` subsection and an inline marker on every affected leaf.
 - Look up one entry with `rg -n -F '| CONTR-0001 |' wiki/contradictions.md` and read its subsection.
-- Retire resolved entries in the resolving commit after the affected leaves are reconciled and their `#contr-*` links removed. Retired IDs: none.
+- Retire resolved entries in the resolving commit after the affected leaves are reconciled and their `#contr-*` links removed. Retired IDs: CONTR-0004.
 
 ## Register
 
@@ -17,7 +17,6 @@ Active source discrepancies and unreconciled drift are tracked below. An entry r
 | CONTR-0001 | contested | [Static Analysis](validation/static-analysis-and-ci.md) | Pylint floors `9.5` (CI) and `9.91` (local scripts) do not enforce new-file `10.00` or no-regression. |
 | CONTR-0002 | contested | [Numerical Evaluation](usage/numerical-evaluation.md) | `num_eval` is annotated `float` but returns a SymPy expression through `cast`. |
 | CONTR-0003 | contested | [Nonspinning](equations/hamiltonians/nonspinning.md) | NS docstring says `nU` points from body 1 to 2; the shared caller passes `nU = n12U` (2 to 1). |
-| CONTR-0004 | contested | [Spin-Spin](equations/hamiltonians/spin-spin.md) | `f_H_SS_S1sq_S2sq_3PN` docstring says spin-orbit; its expression is quadratic in spin. |
 | CONTR-0005 | contested | [Spin-Orbit](equations/hamiltonians/spin-orbit.md) | SO class credits DJS through 3.5PN; `f_H_SO_3p5PN` credits Hartung and Steinhoff. |
 | CONTR-0006 | contested | [Static Analysis](validation/static-analysis-and-ci.md) | CI step calls references "original implementation"; spinning cases were regenerated after corrections. |
 
@@ -44,14 +43,6 @@ Evidence (descriptive behavior): `nrpypn/NRPyPN_shortcuts.py::num_eval`; corrobo
 - Resolution check: trace `nU` through `f_Htot_xyplane_binary`, state the class convention explicitly, and evaluate each stored nonspinning Hamiltonian with `nU` replaced by `-nU` before extending the convention to signed terms.
 
 Evidence (descriptive behavior): `nrpypn/PN_Hamiltonian_NS.py::PN_Hamiltonian_NS`; `nrpypn/NRPyPN_shortcuts.py::n12U`; `nrpypn/PN_Hamiltonian_SO.py::PN_Hamiltonian_SO`; corroboration: `nrpypn/PN_p_r.py::PN_p_r.f_Htot_xyplane_binary`.
-
-### CONTR-0004
-
-- Competing sources & authority: the `f_H_SS_S1sq_S2sq_3PN` docstring, which calls its term spin-orbit, versus its nested `f_H_SS_particle` expression and the `H_SS_S1sq_S2sq_3PN` assignment, which are quadratic in spin and added separately from the spin-orbit terms. The spin degree of the expression decides the classification; the label does not change the equation.
-- Recheck trigger: edits to that method's docstring or expression.
-- Resolution check: scale both spins by a common factor lambda and confirm the expression scales as lambda squared, then require the method description to name self-spin terms. This check does not verify the cited publication.
-
-Evidence (descriptive behavior): `nrpypn/PN_Hamiltonian_SS.py::f_H_SS_S1sq_S2sq_3PN.f_H_SS_particle`; corroboration: `nrpypn/PN_p_r.py::PN_p_r.f_Htot_xyplane_binary`.
 
 ### CONTR-0005
 

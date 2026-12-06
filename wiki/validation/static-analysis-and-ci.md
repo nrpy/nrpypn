@@ -97,16 +97,20 @@ floor, it runs `isort --check-only`, `pydocstyle`, `darglint -v 2`, and
 `python3 "$changed_file"`, which executes the module without `DOCTEST_MODE` and
 can write missing reference data, as described in
 [Expression Regressions](expression-regressions.md#missing-data-and-radial-momentum-branches).
-It runs every step and exits nonzero if any step failed. `.darglint` selects
-Sphinx-style docstrings, and NRPyPN has no isort or pydocstyle configuration;
-the isort, pydocstyle, and darglint steps can all fail on unchanged modules.
-Compare their output with the pre-change file and report pre-existing failures
-instead of reformatting unrelated code.
+It runs every step and exits nonzero if any step failed. The tools read
+NRPyPN's configuration files: `.isort.cfg` selects isort's Black-compatible
+profile, `.mypy.ini` ignores the missing SymPy type information, `.pydocstyle`
+lists the ignored pydocstyle codes, and `.darglint` selects Sphinx-style
+docstrings. Compare each step's output with the pre-change file and report
+pre-existing failures instead of reformatting unrelated code.
 
-Evidence (normative rule): `AGENTS.md::Agent Working Rules`; `coding_style.md::Static Analysis Configuration`; corroboration: `.github/single_file_static_analysis.sh::run_test_step`, `.agents/README.md::Validation`.
+Evidence (normative rule): `AGENTS.md::Agent Working Rules`; `coding_style.md::Static Analysis Configuration`; corroboration: `.github/single_file_static_analysis.sh::run_test_step`, `.agents/README.md::Validation`, `.isort.cfg`, `.mypy.ini`, `.pydocstyle`, `.darglint`.
 
 Use `.pylintrc_python36` for the declared legacy interpreter; the configured
-Python `3.6.7` branch skips Black and mypy. Preserve declared compatibility and
+Python `3.6.7` branch skips Black and mypy. The two Pylint configuration files
+match NRPy's, except that `.pylintrc_python36` keeps `no-self-use` disabled:
+that check is on by default in the Pylint releases that Python `3.6` can
+install. Preserve declared compatibility and
 report unavailable checks as missing checks. Pylint's direct exit status can
 reflect `fail-under=10`, so judge a grandfathered existing file using the
 required score comparison and its diagnostics rather than treating the
@@ -134,12 +138,11 @@ Pylint with the `9.91` floor (`.pylintrc_python36` on `3.6.7` and `3.7.13`),
 pydocstyle, and darglint. Failed steps are collected, and the script exits
 nonzero after the file loop if any step failed. Only if every per-file step
 passed does it run the physical-case momentum regression with a
-finite-momentum check, then `python -m nrpypn.quasicirc 1 12 0 0 0 0 0 0`. As
-with the single-file script, the per-file steps can fail on unchanged modules:
-NRPyPN has no isort profile or mypy setting for SymPy, and grandfathered
-Pylint scores can fall below `9.91`. The script then exits before the
-physical-case regression and the command-line example; run those directly when
-they are needed as evidence. It does not delete `~/.cache/nrpy`.
+finite-momentum check, then `python -m nrpypn.quasicirc 1 12 0 0 0 0 0 0`. A
+failing step for any selected file, including a root script such as
+`setup.py`, makes the script exit before the physical-case regression and the
+command-line example; run those directly when they are needed as evidence. It
+does not delete `~/.cache/nrpy`.
 
 Evidence (descriptive behavior): `.github/full_nrpy_local_ci.sh::find`; corroboration: `.agents/README.md::Validation`.
 
@@ -162,6 +165,9 @@ Evidence (normative rule): `AGENTS.md::Agent Working Rules`; `AGENTS.md::Protect
 - [Full local CI script](../../.github/full_nrpy_local_ci.sh) — installation, `find` file selection, `pylint_score` comparison, physical-case regression, command-line example.
 - [Coding style](../../coding_style.md) — `## Static Analysis Configuration`.
 - [darglint configuration](../../.darglint) — `docstring_style`.
+- [isort configuration](../../.isort.cfg) — `profile`.
+- [mypy configuration](../../.mypy.ini) — `[mypy-sympy.*]` `ignore_missing_imports`.
+- [pydocstyle configuration](../../.pydocstyle) — `ignore`.
 - [KB checker](../../tools/kb_lint.py) — `__main__` doctests and `_main`.
 - [Pylint configuration](../../.pylintrc) — `[MASTER]` `fail-under`.
 - [Legacy Pylint configuration](../../.pylintrc_python36) — `[MASTER]` `fail-under`.

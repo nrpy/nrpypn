@@ -1,4 +1,6 @@
 """
+Shared symbols, vector operations, rational coefficients, and numerical substitution for NRPyPN.
+
 As documented in the NRPyPN notebook
 NRPyPN_shortcuts.ipynb, this Python script
 provides useful shortcuts for inputting
@@ -13,17 +15,19 @@ num_eval(expr): Numerically evaluates NRPyPN expressions
 Author:  Zachariah B. Etienne
          zachetie **at** gmail **dot* com
 """
-from typing import List, cast, Optional
-import sympy as sp  # SymPy: The Python computer algebra package upon which NRPy+ depends
+
+from typing import List, Optional, cast
+
 import nrpy.indexedexp as ixp  # NRPy+: Symbolic indexed expression (e.g., tensors, vectors, etc.) support
+import sympy as sp  # SymPy: The Python computer algebra package upon which NRPy+ depends
 
 # Step 1: Declare several global variables used
 #         throughout NRPyPN
 m1, m2 = sp.symbols("m1 m2", real=True)
-S1U = cast(List[sp.Expr], ixp.declarerank1("S1U"))
-S2U = cast(List[sp.Expr], ixp.declarerank1("S2U"))
-pU = cast(List[sp.Expr], ixp.declarerank1("pU"))
-nU = cast(List[sp.Expr], ixp.declarerank1("nU"))
+S1U = ixp.declarerank1("S1U")
+S2U = ixp.declarerank1("S2U")
+pU = ixp.declarerank1("pU")
+nU = ixp.declarerank1("nU")
 
 drdt = sp.symbols("drdt", real=True)
 Pt, Pr = sp.symbols("Pt Pr", real=True)
@@ -35,8 +39,8 @@ Pt, Pr = sp.symbols("Pt Pr", real=True)
 #   well justified. It should be obvious which is which
 #   throughout NRPyPN.
 r, q = sp.symbols("r q", real=True)
-chi1U = cast(List[sp.Expr], ixp.declarerank1("chi1U"))
-chi2U = cast(List[sp.Expr], ixp.declarerank1("chi2U"))
+chi1U = ixp.declarerank1("chi1U")
+chi2U = ixp.declarerank1("chi2U")
 
 # Euler-Mascheroni gamma constant:
 gamma_EulerMascheroni = sp.EulerGamma

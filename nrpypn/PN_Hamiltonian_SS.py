@@ -1,4 +1,6 @@
 """
+Spin-spin post-Newtonian Hamiltonian terms through 3PN order.
+
 As documented in the NRPyPN notebook
 PN-Hamiltonian-Spin-Spin.ipynb, this Python script
 generates spin-spin coupling pieces of the
@@ -8,19 +10,20 @@ including 3PN order.
 Author:  Zachariah B. Etienne
          zachetie **at** gmail **dot* com
 """
+
 from typing import List, cast
-import sympy as sp
+
 import nrpy.indexedexp as ixp  # NRPy+: Symbolic indexed expression (e.g., tensors, vectors, etc.) support
 import nrpy.validate_expressions.validate_expressions as ve
+import sympy as sp
 
 # NRPyPN: shortcuts for e.g., vector operations
-from nrpypn.NRPyPN_shortcuts import div, dot, cross
+from nrpypn.NRPyPN_shortcuts import cross, div, dot
 
 
 class PN_Hamiltonian_SS:
     """
-    This Python class generates spin-spin coupling pieces of the
-    post-Newtonian (PN) Hamiltonian, up to and including 3PN order.
+    Spin-spin coupling pieces of the post-Newtonian (PN) Hamiltonian, up to and including 3PN order.
 
     :param m1: Mass of object 1.
     :param m2: Mass of object 2.
@@ -70,9 +73,16 @@ class PN_Hamiltonian_SS:
         q: sp.Expr,
     ) -> None:
         """
-        2PN spin-spin term, from Eqs. 2.18 and 2.19 of
-             Buonanno, Chen, and Damour (2006):
-           https://arxiv.org/abs/gr-qc/0508067
+        Compute the 2PN spin-spin term H_SS_2PN from Eqs. 2.18 and 2.19 of Buonanno, Chen, and Damour (2006).
+
+        https://arxiv.org/abs/gr-qc/0508067
+
+        :param m1: Mass of object 1.
+        :param m2: Mass of object 2.
+        :param S1U: Spin vector of object 1.
+        :param S2U: Spin vector of object 2.
+        :param nU: Unit vector (x1 - x2)/r12, from object 2 to object 1.
+        :param q: Distance between object 1 and object 2.
         """
         S0U = ixp.zerorank1()
         for i in range(3):
@@ -96,9 +106,9 @@ class PN_Hamiltonian_SS:
         r12: sp.Expr,
     ) -> None:
         """
-        3PN spin-spin S_1,S_2 coupling term, from Eq. 2.11 of
-              Steinhoff, Hergt, and Sch\"afer (2008a)
-                https://arxiv.org/abs/0712.1716
+        Compute the 3PN S_1,S_2 spin-spin term H_SS_S1S2_3PN from Eq. 2.11 of Steinhoff, Hergt, and Schäfer (2008a).
+
+        https://arxiv.org/abs/0712.1716
 
         The 3/(2 m2^2 r12^3) block contains S1.p2, as in Eq. 2.11. History of the discrepancy:
           the nrpytutorial (PN-Hamiltonian-Spin-Spin.ipynb and PN_Hamiltonian_SS.py) displays S1.p2
@@ -108,6 +118,15 @@ class PN_Hamiltonian_SS:
           together with its r and p_t derivatives, and p_t and M*Omega are unchanged; its first
           and second p_r derivatives do not vanish, so it affects only the full-Hamiltonian
           route to p_r.
+
+        :param m1: Mass of object 1.
+        :param m2: Mass of object 2.
+        :param n12U: Unit vector (x1 - x2)/r12, from object 2 to object 1.
+        :param S1U: Spin vector of object 1.
+        :param S2U: Spin vector of object 2.
+        :param p1U: Momentum vector of object 1.
+        :param p2U: Momentum vector of object 2.
+        :param r12: Distance between object 1 and object 2.
         """
         # fmt: off
         H_SS_S1S2_3PN = (+div(3,2)*(dot(cross(p1U,S1U),n12U)*dot(cross(p2U,S2U),n12U))
@@ -147,9 +166,19 @@ class PN_Hamiltonian_SS:
         r12: sp.Expr,
     ) -> None:
         """
-        # 3PN spin-orbit coupling term, from Eq. 9 of
-        #    Steinhoff, Hergt, and Sch\"afer (2008b)
-        #       https://arxiv.org/abs/0809.2200
+        Compute the 3PN spin-squared (self-spin) term H_SS_S1sq_S2sq_3PN from Eq. 9 of Steinhoff, Hergt, and Schäfer (2008b).
+
+        https://arxiv.org/abs/0809.2200
+
+        :param m1: Mass of object 1.
+        :param m2: Mass of object 2.
+        :param n12U: Unit vector (x1 - x2)/r12, from object 2 to object 1.
+        :param n21U: Unit vector (x2 - x1)/r12, from object 1 to object 2.
+        :param S1U: Spin vector of object 1.
+        :param S2U: Spin vector of object 2.
+        :param p1U: Momentum vector of object 1.
+        :param p2U: Momentum vector of object 2.
+        :param r12: Distance between object 1 and object 2.
         """
 
         def f_H_SS_particle(
@@ -162,7 +191,21 @@ class PN_Hamiltonian_SS:
             p2U: List[sp.Expr],
             r12: sp.Expr,
         ) -> sp.Expr:
-            """Per-object H_SS contribution, call once to compute 1 on 2 and again for 2 on 1"""
+            """
+            Compute the spin-squared (self-spin) contribution of one object.
+
+            Call it once for object 1 and again, with the object labels exchanged, for object 2.
+
+            :param m1: Mass of the object whose spin enters.
+            :param m2: Mass of the other object.
+            :param n12U: Unit vector from the other object to this object.
+            :param S1U: Spin vector of this object.
+            :param _S2U: Spin vector of the other object (unused).
+            :param p1U: Momentum vector of this object.
+            :param p2U: Momentum vector of the other object.
+            :param r12: Distance between the two objects.
+            :return: Spin-squared contribution of this object.
+            """
             # fmt: off
             H_SS_S1sq_S2sq_3PN_particle = (
                 +  m2/(4*m1**3)*dot(p1U,S1U)**2
@@ -203,12 +246,12 @@ if __name__ == "__main__":
         print(f"Doctest passed: All {results.attempted} test(s) passed")
 
     in_m1, in_m2, in_r12 = sp.symbols("m1 m2 r12")
-    in_n12U: List[sp.Expr] = cast(List[sp.Expr], ixp.declarerank1("n12U"))
-    in_n21U: List[sp.Expr] = cast(List[sp.Expr], ixp.declarerank1("n21U"))
-    in_S1U: List[sp.Expr] = cast(List[sp.Expr], ixp.declarerank1("S1U"))
-    in_S2U: List[sp.Expr] = cast(List[sp.Expr], ixp.declarerank1("S2U"))
-    in_p1U: List[sp.Expr] = cast(List[sp.Expr], ixp.declarerank1("p1U"))
-    in_p2U: List[sp.Expr] = cast(List[sp.Expr], ixp.declarerank1("p2U"))
+    in_n12U: List[sp.Expr] = ixp.declarerank1("n12U")
+    in_n21U: List[sp.Expr] = ixp.declarerank1("n21U")
+    in_S1U: List[sp.Expr] = ixp.declarerank1("S1U")
+    in_S2U: List[sp.Expr] = ixp.declarerank1("S2U")
+    in_p1U: List[sp.Expr] = ixp.declarerank1("p1U")
+    in_p2U: List[sp.Expr] = ixp.declarerank1("p2U")
     spin_spin_Hamiltonian = PN_Hamiltonian_SS(
         in_m1, in_m2, in_n12U, in_n21U, in_S1U, in_S2U, in_p1U, in_p2U, in_r12
     )

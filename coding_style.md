@@ -1213,7 +1213,7 @@ not. This is the required pre-commit check for handwritten Python changes:
 | **isort** | Import sorting | `--check-only` |
 | **mypy** | Type checking | `--strict --allow-untyped-calls` |
 | **pylint** | Code quality | New handwritten files: 10.00/10.00; existing tracked handwritten files: no regression from their pre-change score, including grandfathered scores at or below 9.5 |
-| **pydocstyle** | Docstring style | Default configuration |
+| **pydocstyle** | Docstring style | `.pydocstyle` config |
 | **darglint** | Docstring argument checking | `-v 2` (verbose) |
 | **doctests** | Embedded tests | `python3 <file>` |
 

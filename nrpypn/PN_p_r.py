@@ -1,4 +1,6 @@
 """
+Radial momentum p_r through 3.5PN order.
+
 As documented in the NRPyPN notebook
 PN-p_r.ipynb, this Python script
 generates the expression for the radial
@@ -15,34 +17,36 @@ Author:  Zach Etienne
 """
 
 from typing import List, cast
-import sympy as sp  # SymPy: The Python computer algebra package upon which NRPy+ depends
+
 import nrpy.indexedexp as ixp
 import nrpy.validate_expressions.validate_expressions as ve
+import sympy as sp  # SymPy: The Python computer algebra package upon which NRPy+ depends
 
 # NRPyPN: shortcuts for e.g., vector operations
-from nrpypn.NRPyPN_shortcuts import Pt, Pr, nU, div
-from nrpypn.PN_p_t import PN_p_t
-from nrpypn.PN_MOmega import PN_MOmega
+from nrpypn.NRPyPN_shortcuts import Pr, Pt, div, nU
 from nrpypn.PN_dE_GW_dt_and_dM_dt import PN_dE_GW_dt_and_dM_dt
 from nrpypn.PN_Hamiltonian_NS import PN_Hamiltonian_NS
+from nrpypn.PN_Hamiltonian_SO import PN_Hamiltonian_SO
 from nrpypn.PN_Hamiltonian_SS import PN_Hamiltonian_SS
 from nrpypn.PN_Hamiltonian_SSS import PN_Hamiltonian_SSS
-from nrpypn.PN_Hamiltonian_SO import PN_Hamiltonian_SO
+from nrpypn.PN_MOmega import PN_MOmega
+from nrpypn.PN_p_t import PN_p_t
 
 
 class PN_p_r:
     """
+    Construct the radial momentum p_r.
 
     Core class functions:
-    f_dr_dt(Htot_xyplane_binary, m1,m2, n12U,n21U, chi1U,chi2U, S1U,S2U, p1U,p2U, r)
+    f_dr_dt(Htot_xyplane_binary, m1,m2, n12U, chi1U,chi2U, S1U,S2U, r)
         Given Htot_xyplane_binary and other standard input parameters, compute
         dr_dt = -dr/dt (minus the radial velocity) and store to class variable of the same name.
 
-    f_p_r_fullHam(m1,m2, n12U,n21U, chi1U,chi2U, S1U,S2U, p1U,p2U, r)
+    f_p_r_alternative__use_fullHam(m1,m2, n12U,n21U, chi1U,chi2U, S1U,S2U, p1U,p2U, r)
           Compute p_r using the full Hamiltonian, without truncating
           higher-order terms self-consistently.
 
-    f_p_r(m1,m2, chi1U,chi2U, r)
+    f_p_r(m1,m2, n12U,n21U, chi1U,chi2U, S1U,S2U, p1U,p2U, r)
           Compute p_r and store to class variable of the same name.
     """
 
@@ -92,11 +96,20 @@ class PN_p_r:
         r: sp.Expr,
     ) -> None:
         """
-        Given standard input parameters, compute
-        the Hamiltonian for a binary system
-        orbiting instantaneously on the xy plane,
-        and store to the class variable
-        Htot_xyplane_binary
+        Compute the Hamiltonian for a binary system orbiting instantaneously on the xy plane.
+
+        Store it to the class variable
+        Htot_xyplane_binary.
+
+        :param m1: Mass of object 1
+        :param m2: Mass of object 2
+        :param n12U: Unit vector (x1 - x2)/r12, from object 2 to object 1
+        :param n21U: Unit vector n21U = -n12U
+        :param S1U: Spin vector of object 1
+        :param S2U: Spin vector of object 2
+        :param p1U: Momentum vector of object 1
+        :param p2U: Momentum vector of object 2
+        :param r: Separation between object 1 and object 2
         """
 
         def make_replacements(expr: sp.Expr) -> sp.Expr:
@@ -148,11 +161,22 @@ class PN_p_r:
         r: sp.Expr,
     ) -> None:
         """
-        Given Htot_xyplane_binary (computed
+        Compute dr_dt = -dr/dt (minus the radial velocity).
+
+        Use Htot_xyplane_binary (computed
         above) and other standard input
-        parameters, compute
-        dr_dt = -dr/dt (minus the radial velocity) and store to class
+        parameters, and store the result to the class
         variable of the same name.
+
+        :param Htot_xyplane_binary: Hamiltonian computed by f_Htot_xyplane_binary
+        :param m1: Mass of object 1
+        :param m2: Mass of object 2
+        :param n12U: Unit vector (x1 - x2)/r12, from object 2 to object 1
+        :param chi1U: Dimensionless spin vector of object 1
+        :param chi2U: Dimensionless spin vector of object 2
+        :param S1U: Spin vector of object 1
+        :param S2U: Spin vector of object 2
+        :param r: Separation between object 1 and object 2
         """
         # First compute p_t
         pt = PN_p_t(m1, m2, chi1U, chi2U, r)
@@ -190,6 +214,8 @@ class PN_p_r:
         r: sp.Expr,
     ) -> None:
         """
+        Compute p_r from the full Hamiltonian and store it to the class variable p_r.
+
         Basic equation for p_r can be written in the
           form:
          p_r  approx [dr_dt - (partial_H/partial_{p_r})|_{p_r=0}] * [(partial^2_{H}/partial_{p_r^2})|_{p_r=0}]^{-1},
@@ -205,6 +231,18 @@ class PN_p_r:
                    PN_dE_GW_dt_and_dM_dt.py
            + Since [dE_{rm GW}/dt + dM/dt] is a function of MOmega,
            we also need input from the PN_MOmega.py Python module.
+
+        :param m1: Mass of object 1
+        :param m2: Mass of object 2
+        :param n12U: Unit vector (x1 - x2)/r12, from object 2 to object 1
+        :param n21U: Unit vector n21U = -n12U
+        :param chi1U: Dimensionless spin vector of object 1
+        :param chi2U: Dimensionless spin vector of object 2
+        :param S1U: Spin vector of object 1
+        :param S2U: Spin vector of object 2
+        :param p1U: Momentum vector of object 1
+        :param p2U: Momentum vector of object 2
+        :param r: Separation between object 1 and object 2
         """
         self.f_Htot_xyplane_binary(m1, m2, n12U, n21U, S1U, S2U, p1U, p2U, r)
         self.f_dr_dt(self.Htot_xyplane_binary, m1, m2, n12U, chi1U, chi2U, S1U, S2U, r)
@@ -230,8 +268,8 @@ class PN_p_r:
         r: sp.Expr,
     ) -> None:
         """
-        Ramos-Buades, Husa, and Pratten (2018)
-          approach for computing p_r.
+        Compute p_r with the approach of Ramos-Buades, Husa, and Pratten (2018).
+
         Transcribed from Eq 2.16 of
         Ramos-Buades, Husa, and Pratten (2018),
           https://arxiv.org/abs/1810.00036
@@ -261,6 +299,18 @@ class PN_p_r:
           iteration-0 and iteration-1 values. It does not test the closed form and asserts
           nothing. For Table V IDs 21-25 the printed iteration differences are 6.1e-5 to
           8.3e-5, while this sign changes the closed form by 7.5e-7 to 5.9e-6.
+
+        :param m1: Mass of object 1
+        :param m2: Mass of object 2
+        :param n12U: Unit vector (x1 - x2)/r12, from object 2 to object 1
+        :param n21U: Unit vector n21U = -n12U
+        :param chi1U: Dimensionless spin vector of object 1
+        :param chi2U: Dimensionless spin vector of object 2
+        :param S1U: Spin vector of object 1
+        :param S2U: Spin vector of object 2
+        :param p1U: Momentum vector of object 1
+        :param p2U: Momentum vector of object 2
+        :param r: Separation between object 1 and object 2
         """
         q = m2 / m1  # It is assumed that q >= 1, so m2 >= m1.
         self.f_Htot_xyplane_binary(m1, m2, n12U, n21U, S1U, S2U, p1U, p2U, r)
@@ -314,15 +364,15 @@ if __name__ == "__main__":
         print(f"Doctest passed: All {results.attempted} test(s) passed")
 
     in_m1, in_m2, in_r12 = sp.symbols("m1 m2 r12")
-    in_n12U: List[sp.Expr] = cast(List[sp.Expr], ixp.declarerank1("n12U"))
-    in_n21U: List[sp.Expr] = cast(List[sp.Expr], ixp.declarerank1("n21U"))
-    in_chi1U: List[sp.Expr] = cast(List[sp.Expr], ixp.declarerank1("chi1U"))
-    in_chi2U: List[sp.Expr] = cast(List[sp.Expr], ixp.declarerank1("chi2U"))
-    in_S1U: List[sp.Expr] = cast(List[sp.Expr], ixp.declarerank1("S1U"))
-    in_S2U: List[sp.Expr] = cast(List[sp.Expr], ixp.declarerank1("S2U"))
-    in_p1U: List[sp.Expr] = cast(List[sp.Expr], ixp.declarerank1("p1U"))
-    in_p2U: List[sp.Expr] = cast(List[sp.Expr], ixp.declarerank1("p2U"))
-    in_nU: List[sp.Expr] = cast(List[sp.Expr], ixp.declarerank1("nU"))
+    in_n12U: List[sp.Expr] = ixp.declarerank1("n12U")
+    in_n21U: List[sp.Expr] = ixp.declarerank1("n21U")
+    in_chi1U: List[sp.Expr] = ixp.declarerank1("chi1U")
+    in_chi2U: List[sp.Expr] = ixp.declarerank1("chi2U")
+    in_S1U: List[sp.Expr] = ixp.declarerank1("S1U")
+    in_S2U: List[sp.Expr] = ixp.declarerank1("S2U")
+    in_p1U: List[sp.Expr] = ixp.declarerank1("p1U")
+    in_p2U: List[sp.Expr] = ixp.declarerank1("p2U")
+    in_nU: List[sp.Expr] = ixp.declarerank1("nU")
     for Alternative in [False, True]:
         p_r = PN_p_r(
             in_m1,
