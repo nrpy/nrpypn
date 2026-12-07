@@ -72,12 +72,19 @@ the orbital frame, so for them the chirp is neither the orbit-averaged nor the
 instantaneous $dW/dT$. With $X_A=m_A/M$, its relative 2PN spin-spin term
 differs from the orbit average by
 $-\tfrac{9}{2}[(X_1\chi_{1x}+X_2\chi_{2x})^2-(X_1\chi_{1y}+X_2\chi_{2y})^2]x^2$,
-which changes sign when the in-plane spins turn by $90^\circ$. It also omits
-the conservative change of $W$ from that rotation, whose leading term
-$-\tfrac{9}{2}R^{-5}(X_1\chi_{1x}+X_2\chi_{2x})(X_1\chi_{1y}+X_2\chi_{2y})$
-exceeds the Newtonian chirp $(96/5)\eta R^{-11/2}$ at large $R$ when it is nonzero.
+which changes sign when the in-plane spins turn by $90^\circ$.
 
 Evidence (descriptive behavior): `nrpypn/eval_quasicircular_orbit.py::_circular_expressions`; corroboration: `nrpypn/PN_MOmega.py::PN_MOmega.f_MOmega`, `nrpypn/PN_dE_GW_dt_and_dM_dt.py::PN_dE_GW_dt_and_dM_dt.f_dE_GW_dt_and_dM_dt`.
+
+The chirp also omits the conservative change of $W$ caused by the torque of
+the 2PN spin-spin Hamiltonian as the orbit turns relative to these spins. At
+zero radial momentum its leading rate is
+$dW/dT=-3R^{-5}(X_1\chi_{1x}+X_2\chi_{2x})(X_1\chi_{1y}+X_2\chi_{2y})$,
+whose magnitude exceeds the Newtonian chirp $(96/5)\eta R^{-11/2}$ at large
+$R$ when it is nonzero. It oscillates at twice the orbital frequency and
+averages to zero over an orbit.
+
+Evidence (descriptive behavior): `nrpypn/PN_Hamiltonian_SS.py::PN_Hamiltonian_SS.f_H_SS_2PN`; corroboration: `nrpypn/PN_Hamiltonian_NS.py::PN_Hamiltonian_NS.f_H_Newt__H_NS_1PN__H_NS_2PN`.
 
 ### Alternative based on Hamiltonian derivatives
 
@@ -134,6 +141,7 @@ This page does not independently verify the cited paper's sign convention.
 - [PN_dE_GW_dt_and_dM_dt.py](../../../nrpypn/PN_dE_GW_dt_and_dM_dt.py) — `PN_dE_GW_dt_and_dM_dt.f_dE_GW_dt_and_dM_dt`.
 - [PN_MOmega.py](../../../nrpypn/PN_MOmega.py) — `PN_MOmega.f_MOmega`.
 - [PN_Hamiltonian_NS.py](../../../nrpypn/PN_Hamiltonian_NS.py) — `PN_Hamiltonian_NS.f_H_Newt__H_NS_1PN__H_NS_2PN`.
+- [PN_Hamiltonian_SS.py](../../../nrpypn/PN_Hamiltonian_SS.py) — `PN_Hamiltonian_SS.f_H_SS_2PN`.
 - [PN_Hamiltonian_SSS.py](../../../nrpypn/PN_Hamiltonian_SSS.py) — `PN_Hamiltonian_SSS.f_H_SSS_3PN`.
 - [tests/PN_p_r_AlternativeFalse.py](../../../nrpypn/tests/PN_p_r_AlternativeFalse.py) — `trusted_dict`.
 - [tests/PN_p_r_AlternativeTrue.py](../../../nrpypn/tests/PN_p_r_AlternativeTrue.py) — `trusted_dict`.
