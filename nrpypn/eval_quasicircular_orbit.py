@@ -8,7 +8,7 @@ Author: Zachariah B. Etienne
 from functools import lru_cache
 from math import hypot, isfinite
 from sys import float_info
-from typing import Callable, NamedTuple, Tuple, cast
+from typing import NamedTuple, Tuple
 
 import sympy as sp
 
@@ -40,7 +40,7 @@ class QuasicircularOrbit(NamedTuple):
 
 
 Spin = Tuple[float, float, float]
-_ScalarCalculation = Callable[..., Tuple[sp.Expr, sp.Expr, sp.Expr]]
+_Expressions = Tuple[sp.Expr, sp.Expr, sp.Expr]
 
 
 def _checked_spin(spin: Spin, name: str) -> Spin:
@@ -66,11 +66,11 @@ def _checked_spin(spin: Spin, name: str) -> Spin:
 
 
 @lru_cache(maxsize=1)
-def _circular_functions() -> Tuple[_ScalarCalculation, _ScalarCalculation]:
+def _circular_expressions() -> Tuple[Tuple[sp.Symbol, ...], _Expressions, _Expressions]:
     """
-    Build scalar evaluators from the same equations used in the radial drift.
+    Build the expressions from the same equations used in the radial drift.
 
-    :return: Evaluators for (M Omega, -dM Omega/dr, p_t) and for (partial H/partial r at fixed Pt, dH/dPt dp_t/dr, flux)
+    :return: Symbols (m1, m2, r, chi1U and chi2U components, Pt, M Omega), then (M Omega, -dM Omega/dr, p_t) and (partial H/partial r at fixed Pt, dH/dPt dp_t/dr, flux)
     """
     frequency = sp.Symbol("m_omega", positive=True)
     h_plane = _plane_hamiltonian(
@@ -91,18 +91,15 @@ def _circular_functions() -> Tuple[_ScalarCalculation, _ScalarCalculation]:
     spins = dict(
         zip(S1U + S2U, [m1**2 * chi for chi in chi1U] + [m2**2 * chi for chi in chi2U])
     )
-    inputs = (m1, m2, r, *chi1U, *chi2U)
-    circular = sp.lambdify(inputs, (omega, -sp.diff(omega, r), tangential), "sympy")
-    balance = sp.lambdify(
-        inputs + (Pt, frequency),
+    return (
+        (m1, m2, r, *chi1U, *chi2U, Pt, frequency),
+        (omega, -sp.diff(omega, r), tangential),
         (
             radial_partial.xreplace(spins),
             momentum_term.xreplace(spins),
             flux.xreplace(spins),
         ),
-        "sympy",
     )
-    return cast(_ScalarCalculation, circular), cast(_ScalarCalculation, balance)
 
 
 def eval_quasicircular_orbit(
@@ -149,6 +146,8 @@ def eval_quasicircular_orbit(
     masses_and_radius = _normalized_orbit(qmassratio, r_over_m)
     # Keep the exponent range through F / D. The individual flux can be
     # subnormal in machine precision even when the chirp is a normal float.
+    # Substituting into the exact expressions evaluates rational coefficients,
+    # pi, and EulerGamma at 32 digits rather than in double precision.
     inputs = tuple(
         sp.Float(value, 32)
         for value in (
@@ -158,9 +157,12 @@ def eval_quasicircular_orbit(
         )
     )
     mass1, mass2, radius = inputs[:3]
-    circular, balance = _circular_functions()
+    symbols, circular, balance = _circular_expressions()
+    values = dict(zip(symbols, inputs))
     try:
-        omega, negative_slope, p_t = circular(*inputs)
+        omega, negative_slope, p_t = (
+            sp.N(expression.xreplace(values), 32) for expression in circular
+        )
     except (ArithmeticError, TypeError, ValueError) as exc:
         raise ValueError("circular frequency or momentum cannot be evaluated") from exc
     m_omega = float(omega)
@@ -173,8 +175,11 @@ def eval_quasicircular_orbit(
         raise ValueError("circular frequency must decrease with resolved slope")
     if not p_t.is_finite:
         raise ValueError("circular tangential momentum must be finite")
+    values = dict(zip(symbols, (*inputs, p_t, omega)))
     try:
-        radial_partial, momentum_term, flux = balance(*inputs, p_t, omega)
+        radial_partial, momentum_term, flux = (
+            sp.N(expression.xreplace(values), 32) for expression in balance
+        )
     except (ArithmeticError, TypeError, ValueError) as exc:
         raise ValueError(
             "circular energy derivative or flux cannot be evaluated"

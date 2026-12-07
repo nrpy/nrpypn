@@ -63,7 +63,7 @@ follows from the energy, flux, and energy balance in Blanchet's
 Eqs. (380), (486), and (450).
 [Evaluator](../../../nrpypn/eval_quasicircular_orbit.py) · [Radial drift](../../../nrpypn/PN_p_r.py) · [Blanchet, Eq. (450)](https://arxiv.org/html/1310.1528v6#S3.E450)
 
-Evidence (descriptive behavior): `nrpypn/eval_quasicircular_orbit.py::_circular_functions`, `nrpypn/eval_quasicircular_orbit.py::eval_quasicircular_orbit`, `nrpypn/PN_p_r.py::_circular_balance`; corroboration: Blanchet, arXiv:1310.1528v6, Eqs. (380), (450), and (486).
+Evidence (descriptive behavior): `nrpypn/eval_quasicircular_orbit.py::_circular_expressions`, `nrpypn/eval_quasicircular_orbit.py::eval_quasicircular_orbit`, `nrpypn/PN_p_r.py::_circular_balance`; corroboration: Blanchet, arXiv:1310.1528v6, Eqs. (380), (450), and (486).
 
 For nonspinning and aligned spins the chirp is a weak-field slow-inspiral
 estimate.
@@ -77,7 +77,7 @@ the conservative change of $W$ from that rotation, whose leading term
 $-\tfrac{9}{2}R^{-5}(X_1\chi_{1x}+X_2\chi_{2x})(X_1\chi_{1y}+X_2\chi_{2y})$
 exceeds the Newtonian chirp $(96/5)\eta R^{-11/2}$ at large $R$ when it is nonzero.
 
-Evidence (descriptive behavior): `nrpypn/eval_quasicircular_orbit.py::_circular_functions`; corroboration: `nrpypn/PN_MOmega.py::PN_MOmega.f_MOmega`, `nrpypn/PN_dE_GW_dt_and_dM_dt.py::PN_dE_GW_dt_and_dM_dt.f_dE_GW_dt_and_dM_dt`.
+Evidence (descriptive behavior): `nrpypn/eval_quasicircular_orbit.py::_circular_expressions`; corroboration: `nrpypn/PN_MOmega.py::PN_MOmega.f_MOmega`, `nrpypn/PN_dE_GW_dt_and_dM_dt.py::PN_dE_GW_dt_and_dM_dt.f_dE_GW_dt_and_dM_dt`.
 
 ### Alternative based on Hamiltonian derivatives
 
@@ -130,7 +130,7 @@ This page does not independently verify the cited paper's sign convention.
 - [NRPyPN_shortcuts.py](../../../nrpypn/NRPyPN_shortcuts.py) — derived vectors and `num_eval`.
 - [quasicirc.py](../../../nrpypn/quasicirc.py) — `main`, frame and momentum instructions.
 - [eval_p_t_and_p_r.py](../../../nrpypn/eval_p_t_and_p_r.py) — `eval__P_t__and__P_r`.
-- [eval_quasicircular_orbit.py](../../../nrpypn/eval_quasicircular_orbit.py) — `_circular_functions`, `eval_quasicircular_orbit`.
+- [eval_quasicircular_orbit.py](../../../nrpypn/eval_quasicircular_orbit.py) — `_circular_expressions`, `eval_quasicircular_orbit`.
 - [PN_dE_GW_dt_and_dM_dt.py](../../../nrpypn/PN_dE_GW_dt_and_dM_dt.py) — `PN_dE_GW_dt_and_dM_dt.f_dE_GW_dt_and_dM_dt`.
 - [PN_MOmega.py](../../../nrpypn/PN_MOmega.py) — `PN_MOmega.f_MOmega`.
 - [PN_Hamiltonian_NS.py](../../../nrpypn/PN_Hamiltonian_NS.py) — `PN_Hamiltonian_NS.f_H_Newt__H_NS_1PN__H_NS_2PN`.
