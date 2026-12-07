@@ -135,13 +135,17 @@ def eval_quasicircular_orbit(
     >>> extreme = eval_quasicircular_orbit(1e159, 10).m2_domega_dt * 1e159
     >>> isclose(common, extreme, rel_tol=1e-12)
     True
+    >>> eval_quasicircular_orbit(1e159, 1e30)
+    Traceback (most recent call last):
+    ...
+    ValueError: M Omega, inward speed and chirp must be finite normal positive floats
 
     :param qmassratio: Mass ratio q = m2/m1 >= 1
     :param r_over_m: Separation r/M, with M = m1 + m2
     :param chi1: Dimensionless spin vector of object 1
     :param chi2: Dimensionless spin vector of object 2
     :return: M Omega, M^2 dOmega/dt, and -dr/dt
-    :raises ValueError: If an input is invalid or the inspiral branch cannot be evaluated
+    :raises ValueError: If an input is invalid, the inspiral branch cannot be evaluated, or an output is below the normal float range
     """
     masses_and_radius = _normalized_orbit(qmassratio, r_over_m)
     # Keep the exponent range through F / D. The individual flux can be
@@ -200,8 +204,11 @@ def eval_quasicircular_orbit(
     inward_speed = flux / energy_derivative
     chirp = negative_slope * inward_speed
     result = QuasicircularOrbit(m_omega, float(chirp), float(inward_speed))
-    if not all(isfinite(value) and value > 0 for value in result):
-        raise ValueError("M Omega, inward speed and chirp must be finite and positive")
+    # A subnormal float would lose relative precision, so require normal floats.
+    if not all(isfinite(value) and value >= float_info.min for value in result):
+        raise ValueError(
+            "M Omega, inward speed and chirp must be finite normal positive floats"
+        )
     return result
 
 

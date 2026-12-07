@@ -105,7 +105,9 @@ They use the circular Hamiltonian derivative and signed total energy flux,
 with the spin components held fixed in the orbital frame. [Radial Momentum](../equations/orbital-quantities/radial-momentum.md#numerical-chirp)
 states how this limits the chirp for in-plane spins.
 The evaluator checks the frequency before evaluating the flux and checks the
-slope and energy derivative against their numerical resolution. [Circular evaluator](../../nrpypn/eval_quasicircular_orbit.py)
+slope and energy derivative against their numerical resolution. It raises
+`ValueError` when an output would be a subnormal float, which would lose
+relative precision. [Circular evaluator](../../nrpypn/eval_quasicircular_orbit.py)
 
 Evidence (descriptive behavior): `nrpypn/eval_quasicircular_orbit.py::eval_quasicircular_orbit`, `nrpypn/eval_quasicircular_orbit.py::_checked_spin`; corroboration: `nrpypn/PN_p_r.py::_circular_balance`.
 
