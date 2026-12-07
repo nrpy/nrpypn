@@ -34,6 +34,44 @@ Healy, Lousto, Nakano, and Zlochower,
 https://arxiv.org/abs/1702.00872,
 Class. Quant. Grav. 34 (2017) 14, 145011 
 
+## Frequency, chirp, and small-eccentricity response
+
+Supply `qmassratio = m2/m1 >= 1` and `r_over_m = r/M` with fixed reference
+mass `M = m1 + m2`. The optional `chi1` and `chi2` arguments of
+`eval_quasicircular_orbit` are dimensionless spins in the instantaneous
+orbital frame. They default to zero. The three outputs are `m_omega`
+($M\Omega_\phi$), `m2_domega_dt` ($M^2\dot\Omega_\phi$), and
+`inward_dr_dt` ($-dr/dt$). As in the radial drift used for `P_r`, the
+derivatives along the circular sequence hold the spin components in the
+instantaneous orbital frame fixed. The PN expressions are composed and divided
+without re-expanding the result. For nonspinning or aligned spins, use the
+chirp in the weak field as a slow-inspiral estimate. In-plane spin components
+rotate relative to the orbital frame, so with them the chirp depends on the
+orbital phase at 2PN spin-spin order.
+
+```python
+from nrpypn.eval_quasicircular_orbit import eval_quasicircular_orbit
+from nrpypn.PN_small_eccentricity import (
+    eval_small_eccentricity_response,
+    small_eccentricity_correction,
+)
+
+orbit = eval_quasicircular_orbit(2.0, 20.0)
+response = eval_small_eccentricity_response(2.0, 20.0)
+delta_pt, delta_pr_in = small_eccentricity_correction(response, 1e-5, -2e-5)
+assert delta_pt < 0 < delta_pr_in
+```
+
+The conservative, nonspinning 1PN response gives the azimuthal and radial
+frequencies, two forward gains, and two separately expanded inverse gains.
+It uses a circular reference orbit and takes radial derivatives at fixed
+canonical angular momentum. Give the correction function the raw cosine and
+sine coefficients of observed minus secular $M\Omega$, re-anchored to the
+initial momenta with a phase that increases in time. The returned increments
+are in units of $M$, with positive radial momentum inward. The linear response
+assumes weak fields and small momentum offsets. Invalid inputs and unresolved
+numerical branches raise `ValueError`. [Numerical evaluation](wiki/usage/numerical-evaluation.md)
+
 ## Validation
 
 Expressions in NRPyPN were compared with the corresponding expressions in the

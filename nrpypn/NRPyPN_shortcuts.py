@@ -16,7 +16,9 @@ Author:  Zachariah B. Etienne
          zachetie **at** gmail **dot* com
 """
 
-from typing import List, Optional, cast
+from math import isfinite
+from numbers import Complex, Real
+from typing import List, Optional, Tuple, cast
 
 import nrpy.indexedexp as ixp  # NRPy+: Symbolic indexed expression (e.g., tensors, vectors, etc.) support
 import sympy as sp  # SymPy: The Python computer algebra package upon which NRPy+ depends
@@ -55,6 +57,51 @@ for _ in range(3):
     n21U[_] = -nU[_]
     p1U[_] = +pU[_]
     p2U[_] = -pU[_]
+
+
+def _finite_float(value: float, name: str) -> float:
+    """
+    Convert a real input to a finite float and name the failing quantity.
+
+    :param value: Real input value
+    :param name: Quantity name used in the error message
+    :return: The value as a finite float
+    :raises ValueError: If the value is not real or not finite
+    """
+    if isinstance(value, (str, bytes, bool)) or (
+        isinstance(value, Complex) and not isinstance(value, Real)
+    ):
+        raise ValueError(f"{name} must be real and finite")
+    try:
+        result = float(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(f"{name} must be real and finite") from exc
+    if not isfinite(result):
+        raise ValueError(f"{name} must be real and finite")
+    return result
+
+
+def _normalized_orbit(qmassratio: float, r_over_m: float) -> Tuple[float, float, float]:
+    """
+    Return both normalized masses and the positive separation.
+
+    :param qmassratio: Mass ratio q = m2/m1 >= 1
+    :param r_over_m: Separation r/M, with M = m1 + m2
+    :return: m1/M, m2/M, and r/M
+    :raises ValueError: If the mass ratio is below one or not finite, the separation
+        is not positive and finite, or the symmetric mass ratio is not positive
+    """
+    mass_ratio = _finite_float(qmassratio, "qmassratio")
+    radius = _finite_float(r_over_m, "r_over_m")
+    if mass_ratio < 1.0:
+        raise ValueError("qmassratio must be at least one")
+    if radius <= 0.0:
+        raise ValueError("r_over_m must be positive")
+    mass1 = 1.0 / (1.0 + mass_ratio)
+    mass2 = mass_ratio / (1.0 + mass_ratio)
+    if mass1 * mass2 <= 0.0:
+        raise ValueError("symmetric mass ratio must be positive")
+    return mass1, mass2, radius
 
 
 # Step 2.a: Define dot and cross product of vectors

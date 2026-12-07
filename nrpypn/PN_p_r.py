@@ -16,7 +16,7 @@ Author:  Zach Etienne
          zachetie **at** gmail **dot* com
 """
 
-from typing import List, cast
+from typing import List, Optional, Tuple, cast
 
 import nrpy.indexedexp as ixp
 import nrpy.validate_expressions.validate_expressions as ve
@@ -31,6 +31,113 @@ from nrpypn.PN_Hamiltonian_SS import PN_Hamiltonian_SS
 from nrpypn.PN_Hamiltonian_SSS import PN_Hamiltonian_SSS
 from nrpypn.PN_MOmega import PN_MOmega
 from nrpypn.PN_p_t import PN_p_t
+
+
+def _plane_hamiltonian(
+    m1: sp.Expr,
+    m2: sp.Expr,
+    n12U: List[sp.Expr],
+    n21U: List[sp.Expr],
+    *,
+    S1U: List[sp.Expr],
+    S2U: List[sp.Expr],
+    p1U: List[sp.Expr],
+    p2U: List[sp.Expr],
+    r: sp.Expr,
+) -> sp.Expr:
+    """
+    Assemble the Hamiltonian for instantaneous motion in the xy plane.
+
+    :param m1: Mass of object 1
+    :param m2: Mass of object 2
+    :param n12U: Unit vector (x1 - x2)/r12, from object 2 to object 1
+    :param n21U: Unit vector n21U = -n12U
+    :param S1U: Spin vector of object 1
+    :param S2U: Spin vector of object 2
+    :param p1U: Momentum vector of object 1
+    :param p2U: Momentum vector of object 2
+    :param r: Separation between object 1 and object 2
+    :return: Hamiltonian in terms of Pt and Pr, with p1 = (-Pr, Pt, 0) and p2 = -p1
+    """
+
+    def make_replacements(expr: sp.Expr) -> sp.Expr:
+        zero = sp.sympify(0)
+        one = sp.sympify(1)
+        return cast(
+            sp.Expr,
+            expr.subs(p1U[1], Pt)
+            .subs(p2U[1], -Pt)
+            .subs(p1U[2], zero)
+            .subs(p2U[2], zero)
+            .subs(p1U[0], -Pr)
+            .subs(p2U[0], Pr)
+            .subs(nU[0], one)
+            .subs(nU[1], zero)
+            .subs(nU[2], zero),
+        )
+
+    H_NS = PN_Hamiltonian_NS(m1, m2, p1U, n12U, r)
+
+    hamiltonian = make_replacements(
+        H_NS.H_Newt + H_NS.H_NS_1PN + H_NS.H_NS_2PN + H_NS.H_NS_3PN
+    )
+
+    H_SO = PN_Hamiltonian_SO(m1, m2, n12U, n21U, S1U, S2U, p1U, p2U, r)
+    hamiltonian += make_replacements(
+        H_SO.H_SO_1p5PN + H_SO.H_SO_2p5PN + H_SO.H_SO_3p5PN
+    )
+
+    H_SS = PN_Hamiltonian_SS(m1, m2, n12U, n21U, S1U, S2U, p1U, p2U, r)
+    hamiltonian += make_replacements(
+        H_SS.H_SS_2PN + H_SS.H_SS_S1S2_3PN + H_SS.H_SS_S1sq_S2sq_3PN
+    )
+
+    H_SSS = PN_Hamiltonian_SSS(m1, m2, n12U, n21U, S1U, S2U, p1U, p2U, r)
+    hamiltonian += make_replacements(H_SSS.H_SSS_3PN)
+    return hamiltonian
+
+
+def _circular_balance(
+    hamiltonian: sp.Expr,
+    m1: sp.Expr,
+    m2: sp.Expr,
+    n12U: List[sp.Expr],
+    chi1U: List[sp.Expr],
+    *,
+    chi2U: List[sp.Expr],
+    S1U: List[sp.Expr],
+    S2U: List[sp.Expr],
+    r: sp.Expr,
+    flux_frequency: Optional[sp.Expr] = None,
+) -> Tuple[sp.Expr, sp.Expr, sp.Expr, sp.Expr, sp.Expr]:
+    """
+    Return circular momentum, frequency, energy derivative terms, and total flux.
+
+    Leave Pt symbolic in the energy derivative for callers that evaluate the
+    tangential momentum separately. A separate frequency symbol lets a numerical
+    caller check the circular frequency before evaluating the flux.
+
+    :param hamiltonian: Hamiltonian from _plane_hamiltonian
+    :param m1: Mass of object 1
+    :param m2: Mass of object 2
+    :param n12U: Unit vector (x1 - x2)/r12, from object 2 to object 1
+    :param chi1U: Dimensionless spin vector of object 1
+    :param chi2U: Dimensionless spin vector of object 2
+    :param S1U: Spin vector of object 1
+    :param S2U: Spin vector of object 2
+    :param r: Separation between object 1 and object 2
+    :param flux_frequency: Frequency passed to the flux; None uses M Omega
+    :return: Circular p_t, M Omega, partial H/partial r at fixed Pt and dH/dPt dp_t/dr (both at Pr = 0), and the total flux
+    """
+    p_t = PN_p_t(m1, m2, chi1U, chi2U, r).p_t
+    h_circ = hamiltonian.subs(Pr, sp.S.Zero)
+    radial_partial = sp.diff(h_circ, r)
+    momentum_term = sp.diff(h_circ, Pt) * sp.diff(p_t, r)
+    m_omega = PN_MOmega(m1, m2, chi1U, chi2U, r).MOmega
+    flux = PN_dE_GW_dt_and_dM_dt(
+        m_omega if flux_frequency is None else flux_frequency, m1, m2, n12U, S1U, S2U
+    ).dE_GW_dt_plus_dM_dt
+    return p_t, m_omega, radial_partial, momentum_term, flux
 
 
 class PN_p_r:
@@ -111,41 +218,9 @@ class PN_p_r:
         :param p2U: Momentum vector of object 2
         :param r: Separation between object 1 and object 2
         """
-
-        def make_replacements(expr: sp.Expr) -> sp.Expr:
-            zero = sp.sympify(0)
-            one = sp.sympify(1)
-            return cast(
-                sp.Expr,
-                expr.subs(p1U[1], Pt)
-                .subs(p2U[1], -Pt)
-                .subs(p1U[2], zero)
-                .subs(p2U[2], zero)
-                .subs(p1U[0], -Pr)
-                .subs(p2U[0], Pr)
-                .subs(nU[0], one)
-                .subs(nU[1], zero)
-                .subs(nU[2], zero),
-            )
-
-        H_NS = PN_Hamiltonian_NS(m1, m2, p1U, n12U, r)
-
-        self.Htot_xyplane_binary = make_replacements(
-            H_NS.H_Newt + H_NS.H_NS_1PN + H_NS.H_NS_2PN + H_NS.H_NS_3PN
+        self.Htot_xyplane_binary = _plane_hamiltonian(
+            m1, m2, n12U, n21U, S1U=S1U, S2U=S2U, p1U=p1U, p2U=p2U, r=r
         )
-
-        H_SO = PN_Hamiltonian_SO(m1, m2, n12U, n21U, S1U, S2U, p1U, p2U, r)
-        self.Htot_xyplane_binary += make_replacements(
-            H_SO.H_SO_1p5PN + H_SO.H_SO_2p5PN + H_SO.H_SO_3p5PN
-        )
-
-        H_SS = PN_Hamiltonian_SS(m1, m2, n12U, n21U, S1U, S2U, p1U, p2U, r)
-        self.Htot_xyplane_binary += make_replacements(
-            H_SS.H_SS_2PN + H_SS.H_SS_S1S2_3PN + H_SS.H_SS_S1sq_S2sq_3PN
-        )
-
-        H_SSS = PN_Hamiltonian_SSS(m1, m2, n12U, n21U, S1U, S2U, p1U, p2U, r)
-        self.Htot_xyplane_binary += make_replacements(H_SSS.H_SSS_3PN)
 
     # Function for computing dr/dt
     def f_dr_dt(
@@ -178,24 +253,10 @@ class PN_p_r:
         :param S2U: Spin vector of object 2
         :param r: Separation between object 1 and object 2
         """
-        # First compute p_t
-        pt = PN_p_t(m1, m2, chi1U, chi2U, r)
-
-        # Then compute dH_{circ}/dr = partial_H(p_r=0)/partial_r
-        #                                  + partial_H(p_r=0)/partial_{p_t} partial_{p_t}/partial_r
-        dHcirc_dr = +sp.diff(Htot_xyplane_binary.subs(Pr, sp.sympify(0)), r) + sp.diff(
-            Htot_xyplane_binary.subs(Pr, sp.sympify(0)), Pt
-        ) * sp.diff(pt.p_t, r)
-
-        # Then compute M Omega
-        MOm = PN_MOmega(m1, m2, chi1U, chi2U, r)
-
-        # Next compute dE_GW_dt_plus_dM_dt
-        dE_GW_dt_and_dM_dt = PN_dE_GW_dt_and_dM_dt(MOm.MOmega, m1, m2, n12U, S1U, S2U)
-        dE_GW_dt_plus_dM_dt = dE_GW_dt_and_dM_dt.dE_GW_dt_plus_dM_dt
-
-        # Finally, compute dr_dt = -dr/dt
-        self.dr_dt = dE_GW_dt_plus_dM_dt / dHcirc_dr
+        _, _, radial_partial, momentum_term, flux = _circular_balance(
+            Htot_xyplane_binary, m1, m2, n12U, chi1U, chi2U=chi2U, S1U=S1U, S2U=S2U, r=r
+        )
+        self.dr_dt = flux / (radial_partial + momentum_term)
 
     # Next we compute p_r as a function of dr_dt (unknown) and known quantities using
     # p_r  approx [dr_dt - (partial_H/partial_{p_r})|_{p_r=0}] * [(partial^2_{H}/partial_{p_r^2})|_{p_r=0}]^{-1}

@@ -23,6 +23,13 @@
 | `raw/source-docs/nrpy-kb-checks.md` | Superseded NRPy `wiki/lint/CHECKS.md` text; `wiki/SCHEMA.md` and `wiki/workflows.md` govern current rules. | frozen-historical | ingested |
 | `raw/source-docs/nrpy-computational-physics-language.md` | Superseded NRPy language page; `wiki/computational-physics-language.md` governs current rules. | frozen-historical | ingested |
 
+## External Sources
+
+| Source | Provenance | Authority tier | Status | Ingest | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `https://arxiv.org/html/1310.1528v6` | Blanchet, Living Rev. Relativ. review; energy balance and nonspinning chirp. | background | frozen | ingested | Eqs. (380), (450), (486) give the re-expanded chirp. |
+| `https://arxiv.org/html/1810.00036v2` | Ramos-Buades, Husa and Pratten; conservative 1PN frequency response. | background | frozen | ingested | Sec. III signs and normalization for the momentum gains. |
+
 ## Cited Repository Files
 
 Add an exact local path here only when no aggregate row above covers it.

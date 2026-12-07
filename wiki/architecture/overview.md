@@ -52,14 +52,14 @@ is no saved-expression cache in this function.
 Evidence (descriptive behavior): `nrpypn/eval_p_t_and_p_r.py::eval__P_t__and__P_r`; corroboration: `nrpypn/quasicirc.py::main`.
 
 The radial expression depends on the Hamiltonian modules as well as the
-frequency and flux modules. `f_Htot_xyplane_binary` sums Hamiltonian terms
-after imposing the instantaneous orbital geometry. `f_dr_dt` constructs a
-`PN_p_t`, differentiates the circular Hamiltonian along that expression,
+frequency and flux modules. `f_Htot_xyplane_binary` calls `_plane_hamiltonian`,
+which sums Hamiltonian terms after imposing the instantaneous orbital geometry.
+`f_dr_dt` calls `_circular_balance`, which constructs a `PN_p_t`, differentiates the circular Hamiltonian along that expression,
 constructs `PN_MOmega`, and passes its `MOmega` into
-`PN_dE_GW_dt_and_dM_dt`. It assigns the ratio of the combined flux expression
+`PN_dE_GW_dt_and_dM_dt`. `f_dr_dt` assigns the ratio of the combined flux expression
 to that Hamiltonian derivative to `self.dr_dt`.
 
-Evidence (descriptive behavior): `nrpypn/PN_p_r.py::PN_p_r.f_Htot_xyplane_binary`; `nrpypn/PN_p_r.py::PN_p_r.f_dr_dt`; corroboration: `nrpypn/PN_dE_GW_dt_and_dM_dt.py::PN_dE_GW_dt_and_dM_dt.__init__`.
+Evidence (descriptive behavior): `nrpypn/PN_p_r.py::_plane_hamiltonian`, `nrpypn/PN_p_r.py::_circular_balance`, `nrpypn/PN_p_r.py::PN_p_r.f_dr_dt`; corroboration: `nrpypn/PN_dE_GW_dt_and_dM_dt.py::PN_dE_GW_dt_and_dM_dt.__init__`.
 
 ### Evaluation and Validation Are Different Entry Points
 
@@ -87,7 +87,7 @@ with a printed reference or stored values can establish.
 - [PN_p_t.py](../../nrpypn/PN_p_t.py) — `PN_p_t.__init__`, `f_p_t`, and the `__main__` block.
 - [PN_MOmega.py](../../nrpypn/PN_MOmega.py) — `PN_MOmega.__init__` and `f_MOmega`.
 - [PN_dE_GW_dt_and_dM_dt.py](../../nrpypn/PN_dE_GW_dt_and_dM_dt.py) — `PN_dE_GW_dt_and_dM_dt.__init__` and `f_dE_GW_dt_and_dM_dt`.
-- [PN_p_r.py](../../nrpypn/PN_p_r.py) — `PN_p_r.__init__`, `f_Htot_xyplane_binary`, `f_dr_dt`, and the `__main__` block.
+- [PN_p_r.py](../../nrpypn/PN_p_r.py) — `_plane_hamiltonian`, `_circular_balance`, `PN_p_r.__init__`, `f_Htot_xyplane_binary`, `f_dr_dt`, and the `__main__` block.
 - [eval_p_t_and_p_r.py](../../nrpypn/eval_p_t_and_p_r.py) — `eval__P_t__and__P_r` and `test_results_against_trusted`.
 - [quasicirc.py](../../nrpypn/quasicirc.py) — `main` and the `__main__` block.
 

@@ -62,7 +62,7 @@ instantaneous orbit in the x–y plane. The implementation's Hamiltonian
 substitutions use `nU = (1, 0, 0)`,
 `p1U = (-Pr, Pt, 0)`, and `p2U = (Pr, -Pt, 0)`.
 
-Evidence (descriptive behavior): `nrpypn/quasicirc.py::main`; `nrpypn/PN_p_r.py::PN_p_r.f_Htot_xyplane_binary.make_replacements`; corroboration: `nrpypn/NRPyPN_shortcuts.py`.
+Evidence (descriptive behavior): `nrpypn/quasicirc.py::main`; `nrpypn/PN_p_r.py::_plane_hamiltonian.make_replacements`; corroboration: `nrpypn/NRPyPN_shortcuts.py`.
 
 The no-input instructions associate the plus puncture with object 1 and
 the minus puncture with object 2. With `q = qmassratio = m2/m1`, the
@@ -82,7 +82,7 @@ target mass is larger. A plus label does not mean the larger mass.
 | `TwoPunctures::par_S_plus[1]` | `nchi1y * target_m_plus**2` |
 | `TwoPunctures::par_S_plus[2]` | `nchi1z * target_m_plus**2` |
 
-Evidence (descriptive behavior): `nrpypn/quasicirc.py::main`; corroboration: `nrpypn/NRPyPN_shortcuts.py::num_eval`, `nrpypn/PN_p_r.py::f_Htot_xyplane_binary.make_replacements`.
+Evidence (descriptive behavior): `nrpypn/quasicirc.py::main`; corroboration: `nrpypn/NRPyPN_shortcuts.py::num_eval`, `nrpypn/PN_p_r.py::_plane_hamiltonian.make_replacements`.
 
 For the minus spin the program prints only “similarly for
 `TwoPunctures::par_S_minus[]`.” Expanding that instruction using the
@@ -105,14 +105,14 @@ substitutions set both z momenta to zero. The printed list therefore does
 not specify a complete TwoPunctures configuration or establish behavior of
 an installed TwoPunctures solver.
 
-Evidence (descriptive behavior): `nrpypn/quasicirc.py::main`; `nrpypn/PN_p_r.py::PN_p_r.f_Htot_xyplane_binary.make_replacements`; corroboration: `README.md::Purpose`.
+Evidence (descriptive behavior): `nrpypn/quasicirc.py::main`; `nrpypn/PN_p_r.py::_plane_hamiltonian.make_replacements`; corroboration: `README.md::Purpose`.
 
 ## Sources
 
 - [quasicirc.py](../../nrpypn/quasicirc.py) — `main` positional arguments, missing-input messages, complete-input evaluator call and print, and the `__main__` block.
 - [eval_p_t_and_p_r.py](../../nrpypn/eval_p_t_and_p_r.py) — `eval__P_t__and__P_r` input order and return statement.
 - [NRPyPN_shortcuts.py](../../nrpypn/NRPyPN_shortcuts.py) — `num_eval` mass and spin substitutions, and module-level derived-vector declarations.
-- [PN_p_r.py](../../nrpypn/PN_p_r.py) — `PN_p_r.f_Htot_xyplane_binary.make_replacements`.
+- [PN_p_r.py](../../nrpypn/PN_p_r.py) — `_plane_hamiltonian.make_replacements`.
 - [README.md](../../README.md) — `## Purpose` and `### Quick Install from the Command Line (Bash Shell)`.
 
 ## See Also

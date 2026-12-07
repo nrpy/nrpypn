@@ -1,6 +1,6 @@
 # Numerical Evaluation
 
-> Evaluate tangential and radial momenta with the Python API. · Status: confirmed
+> Evaluate momenta, circular frequency and chirp, and the 1PN momentum response with the Python API. · Status: confirmed
 > Up: [Usage](index.md)
 
 ## Summary
@@ -8,8 +8,13 @@
 Import `eval__P_t__and__P_r` from `nrpypn.eval_p_t_and_p_r` and supply the
 mass ratio, coordinate separation, and dimensionless spin components. It
 returns `(P_t, P_r)` as Python floats. The evaluator normalizes the total mass
-to one and uses the default closed-form radial calculation. Physical input
+to one and uses the default closed-form radial calculation. Its physical input
 conditions are documented assumptions, rather than enforced range checks.
+`eval_quasicircular_orbit` returns the circular frequency, chirp, and inward
+speed. `eval_small_eccentricity_response` and `small_eccentricity_correction`
+return the nonspinning 1PN momentum response and additive momentum changes.
+These three functions check their inputs and numerical results and raise
+`ValueError` on failure.
 
 ## Detail
 
@@ -90,6 +95,47 @@ Evidence (descriptive behavior): `nrpypn/eval_p_t_and_p_r.py::eval__P_t__and__P_
 See [Scientific Evidence](../validation/scientific-evidence.md) for the
 distinction between implementation comparisons and scientific support.
 
+### Circular frequency and signed momentum updates
+
+Call `eval_quasicircular_orbit(qmassratio, r_over_m, chi1=(0.,0.,0.), chi2=(0.,0.,0.))`
+for `QuasicircularOrbit(m_omega, m2_domega_dt, inward_dr_dt)`. The spin
+vectors have three components and norm at most one. With fixed $M=m_1+m_2$,
+the outputs are $M\Omega_\phi$, $M^2\dot\Omega_\phi$, and $-dr/dt$.
+They use the circular Hamiltonian derivative and signed total energy flux,
+with the spin components held fixed in the orbital frame. [Radial Momentum](../equations/orbital-quantities/radial-momentum.md#numerical-chirp)
+states how this limits the chirp for in-plane spins.
+The evaluator checks the frequency before evaluating the flux and checks the
+slope and energy derivative against their numerical resolution. It raises
+`ValueError` when an output would be a subnormal float, which would lose
+relative precision. [Circular evaluator](../../nrpypn/eval_quasicircular_orbit.py)
+
+Evidence (descriptive behavior): `nrpypn/eval_quasicircular_orbit.py::eval_quasicircular_orbit`, `nrpypn/eval_quasicircular_orbit.py::_checked_spin`; corroboration: `nrpypn/PN_p_r.py::_circular_balance`.
+
+Call `eval_small_eccentricity_response(qmassratio, r_over_m)` for
+`SmallEccentricityResponse`. The fields `m_omega_phi` and `m_kappa` give
+$M\Omega_\phi$ and $M\Omega_r$. The fields `d_omega_cos_d_pt` and
+`d_omega_sin_d_pr_in` give the forward gains for the raw frequency
+quadratures. The fields `d_pt_d_omega_cos` and `d_pr_in_d_omega_sin`
+give their separately expanded 1PN inverses. Pass the response and the
+observed-minus-secular coefficients to
+`small_eccentricity_correction(response, omega_cos, omega_sin)`. Use
+raw amplitudes in $M\Omega$ and phase zero at the initial momenta.
+The function returns signed additive increments in $(P_t/M,P_{\mathrm{in}}/M)$,
+with positive radial momentum inward. For example, coefficients
+`(1e-5, -2e-5)` decrease tangential momentum and increase inward momentum.
+A vanishing initial radial momentum permits the same additive correction.
+[Conservative response](../../nrpypn/PN_small_eccentricity.py)
+
+Evidence (descriptive behavior): `nrpypn/PN_small_eccentricity.py::SmallEccentricityResponse`, `nrpypn/PN_small_eccentricity.py::small_eccentricity_correction`.
+
+Both evaluators require a finite mass ratio `qmassratio` $\geq1$, a positive finite
+$r/M$, and resolved numerical quantities on their respective circular
+branches. Invalid inputs or calculations raise `ValueError`. Physical use
+of the response assumes a nonspinning weak-field orbit and perturbations
+much smaller than the circular tangential momentum. [Circular evaluator](../../nrpypn/eval_quasicircular_orbit.py) · [Conservative response](../../nrpypn/PN_small_eccentricity.py)
+
+Evidence (descriptive behavior): `nrpypn/NRPyPN_shortcuts.py::_normalized_orbit`, `nrpypn/eval_quasicircular_orbit.py::eval_quasicircular_orbit`, `nrpypn/PN_small_eccentricity.py::eval_small_eccentricity_response`.
+
 ### Lower-Level Substitution Limits
 
 `num_eval` defaults to mass ratio `1.0`, separation `12.0`, zero spins,
@@ -124,10 +170,12 @@ Evidence (descriptive behavior): `nrpypn/eval_p_t_and_p_r.py::eval__P_t__and__P_
 ## Sources
 
 - [eval_p_t_and_p_r.py](../../nrpypn/eval_p_t_and_p_r.py) — `eval__P_t__and__P_r` and `test_results_against_trusted`.
-- [NRPyPN_shortcuts.py](../../nrpypn/NRPyPN_shortcuts.py) — shared symbols and `num_eval`.
+- [NRPyPN_shortcuts.py](../../nrpypn/NRPyPN_shortcuts.py) — shared symbols, `num_eval`, and `_normalized_orbit`.
 - [PN_p_t.py](../../nrpypn/PN_p_t.py) — `PN_p_t.__init__` and `f_p_t`.
-- [PN_p_r.py](../../nrpypn/PN_p_r.py) — `PN_p_r.__init__`, class docstring, `f_p_r`, `f_p_r_alternative__use_fullHam`, and the `__main__` block.
+- [PN_p_r.py](../../nrpypn/PN_p_r.py) — `_circular_balance`, `PN_p_r.__init__`, class docstring, `f_p_r`, `f_p_r_alternative__use_fullHam`, and the `__main__` block.
 - [quasicirc.py](../../nrpypn/quasicirc.py) — `main` argument definitions, evaluator call, and missing-input guidance.
+- [eval_quasicircular_orbit.py](../../nrpypn/eval_quasicircular_orbit.py) — `eval_quasicircular_orbit` and `_checked_spin`: frequency, chirp and drift evaluation.
+- [PN_small_eccentricity.py](../../nrpypn/PN_small_eccentricity.py) — `SmallEccentricityResponse`, `eval_small_eccentricity_response`, and `small_eccentricity_correction`: nonspinning 1PN response and additive correction.
 
 ## See Also
 

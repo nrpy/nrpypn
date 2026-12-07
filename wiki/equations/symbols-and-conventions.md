@@ -61,7 +61,7 @@ outward separation velocity. The replacement function targets the global
 `nU`; independently named input directions do not automatically receive this
 orientation.
 
-Evidence (descriptive behavior): `nrpypn/PN_p_r.py::PN_p_r.f_Htot_xyplane_binary.make_replacements`; corroboration: `nrpypn/quasicirc.py::main`.
+Evidence (descriptive behavior): `nrpypn/PN_p_r.py::_plane_hamiltonian.make_replacements`; corroboration: `nrpypn/quasicirc.py::main`.
 
 ### Vector operations
 
@@ -76,7 +76,7 @@ Evidence (descriptive behavior): `nrpypn/NRPyPN_shortcuts.py::dot`; `nrpypn/NRPy
 - [NRPyPN_shortcuts.py](../../nrpypn/NRPyPN_shortcuts.py) — global symbol declarations, derived vectors, `dot`, `cross`, `div`, and `num_eval`.
 - [PN_p_t.py](../../nrpypn/PN_p_t.py) — `PN_p_t.f_p_t`.
 - [PN_MOmega.py](../../nrpypn/PN_MOmega.py) — `PN_MOmega.MOmega__a_2_thru_a_4`.
-- [PN_p_r.py](../../nrpypn/PN_p_r.py) — `PN_p_r.f_Htot_xyplane_binary`, `f_dr_dt`, and `f_p_r`.
+- [PN_p_r.py](../../nrpypn/PN_p_r.py) — `_plane_hamiltonian.make_replacements`, `PN_p_r.f_Htot_xyplane_binary`, `f_dr_dt`, and `f_p_r`.
 - [PN_Hamiltonian_SO.py](../../nrpypn/PN_Hamiltonian_SO.py) — `PN_Hamiltonian_SO` parameter docstring and `__init__`.
 - [PN_Hamiltonian_SS.py](../../nrpypn/PN_Hamiltonian_SS.py) — `PN_Hamiltonian_SS.__init__`.
 - [PN_Hamiltonian_SSS.py](../../nrpypn/PN_Hamiltonian_SSS.py) — `PN_Hamiltonian_SSS.__init__`.
