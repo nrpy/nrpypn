@@ -27,7 +27,7 @@
 
 | Source | Provenance | Authority tier | Status | Ingest | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `https://arxiv.org/html/1310.1528v6` | Blanchet, Living Rev. Relativ. review; energy balance and nonspinning chirp. | background | frozen | ingested | Eqs. (478)–(479) check the re-expanded chirp. |
+| `https://arxiv.org/html/1310.1528v6` | Blanchet, Living Rev. Relativ. review; energy balance and nonspinning chirp. | background | frozen | ingested | Eqs. (380), (450), (486) give the re-expanded chirp. |
 | `https://arxiv.org/html/1810.00036v2` | Ramos-Buades, Husa and Pratten; conservative 1PN frequency response. | background | frozen | ingested | Sec. III signs and normalization for the momentum gains. |
 
 ## Cited Repository Files

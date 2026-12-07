@@ -1,4 +1,9 @@
-"""Conservative nonspinning 1PN radial frequency and signed momentum response."""
+"""
+Conservative nonspinning 1PN radial frequency and signed momentum response.
+
+Author: Zachariah B. Etienne
+        zachetie **at** gmail **dot* com
+"""
 
 from functools import lru_cache
 from math import isfinite
@@ -7,7 +12,7 @@ from typing import Callable, NamedTuple, Tuple, cast
 
 import sympy as sp
 
-from nrpypn.NRPyPN_shortcuts import _finite_float, _normalized_orbit, m1, m2
+from nrpypn.NRPyPN_shortcuts import _finite_float, _normalized_orbit, div
 from nrpypn.PN_Hamiltonian_NS import PN_Hamiltonian_NS
 
 
@@ -51,30 +56,26 @@ def _through_1pn(expr: sp.Expr, order: sp.Symbol) -> sp.Expr:
     )
 
 
-def _response_terms(
-    radius: sp.Symbol, eta: sp.Symbol, order: sp.Symbol
-) -> Tuple[sp.Expr, ...]:
+@lru_cache(maxsize=1)
+def _response_function() -> Callable[[float, float], Tuple[Tuple[float, float], ...]]:
     """
-    Derive the circular values and signed gains from the source Hamiltonian.
+    Derive the 1PN circular values and gains and compile them with their Newtonian scales.
 
-    :param radius: Separation r/M
-    :param eta: Symmetric mass ratio
-    :param order: Formal PN parameter
-    :return: Circular values and gains in the order of _QUANTITIES, each through 1PN
+    :return: Function of (M/r, eta) returning (Newtonian scale, 1PN correction factor) pairs
     """
+    radius, eta, order, inverse_radius = sp.symbols("R eta gamma u", positive=True)
     outward, angular = sp.symbols("w j", real=True)
+    # Masses with m1 + m2 = 1 and m1 m2 = eta, so the momentum inputs are P/M.
+    root = sp.sqrt(1 - 4 * eta)
     hamiltonian = PN_Hamiltonian_NS(
-        m1,
-        m2,
+        div(1, 2) * (1 - root),
+        div(1, 2) * (1 + root),
         [eta * outward, eta * angular / radius, sp.S.Zero],
         [sp.S.One, sp.S.Zero, sp.S.Zero],
         radius,
     )
-    # In units M=1 the source expects P/M. Divide its result by mu/M to
-    # obtain the Hamiltonian for w=P_radial/mu and j=J/(M mu).
-    reduced = (hamiltonian.H_Newt + order * hamiltonian.H_NS_1PN).subs(m1 + m2, 1).subs(
-        m1 * m2, eta
-    ) / eta
+    # Divide by mu/M to obtain the Hamiltonian for w=P_radial/mu and j=J/(M mu).
+    reduced = sp.expand((hamiltonian.H_Newt + order * hamiltonian.H_NS_1PN) / eta)
     force = sp.diff(reduced, radius).subs(outward, 0)
     newtonian_j = sp.sqrt(radius)
     leading_curvature = sp.diff(force, angular).subs({order: 0, angular: newtonian_j})
@@ -92,7 +93,8 @@ def _response_terms(
     # An inward radial offset changes the canonical radial momentum by -dPr/eta.
     tangential = _through_1pn(radius * cross**2 / (eta * radial), order)
     inward = _through_1pn(-cross * kinetic / (eta * kappa), order)
-    return (
+    # Circular values and gains in the order of _QUANTITIES, each through 1PN.
+    terms = (
         circular_j,
         kinetic,
         radial,
@@ -105,18 +107,8 @@ def _response_terms(
         _through_1pn(1 / tangential, order),
         _through_1pn(1 / inward, order),
     )
-
-
-@lru_cache(maxsize=1)
-def _response_function() -> Callable[[float, float], Tuple[Tuple[float, float], ...]]:
-    """
-    Compile the retained expressions alongside their Newtonian scales.
-
-    :return: Function of (M/r, eta) returning (Newtonian scale, 1PN correction factor) pairs
-    """
-    radius, eta, order, inverse_radius = sp.symbols("R eta gamma u", positive=True)
     pairs = []
-    for term in _response_terms(radius, eta, order):
+    for term in terms:
         scale = term.subs(order, 0)
         correction = sp.cancel(term / scale).subs(order, 1)
         pairs.append(
@@ -199,7 +191,8 @@ def small_eccentricity_correction(
     Return additive changes in (tangential, inward radial) momentum, in
     units of M. The inverse acts on both signs and is defined at zero
     initial radial momentum. A positive cosine or sine excess calls for
-    decreasing its corresponding momentum.
+    decreasing its corresponding momentum. A coefficient or momentum change
+    that is not real and finite raises ValueError.
 
     >>> response = eval_small_eccentricity_response(1, 12)
     >>> dt, dr = small_eccentricity_correction(response, 1e-5, -1e-5)
@@ -225,5 +218,12 @@ def small_eccentricity_correction(
 
 if __name__ == "__main__":
     import doctest
+    import sys
 
-    raise SystemExit(doctest.testmod().failed != 0)
+    results = doctest.testmod()
+
+    if results.failed > 0:
+        print(f"Doctest failed: {results.failed} of {results.attempted} test(s)")
+        sys.exit(1)
+    else:
+        print(f"Doctest passed: All {results.attempted} test(s) passed")

@@ -1,6 +1,6 @@
 # Numerical Evaluation
 
-> Evaluate tangential and radial momenta with the Python API. · Status: confirmed
+> Evaluate momenta, circular frequency and chirp, and the 1PN momentum response with the Python API. · Status: confirmed
 > Up: [Usage](index.md)
 
 ## Summary
@@ -8,8 +8,13 @@
 Import `eval__P_t__and__P_r` from `nrpypn.eval_p_t_and_p_r` and supply the
 mass ratio, coordinate separation, and dimensionless spin components. It
 returns `(P_t, P_r)` as Python floats. The evaluator normalizes the total mass
-to one and uses the default closed-form radial calculation. Physical input
+to one and uses the default closed-form radial calculation. Its physical input
 conditions are documented assumptions, rather than enforced range checks.
+`eval_quasicircular_orbit` returns the circular frequency, chirp, and inward
+speed. `eval_small_eccentricity_response` and `small_eccentricity_correction`
+return the nonspinning 1PN momentum response and additive momentum changes.
+These three functions check their inputs and numerical results and raise
+`ValueError` on failure.
 
 ## Detail
 
@@ -96,7 +101,9 @@ Call `eval_quasicircular_orbit(qmassratio, r_over_m, chi1=(0.,0.,0.), chi2=(0.,0
 for `QuasicircularOrbit(m_omega, m2_domega_dt, inward_dr_dt)`. The spin
 vectors have three components and norm at most one. With fixed $M=m_1+m_2$,
 the outputs are $M\Omega_\phi$, $M^2\dot\Omega_\phi$, and $-dr/dt$.
-They use the circular Hamiltonian derivative and signed total energy flux.
+They use the circular Hamiltonian derivative and signed total energy flux,
+with the spin components held fixed in the orbital frame. [Radial Momentum](../equations/orbital-quantities/radial-momentum.md#numerical-chirp)
+states how this limits the chirp for in-plane spins.
 The evaluator checks the frequency before evaluating the flux and checks the
 slope and energy derivative against their numerical resolution. [Circular evaluator](../../nrpypn/eval_quasicircular_orbit.py)
 
@@ -119,7 +126,7 @@ A vanishing initial radial momentum permits the same additive correction.
 
 Evidence (descriptive behavior): `nrpypn/PN_small_eccentricity.py::SmallEccentricityResponse`, `nrpypn/PN_small_eccentricity.py::small_eccentricity_correction`.
 
-Both evaluators require a finite mass ratio $Q\geq1$, a positive finite
+Both evaluators require a finite mass ratio `qmassratio` $\geq1$, a positive finite
 $r/M$, and resolved numerical quantities on their respective circular
 branches. Invalid inputs or calculations raise `ValueError`. Physical use
 of the response assumes a nonspinning weak-field orbit and perturbations

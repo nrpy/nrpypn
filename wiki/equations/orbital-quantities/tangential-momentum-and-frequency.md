@@ -82,7 +82,7 @@ $M\Omega_r=R^{-3/2}[1+(\eta-9)/(2R)]$. Also check the separately
 expanded $AG=R^{-3}[1+(\eta-9)/R]$ for positive, resolved stiffness.
 [Nonspinning Hamiltonian](../../../nrpypn/PN_Hamiltonian_NS.py) · [Response derivation in Python](../../../nrpypn/PN_small_eccentricity.py)
 
-Evidence (descriptive behavior): `nrpypn/PN_small_eccentricity.py::_response_terms`, `nrpypn/PN_small_eccentricity.py::eval_small_eccentricity_response`; corroboration: Ramos-Buades et al., arXiv:1810.00036v2, Eqs. (25)–(26) and (34)–(35).
+Evidence (descriptive behavior): `nrpypn/PN_small_eccentricity.py::_response_function`, `nrpypn/PN_small_eccentricity.py::eval_small_eccentricity_response`; corroboration: Ramos-Buades et al., arXiv:1810.00036v2, Eqs. (25)–(26) and (34)–(35).
 
 For raw $M\Omega$ residual coefficients at the initial epoch, the forward
 cosine and sine gains are $R L^2/(\eta A)$ and $-LG/(\eta\kappa)$.
@@ -96,7 +96,7 @@ the coordinate speed with $\delta(dR/dT)=G\delta w$ gives the canonical
 gain. The derivation assumes small perturbations in the nonspinning weak
 field. [Response derivation in Python](../../../nrpypn/PN_small_eccentricity.py) · [Ramos-Buades et al., Sec. III](https://arxiv.org/html/1810.00036v2#S3)
 
-Evidence (descriptive behavior): `nrpypn/PN_small_eccentricity.py::_response_terms`, `nrpypn/PN_small_eccentricity.py::small_eccentricity_correction`; corroboration: Ramos-Buades et al., arXiv:1810.00036v2, Eqs. (32)–(33) and (41)–(42).
+Evidence (descriptive behavior): `nrpypn/PN_small_eccentricity.py::_response_function`, `nrpypn/PN_small_eccentricity.py::small_eccentricity_correction`; corroboration: Ramos-Buades et al., arXiv:1810.00036v2, Eqs. (32)–(33) and (41)–(42).
 
 ## Sources
 
@@ -105,7 +105,7 @@ Evidence (descriptive behavior): `nrpypn/PN_small_eccentricity.py::_response_ter
 - [PN_Hamiltonian_SSS.py](../../../nrpypn/PN_Hamiltonian_SSS.py) — `PN_Hamiltonian_SSS.f_H_SSS_3PN`.
 - [PN_p_r.py](../../../nrpypn/PN_p_r.py) — `PN_p_r.f_dr_dt`.
 - [PN_Hamiltonian_NS.py](../../../nrpypn/PN_Hamiltonian_NS.py) — nonspinning ADM Hamiltonian through 1PN.
-- [PN_small_eccentricity.py](../../../nrpypn/PN_small_eccentricity.py) — `_response_terms`, `eval_small_eccentricity_response`, `small_eccentricity_correction`.
+- [PN_small_eccentricity.py](../../../nrpypn/PN_small_eccentricity.py) — `_response_function`, `eval_small_eccentricity_response`, `small_eccentricity_correction`.
 - [eval_p_t_and_p_r.py](../../../nrpypn/eval_p_t_and_p_r.py) — `eval__P_t__and__P_r`.
 - [NRPyPN_shortcuts.py](../../../nrpypn/NRPyPN_shortcuts.py) — `num_eval`.
 - [tests/PN_p_t.py](../../../nrpypn/tests/PN_p_t.py) — `trusted_dict`.

@@ -41,10 +41,13 @@ mass `M = m1 + m2`. The optional `chi1` and `chi2` arguments of
 `eval_quasicircular_orbit` are dimensionless spins in the instantaneous
 orbital frame. They default to zero. The three outputs are `m_omega`
 ($M\Omega_\phi$), `m2_domega_dt` ($M^2\dot\Omega_\phi$), and
-`inward_dr_dt` ($-dr/dt$). The energy derivative follows the circular sequence
-with fixed spins. The PN expressions are composed and divided without
-re-expanding the result. Use the chirp in the weak field as a slow-inspiral
-estimate.
+`inward_dr_dt` ($-dr/dt$). As in the radial drift used for `P_r`, the
+derivatives along the circular sequence hold the spin components in the
+instantaneous orbital frame fixed. The PN expressions are composed and divided
+without re-expanding the result. For nonspinning or aligned spins, use the
+chirp in the weak field as a slow-inspiral estimate. In-plane spin components
+rotate relative to the orbital frame, so with them the chirp depends on the
+orbital phase at 2PN spin-spin order.
 
 ```python
 from nrpypn.eval_quasicircular_orbit import eval_quasicircular_orbit

@@ -72,7 +72,7 @@ Evidence (descriptive behavior): `nrpypn/PN_Hamiltonian_SS.py::PN_Hamiltonian_SS
 ## Sources
 
 - [PN_Hamiltonian_SS.py](../../../nrpypn/PN_Hamiltonian_SS.py) — `PN_Hamiltonian_SS.__init__`, `f_H_SS_2PN`, `f_H_SS_S1S2_3PN`, and `f_H_SS_S1sq_S2sq_3PN`.
-- [PN_p_r.py](../../../nrpypn/PN_p_r.py) — `PN_p_r.f_Htot_xyplane_binary` and `f_p_r_alternative__use_fullHam`.
+- [PN_p_r.py](../../../nrpypn/PN_p_r.py) — `_plane_hamiltonian.make_replacements`, `PN_p_r.f_Htot_xyplane_binary`, and `f_p_r_alternative__use_fullHam`.
 - [tests/PN_Hamiltonian_SS.py](../../../nrpypn/tests/PN_Hamiltonian_SS.py) — `trusted_dict`.
 - [README.md](../../../README.md) — `Validation`.
 

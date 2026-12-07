@@ -52,15 +52,32 @@ Let $R=r/M$, $T=t/M$, and $W=M\Omega_\phi$ with fixed $M=m_1+m_2$.
 At zero radial momentum let $D=H_R+H_{P_t}p_t'(R)$, evaluated on the
 circular sequence. The combined signed flux is $F=\dot E_{\mathrm{GW}}+
 \dot M$ in units of $d(E/M)/dT$. The circular evaluator returns the inward
-speed $F/D$ and chirp $dW/dT=-W'(R)F/D$, with fixed spin angular momenta.
+speed $F/D$ and chirp $dW/dT=-W'(R)F/D$. As in `f_dr_dt`, both
+derivatives hold the spin components in the instantaneous orbital frame fixed.
 It uses the 3.5PN circular momentum and frequency, the assembled plane
 Hamiltonian, and the implemented flux including the mass term. It evaluates
 the composed ratio without re-expansion. In the Newtonian limit the chirp is
 $(96/5)\eta W^{11/3}$. Formally re-expanding the nonspinning result in
-$x=W^{2/3}$ gives the relative 1PN term $-(743/336+11\eta/4)x$.
-[Evaluator](../../../nrpypn/eval_quasicircular_orbit.py) · [Radial drift](../../../nrpypn/PN_p_r.py) · [Blanchet, Eqs. (478)–(479)](https://arxiv.org/html/1310.1528v6#S3.EGx239)
+$x=W^{2/3}$ gives the relative 1PN term $-(743/336+11\eta/4)x$, as
+follows from the energy, flux, and energy balance in Blanchet's
+Eqs. (380), (486), and (450).
+[Evaluator](../../../nrpypn/eval_quasicircular_orbit.py) · [Radial drift](../../../nrpypn/PN_p_r.py) · [Blanchet, Eq. (450)](https://arxiv.org/html/1310.1528v6#S3.E450)
 
-Evidence (descriptive behavior): `nrpypn/eval_quasicircular_orbit.py::_circular_functions`, `nrpypn/eval_quasicircular_orbit.py::eval_quasicircular_orbit`, `nrpypn/PN_p_r.py::_circular_balance`; corroboration: Blanchet, arXiv:1310.1528v6, Eqs. (478)–(479).
+Evidence (descriptive behavior): `nrpypn/eval_quasicircular_orbit.py::_circular_functions`, `nrpypn/eval_quasicircular_orbit.py::eval_quasicircular_orbit`, `nrpypn/PN_p_r.py::_circular_balance`; corroboration: Blanchet, arXiv:1310.1528v6, Eqs. (380), (450), and (486).
+
+For nonspinning and aligned spins the chirp is a weak-field slow-inspiral
+estimate.
+Spins with in-plane components fixed in an inertial frame rotate relative to
+the orbital frame, so for them the chirp is neither the orbit-averaged nor the
+instantaneous $dW/dT$. With $X_A=m_A/M$, its relative 2PN spin-spin term
+differs from the orbit average by
+$-\tfrac{9}{2}[(X_1\chi_{1x}+X_2\chi_{2x})^2-(X_1\chi_{1y}+X_2\chi_{2y})^2]x^2$,
+which changes sign when the in-plane spins turn by $90^\circ$. It also omits
+the conservative change of $W$ from that rotation, whose leading term
+$-\tfrac{9}{2}R^{-5}(X_1\chi_{1x}+X_2\chi_{2x})(X_1\chi_{1y}+X_2\chi_{2y})$
+exceeds the Newtonian chirp $(96/5)\eta R^{-11/2}$ at large $R$ when it is nonzero.
+
+Evidence (descriptive behavior): `nrpypn/eval_quasicircular_orbit.py::_circular_functions`; corroboration: `nrpypn/PN_MOmega.py::PN_MOmega.f_MOmega`, `nrpypn/PN_dE_GW_dt_and_dM_dt.py::PN_dE_GW_dt_and_dM_dt.f_dE_GW_dt_and_dM_dt`.
 
 ### Alternative based on Hamiltonian derivatives
 
@@ -115,11 +132,12 @@ This page does not independently verify the cited paper's sign convention.
 - [eval_p_t_and_p_r.py](../../../nrpypn/eval_p_t_and_p_r.py) — `eval__P_t__and__P_r`.
 - [eval_quasicircular_orbit.py](../../../nrpypn/eval_quasicircular_orbit.py) — `_circular_functions`, `eval_quasicircular_orbit`.
 - [PN_dE_GW_dt_and_dM_dt.py](../../../nrpypn/PN_dE_GW_dt_and_dM_dt.py) — `PN_dE_GW_dt_and_dM_dt.f_dE_GW_dt_and_dM_dt`.
+- [PN_MOmega.py](../../../nrpypn/PN_MOmega.py) — `PN_MOmega.f_MOmega`.
 - [PN_Hamiltonian_NS.py](../../../nrpypn/PN_Hamiltonian_NS.py) — `PN_Hamiltonian_NS.f_H_Newt__H_NS_1PN__H_NS_2PN`.
 - [PN_Hamiltonian_SSS.py](../../../nrpypn/PN_Hamiltonian_SSS.py) — `PN_Hamiltonian_SSS.f_H_SSS_3PN`.
 - [tests/PN_p_r_AlternativeFalse.py](../../../nrpypn/tests/PN_p_r_AlternativeFalse.py) — `trusted_dict`.
 - [tests/PN_p_r_AlternativeTrue.py](../../../nrpypn/tests/PN_p_r_AlternativeTrue.py) — `trusted_dict`.
-- [Blanchet, arXiv:1310.1528v6](https://arxiv.org/html/1310.1528v6) — Eqs. (478)–(479), nonspinning chirp.
+- [Blanchet, arXiv:1310.1528v6](https://arxiv.org/html/1310.1528v6) — Eqs. (380), (450), and (486): energy, energy balance, and flux.
 
 ## See Also
 

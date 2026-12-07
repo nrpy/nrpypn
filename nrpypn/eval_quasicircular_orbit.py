@@ -1,4 +1,9 @@
-"""Evaluate quasicircular frequency and energy-balance chirp at fixed spins."""
+"""
+Evaluate quasicircular frequency, energy-balance chirp, and inward speed.
+
+Author: Zachariah B. Etienne
+        zachetie **at** gmail **dot* com
+"""
 
 from functools import lru_cache
 from math import hypot, isfinite
@@ -110,13 +115,18 @@ def eval_quasicircular_orbit(
     Evaluate the existing circular frequency and unexpanded balance ratio.
 
     The mass ratio is m2/m1 >= 1, the separation is r/M, and the spin
-    components are in the instantaneous NRPyPN orbital frame. Derivatives
-    hold the reference mass M = m1 + m2 and the spins fixed. The total
-    flux includes the signed mass-change term. Both PN series and the
+    components are in the instantaneous NRPyPN orbital frame. As in
+    PN_p_r.f_dr_dt, derivatives hold the reference mass M = m1 + m2 and
+    these orbital-frame spin components fixed. The total flux includes
+    the signed mass-change term. Both PN series and the
     quotient are evaluated as written, including higher-order products
     from the quotient and composition.
 
-    Use the result as a slow-inspiral estimate in the weak field.
+    For nonspinning or aligned spins, use the chirp as a slow-inspiral
+    estimate in the weak field. In-plane spin components rotate relative to
+    the orbital frame, so with them the chirp depends on the orbital phase
+    at 2PN spin-spin order and is neither the orbit-averaged nor the
+    instantaneous M^2 dOmega/dt.
 
     >>> orbit = eval_quasicircular_orbit(2, 30, chi2=(0, 0, 0.3))
     >>> 0 < orbit.m_omega < 30**(-1.5) and orbit.m2_domega_dt > 0
@@ -192,5 +202,12 @@ def eval_quasicircular_orbit(
 
 if __name__ == "__main__":
     import doctest
+    import sys
 
-    raise SystemExit(doctest.testmod().failed != 0)
+    results = doctest.testmod()
+
+    if results.failed > 0:
+        print(f"Doctest failed: {results.failed} of {results.attempted} test(s)")
+        sys.exit(1)
+    else:
+        print(f"Doctest passed: All {results.attempted} test(s) passed")
