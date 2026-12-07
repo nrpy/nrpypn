@@ -58,9 +58,9 @@ Hamiltonian, and the implemented flux including the mass term. It evaluates
 the composed ratio without re-expansion. In the Newtonian limit the chirp is
 $(96/5)\eta W^{11/3}$. Formally re-expanding the nonspinning result in
 $x=W^{2/3}$ gives the relative 1PN term $-(743/336+11\eta/4)x$.
-[Evaluator](../../../nrpypn/eval_quasicircular_orbit.py) · [Radial drift](../../../nrpypn/PN_p_r.py) · [Blanchet, Eqs. (478)–(479)](https://arxiv.org/html/1310.1528#S3.EGx239)
+[Evaluator](../../../nrpypn/eval_quasicircular_orbit.py) · [Radial drift](../../../nrpypn/PN_p_r.py) · [Blanchet, Eqs. (478)–(479)](https://arxiv.org/html/1310.1528v6#S3.EGx239)
 
-Evidence (descriptive behavior): `nrpypn/eval_quasicircular_orbit.py::_circular_functions`, `nrpypn/eval_quasicircular_orbit.py::eval_quasicircular_orbit`, `nrpypn/PN_p_r.py::_circular_balance`; corroboration: Blanchet, arXiv:1310.1528, Eqs. (478)–(479).
+Evidence (descriptive behavior): `nrpypn/eval_quasicircular_orbit.py::_circular_functions`, `nrpypn/eval_quasicircular_orbit.py::eval_quasicircular_orbit`, `nrpypn/PN_p_r.py::_circular_balance`; corroboration: Blanchet, arXiv:1310.1528v6, Eqs. (478)–(479).
 
 ### Alternative based on Hamiltonian derivatives
 
@@ -119,7 +119,7 @@ This page does not independently verify the cited paper's sign convention.
 - [PN_Hamiltonian_SSS.py](../../../nrpypn/PN_Hamiltonian_SSS.py) — `PN_Hamiltonian_SSS.f_H_SSS_3PN`.
 - [tests/PN_p_r_AlternativeFalse.py](../../../nrpypn/tests/PN_p_r_AlternativeFalse.py) — `trusted_dict`.
 - [tests/PN_p_r_AlternativeTrue.py](../../../nrpypn/tests/PN_p_r_AlternativeTrue.py) — `trusted_dict`.
-- [Blanchet, arXiv:1310.1528](https://arxiv.org/html/1310.1528) — Eqs. (478)–(479), nonspinning chirp.
+- [Blanchet, arXiv:1310.1528v6](https://arxiv.org/html/1310.1528v6) — Eqs. (478)–(479), nonspinning chirp.
 
 ## See Also
 
