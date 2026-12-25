@@ -66,7 +66,7 @@ def _checked_spin(spin: Spin, name: str) -> Spin:
 
 
 @lru_cache(maxsize=1)
-def _circular_expressions() -> Tuple[Tuple[sp.Symbol, ...], _Expressions, _Expressions]:
+def _circular_expressions() -> Tuple[Tuple[sp.Expr, ...], _Expressions, _Expressions]:
     """
     Build the expressions from the same equations used in the radial drift.
 
