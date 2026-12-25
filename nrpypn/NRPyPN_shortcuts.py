@@ -16,9 +16,9 @@ Author:  Zachariah B. Etienne
          zachetie **at** gmail **dot* com
 """
 
-from math import isfinite
+from math import hypot, isfinite
 from numbers import Complex, Real
-from typing import List, Optional, Tuple, cast
+from typing import List, Optional, Tuple
 
 import nrpy.indexedexp as ixp  # NRPy+: Symbolic indexed expression (e.g., tensors, vectors, etc.) support
 import sympy as sp  # SymPy: The Python computer algebra package upon which NRPy+ depends
@@ -104,6 +104,30 @@ def _normalized_orbit(qmassratio: float, r_over_m: float) -> Tuple[float, float,
     return mass1, mass2, radius
 
 
+def _checked_spin(
+    spin: Tuple[float, float, float], name: str
+) -> Tuple[float, float, float]:
+    """
+    Check an instantaneous dimensionless spin vector.
+
+    :param spin: Three spin components in the orbital frame
+    :param name: Argument name used in the error message
+    :return: The components as finite floats
+    :raises ValueError: If the spin does not have three finite components or its norm exceeds one
+    """
+    try:
+        x_component, y_component, z_component = spin
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{name} must have three components") from exc
+    x, y, z = (
+        _finite_float(component, name)
+        for component in (x_component, y_component, z_component)
+    )
+    if hypot(hypot(x, y), z) > 1.0:
+        raise ValueError(f"{name} must have norm at most one")
+    return x, y, z
+
+
 # Step 2.a: Define dot and cross product of vectors
 def dot(vec1: List[sp.Expr], vec2: List[sp.Expr]) -> sp.Expr:
     """
@@ -177,16 +201,24 @@ def num_eval(
     :param nchi2z: z-component of the second spin
     :param nPt: Optional Pt value
     :param ndrdt: Optional drdt value
-    :return: Numerical value of the expression
+    :return: Numerical value of the expression as a finite Python float
+    :raises ValueError: If inputs are invalid, unresolved symbols remain, or the evaluated result is non-real or non-finite
+
+    >>> num_eval(Pt + 2 * drdt + r, nr=10.0, nPt=0.0, ndrdt=0.0)
+    10.0
+    >>> num_eval(sp.sqrt(2) + sp.pi - sp.pi) == float(sp.N(sp.sqrt(2), 32))
+    True
+    >>> num_eval(Pt, nPt=None)
+    Traceback (most recent call last):
+        ...
+    ValueError: Expression still contains unresolved symbols: Pt
     """
     # DERIVED QUANTITIES BELOW
     # We want m1+m2 = 1, so that
     #         m2/m1 = qmassratio
-    # We find below:
-    nm1 = 1 / (1 + qmassratio)
-    nm2 = qmassratio / (1 + qmassratio)
-    # This way nm1+nm2 = (qmassratio+1)/(1+qmassratio) = 1 CHECK
-    #      and nm2/nm1 = qmassratio                        CHECK
+    nm1, nm2, nr = _normalized_orbit(qmassratio, nr)
+    nchi1x, nchi1y, nchi1z = _checked_spin((nchi1x, nchi1y, nchi1z), "chi1")
+    nchi2x, nchi2y, nchi2z = _checked_spin((nchi2x, nchi2y, nchi2z), "chi2")
 
     nS1U0 = nchi1x * nm1**2
     nS1U1 = nchi1y * nm1**2
@@ -195,15 +227,13 @@ def num_eval(
     nS2U1 = nchi2y * nm2**2
     nS2U2 = nchi2z * nm2**2
 
-    if nPt:
-        expr2 = expr.subs(Pt, nPt)
-        expr = expr2
-    if ndrdt:
-        expr2 = expr.subs(drdt, ndrdt)
-        expr = expr2
-    return cast(
-        float,
-        expr.subs(m1, nm1)
+    substituted = sp.sympify(expr)
+    if nPt is not None:
+        substituted = substituted.subs(Pt, _finite_float(nPt, "nPt"))
+    if ndrdt is not None:
+        substituted = substituted.subs(drdt, _finite_float(ndrdt, "ndrdt"))
+    substituted = (
+        substituted.subs(m1, nm1)
         .subs(m2, nm2)
         .subs(S1U[0], nS1U0)
         .subs(S1U[1], nS1U1)
@@ -219,6 +249,33 @@ def num_eval(
         .subs(chi2U[2], nchi2z)
         .subs(r, nr)
         .subs(q, nr)
-        .subs(sp.pi, sp.N(sp.pi))
-        .subs(gamma_EulerMascheroni, sp.N(sp.EulerGamma)),
+        .subs(sp.pi, sp.N(sp.pi, 32))
+        .subs(gamma_EulerMascheroni, sp.N(sp.EulerGamma, 32))
     )
+    if substituted.free_symbols:
+        unresolved = ", ".join(
+            sorted(str(symbol) for symbol in substituted.free_symbols)
+        )
+        raise ValueError(f"Expression still contains unresolved symbols: {unresolved}")
+    evaluated = sp.N(substituted, 32)
+    try:
+        result = float(evaluated)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(
+            f"Expression did not evaluate to a real float: {evaluated}"
+        ) from exc
+    if not isfinite(result):
+        raise ValueError(f"Expression evaluated to a non-finite value: {result}")
+    return result
+
+
+if __name__ == "__main__":
+    import doctest
+    import sys
+
+    results = doctest.testmod()
+    if results.failed > 0:
+        print(f"Doctest failed: {results.failed} of {results.attempted} test(s)")
+        sys.exit(1)
+    else:
+        print(f"Doctest passed: All {results.attempted} test(s) passed")

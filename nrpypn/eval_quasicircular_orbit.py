@@ -6,7 +6,7 @@ Author: Zachariah B. Etienne
 """
 
 from functools import lru_cache
-from math import hypot, isfinite
+from math import isfinite
 from sys import float_info
 from typing import NamedTuple, Tuple
 
@@ -16,7 +16,7 @@ from nrpypn.NRPyPN_shortcuts import (
     S1U,
     S2U,
     Pt,
-    _finite_float,
+    _checked_spin,
     _normalized_orbit,
     chi1U,
     chi2U,
@@ -41,28 +41,6 @@ class QuasicircularOrbit(NamedTuple):
 
 Spin = Tuple[float, float, float]
 _Expressions = Tuple[sp.Expr, sp.Expr, sp.Expr]
-
-
-def _checked_spin(spin: Spin, name: str) -> Spin:
-    """
-    Check an instantaneous dimensionless spin vector.
-
-    :param spin: Three spin components in the orbital frame
-    :param name: Argument name used in the error message
-    :return: The components as finite floats
-    :raises ValueError: If the spin does not have three finite components or its norm exceeds one
-    """
-    try:
-        x_component, y_component, z_component = spin
-    except (TypeError, ValueError) as exc:
-        raise ValueError(f"{name} must have three components") from exc
-    x, y, z = (
-        _finite_float(component, name)
-        for component in (x_component, y_component, z_component)
-    )
-    if hypot(hypot(x, y), z) > 1.0:
-        raise ValueError(f"{name} must have norm at most one")
-    return x, y, z
 
 
 @lru_cache(maxsize=1)

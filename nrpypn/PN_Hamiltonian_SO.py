@@ -25,8 +25,10 @@ class PN_Hamiltonian_SO:
     """
     Class to compute post-Newtonian Hamiltonians for Spin-Orbit coupling terms.
 
-    The Hamiltonians are calculated up to 3.5PN order based on Damour, Jaranowski, and Schäfer (2008).
-    Reference: https://arxiv.org/abs/0711.1048
+    The 1.5PN and 2.5PN Hamiltonians follow Eqs. 4.11a and 4.11b of Damour,
+    Jaranowski, and Schäfer (2008) (https://arxiv.org/abs/0711.1048); the 3.5PN
+    Hamiltonian follows Eq. 5 of Hartung and Steinhoff (2011)
+    (https://arxiv.org/abs/1104.3079).
 
     Stored expressions:
     H_SO_1p5PN : sympy.Expr
@@ -401,6 +403,7 @@ class PN_Hamiltonian_SO:
         for i in range(3):
             Omega1[i] = (+(-(8/m1 + 9*m2/(2*m1**2))*dot(n12U,p1U)
                            +(59/(4*m1) + 27/(2*m2))*dot(n12U,p2U))*cross(p1U,p2U)[i])/r12**3
+        # fmt: on
         return Omega1
 
     def HS2011_Omega_SO_3p5PN_pt7(
@@ -462,52 +465,31 @@ class PN_Hamiltonian_SO:
         :param p2U: Momentum vector of object 2
         :param r12: Scalar distance between object 1 and object 2
         """
+        Omega1_parts = (
+            self.HS2011_Omega_SO_3p5PN_pt1(m1, m2, n12U, p1U, p2U, r12),
+            self.HS2011_Omega_SO_3p5PN_pt2(m1, m2, n12U, p1U, p2U, r12),
+            self.HS2011_Omega_SO_3p5PN_pt3(m1, m2, n12U, p1U, p2U, r12),
+            self.HS2011_Omega_SO_3p5PN_pt4(m1, m2, n12U, p1U, p2U, r12),
+            self.HS2011_Omega_SO_3p5PN_pt5(m1, m2, n12U, p1U, p2U, r12),
+            self.HS2011_Omega_SO_3p5PN_pt6(m1, m2, n12U, p1U, p2U, r12),
+            self.HS2011_Omega_SO_3p5PN_pt7(m1, m2, n12U, p1U, p2U, r12),
+        )
+        Omega2_parts = (
+            self.HS2011_Omega_SO_3p5PN_pt1(m2, m1, n21U, p2U, p1U, r12),
+            self.HS2011_Omega_SO_3p5PN_pt2(m2, m1, n21U, p2U, p1U, r12),
+            self.HS2011_Omega_SO_3p5PN_pt3(m2, m1, n21U, p2U, p1U, r12),
+            self.HS2011_Omega_SO_3p5PN_pt4(m2, m1, n21U, p2U, p1U, r12),
+            self.HS2011_Omega_SO_3p5PN_pt5(m2, m1, n21U, p2U, p1U, r12),
+            self.HS2011_Omega_SO_3p5PN_pt6(m2, m1, n21U, p2U, p1U, r12),
+            self.HS2011_Omega_SO_3p5PN_pt7(m2, m1, n21U, p2U, p1U, r12),
+        )
         Omega1_3p5PNU = ixp.zerorank1()
         Omega2_3p5PNU = ixp.zerorank1()
         for i in range(3):
-            Omega1_3p5PNU[i] = self.HS2011_Omega_SO_3p5PN_pt1(
-                m1, m2, n12U, p1U, p2U, r12
-            )[i]
-            Omega1_3p5PNU[i] += self.HS2011_Omega_SO_3p5PN_pt2(
-                m1, m2, n12U, p1U, p2U, r12
-            )[i]
-            Omega1_3p5PNU[i] += self.HS2011_Omega_SO_3p5PN_pt3(
-                m1, m2, n12U, p1U, p2U, r12
-            )[i]
-            Omega1_3p5PNU[i] += self.HS2011_Omega_SO_3p5PN_pt4(
-                m1, m2, n12U, p1U, p2U, r12
-            )[i]
-            Omega1_3p5PNU[i] += self.HS2011_Omega_SO_3p5PN_pt5(
-                m1, m2, n12U, p1U, p2U, r12
-            )[i]
-            Omega1_3p5PNU[i] += self.HS2011_Omega_SO_3p5PN_pt6(
-                m1, m2, n12U, p1U, p2U, r12
-            )[i]
-            Omega1_3p5PNU[i] += self.HS2011_Omega_SO_3p5PN_pt7(
-                m1, m2, n12U, p1U, p2U, r12
-            )[i]
-
-            Omega2_3p5PNU[i] = self.HS2011_Omega_SO_3p5PN_pt1(
-                m2, m1, n21U, p2U, p1U, r12
-            )[i]
-            Omega2_3p5PNU[i] += self.HS2011_Omega_SO_3p5PN_pt2(
-                m2, m1, n21U, p2U, p1U, r12
-            )[i]
-            Omega2_3p5PNU[i] += self.HS2011_Omega_SO_3p5PN_pt3(
-                m2, m1, n21U, p2U, p1U, r12
-            )[i]
-            Omega2_3p5PNU[i] += self.HS2011_Omega_SO_3p5PN_pt4(
-                m2, m1, n21U, p2U, p1U, r12
-            )[i]
-            Omega2_3p5PNU[i] += self.HS2011_Omega_SO_3p5PN_pt5(
-                m2, m1, n21U, p2U, p1U, r12
-            )[i]
-            Omega2_3p5PNU[i] += self.HS2011_Omega_SO_3p5PN_pt6(
-                m2, m1, n21U, p2U, p1U, r12
-            )[i]
-            Omega2_3p5PNU[i] += self.HS2011_Omega_SO_3p5PN_pt7(
-                m2, m1, n21U, p2U, p1U, r12
-            )[i]
+            for part in Omega1_parts:
+                Omega1_3p5PNU[i] += part[i]
+            for part in Omega2_parts:
+                Omega2_3p5PNU[i] += part[i]
 
         self.H_SO_3p5PN = dot(Omega1_3p5PNU, S1U) + dot(Omega2_3p5PNU, S2U)
 
@@ -531,12 +513,11 @@ if __name__ == "__main__":
     in_S2U: List[sp.Expr] = ixp.declarerank1("S2U")
     in_p1U: List[sp.Expr] = ixp.declarerank1("p1U")
     in_p2U: List[sp.Expr] = ixp.declarerank1("p2U")
-    in_nU: List[sp.Expr] = ixp.declarerank1("nU")
-    non_spinning_Hamiltonian = PN_Hamiltonian_SO(
+    spin_orbit_Hamiltonian = PN_Hamiltonian_SO(
         in_m1, in_m2, in_n12U, in_n21U, in_S1U, in_S2U, in_p1U, in_p2U, in_r12
     )
     results_dict = ve.process_dictionary_of_expressions(
-        non_spinning_Hamiltonian.__dict__, fixed_mpfs_for_free_symbols=True
+        spin_orbit_Hamiltonian.__dict__, fixed_mpfs_for_free_symbols=True
     )
     ve.compare_or_generate_trusted_results(
         os.path.abspath(__file__),

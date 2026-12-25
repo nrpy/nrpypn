@@ -34,11 +34,13 @@ Evidence (descriptive behavior): `nrpypn/quasicirc.py::main`; `nrpypn/NRPyPN_sho
 
 With all positional inputs present, `main` calls
 `eval__P_t__and__P_r` and prints the returned values using
-`print(f"P_t: {pt}, P_r: {pr}")`. It does not take absolute values in this
-branch. The parser checks conversion to `float`, and the program checks
-whether values are missing; neither that branch nor the numerical function
-enforces the documented mass-ratio bound or physical spin and separation
-ranges.
+`print(f"P_t: {pt}, P_r: {pr}")`. Before parsing, if neither `--`, `-h`, nor
+`--help` is present and every dash-prefixed token parses as a `float` (such
+as negative scientific-notation spins like `-1e-2`), `main` prepends `--` so
+`argparse` accepts negative scientific notation without misclassifying unknown
+flags. If `eval__P_t__and__P_r` raises `ValueError` for invalid domain inputs
+or a point outside the positive-frequency, positive-flux, outside-ISCO
+circular branch, `main` reports the message through `parser.error`.
 
 Evidence (descriptive behavior): `nrpypn/quasicirc.py::main`; `nrpypn/eval_p_t_and_p_r.py::eval__P_t__and__P_r`; corroboration: `nrpypn/NRPyPN_shortcuts.py::num_eval`.
 
@@ -59,7 +61,7 @@ Evidence (descriptive behavior): `nrpypn/quasicirc.py::main`; corroboration: `RE
 The printed assumptions place object 1 on the positive x-axis and object 2
 on the negative x-axis, with the center of mass at the origin and the
 instantaneous orbit in the x–y plane. The implementation's Hamiltonian
-substitutions use `nU = (1, 0, 0)`,
+substitutions use `n12U = (1, 0, 0)`, `n21U = (-1, 0, 0)`,
 `p1U = (-Pr, Pt, 0)`, and `p2U = (Pr, -Pt, 0)`.
 
 Evidence (descriptive behavior): `nrpypn/quasicirc.py::main`; `nrpypn/PN_p_r.py::_plane_hamiltonian.make_replacements`; corroboration: `nrpypn/NRPyPN_shortcuts.py`.
@@ -74,10 +76,10 @@ target mass is larger. A plus label does not mean the larger mass.
 | `TwoPunctures::give_bare_mass` | `no` |
 | `TwoPunctures::target_m_minus` | `q/(1+q)` |
 | `TwoPunctures::target_m_plus` | `1/(1+q)` |
-| `TwoPunctures::par_P_plus[0]` | `-abs(P_r)` |
-| `TwoPunctures::par_P_plus[1]` | `+abs(P_t)` |
-| `TwoPunctures::par_P_minus[0]` | `+abs(P_r)` |
-| `TwoPunctures::par_P_minus[1]` | `-abs(P_t)` |
+| `TwoPunctures::par_P_plus[0]` | `-P_r` |
+| `TwoPunctures::par_P_plus[1]` | `+P_t` |
+| `TwoPunctures::par_P_minus[0]` | `+P_r` |
+| `TwoPunctures::par_P_minus[1]` | `-P_t` |
 | `TwoPunctures::par_S_plus[0]` | `nchi1x * target_m_plus**2` |
 | `TwoPunctures::par_S_plus[1]` | `nchi1y * target_m_plus**2` |
 | `TwoPunctures::par_S_plus[2]` | `nchi1z * target_m_plus**2` |
@@ -96,8 +98,9 @@ Evidence (descriptive behavior): `nrpypn/quasicirc.py::main`; `nrpypn/NRPyPN_sho
 
 ### Limits of the Printed Mapping
 
-The guidance applies absolute values when describing the x/y momentum
-assignments; the numerical-output branch leaves the returned signs unchanged.
+The printed guidance preserves the signed momentum components `(-P_r, +P_t)`
+and `(+P_r, -P_t)`, matching the canonical xy-plane substitution in
+`_plane_hamiltonian.make_replacements` and the numerical-output branch.
 Neither branch writes these assignments to a parameter file or transfers
 them to a solver. The guidance does not print z-momentum assignments or
 puncture position/separation parameters, although the Hamiltonian

@@ -19,10 +19,11 @@ The global `r` and `q` in `NRPyPN_shortcuts` are separation symbols: `num_eval`
 substitutes `nr` for both. By contrast, local `q = m2 / m1` in `PN_p_t`,
 `PN_MOmega`, and the closed radial expression denotes mass ratio. In this KB,
 \(Q=m_2/m_1\) denotes that ratio when separation and mass ratio occur together.
-The numerical input is named `qmassratio`; its documented domain is
-`qmassratio >= 1`, but `num_eval` does not check that inequality.
+The numerical input is named `qmassratio`; `num_eval` validates
+`qmassratio >= 1` and positive finite separation `nr` through
+`_normalized_orbit` and checks `|chi_A| <= 1` through `_checked_spin`.
 
-Evidence (descriptive behavior): `nrpypn/NRPyPN_shortcuts.py::num_eval`; `nrpypn/PN_p_t.py::PN_p_t.f_p_t`; `nrpypn/PN_MOmega.py::PN_MOmega.MOmega__a_2_thru_a_4`; `nrpypn/PN_p_r.py::PN_p_r.f_p_r`; corroboration: `nrpypn/eval_p_t_and_p_r.py::eval__P_t__and__P_r`.
+Evidence (descriptive behavior): `nrpypn/NRPyPN_shortcuts.py::num_eval`, `nrpypn/NRPyPN_shortcuts.py::_normalized_orbit`, `nrpypn/NRPyPN_shortcuts.py::_checked_spin`; `nrpypn/PN_p_t.py::PN_p_t.f_p_t`; `nrpypn/PN_MOmega.py::PN_MOmega.MOmega__a_2_thru_a_4`; `nrpypn/PN_p_r.py::PN_p_r.f_p_r`.
 
 ### Mass and spin normalization
 
@@ -35,8 +36,11 @@ m_1+m_2=1,\qquad \mathbf S_A=m_A^2\boldsymbol\chi_A.
 
 `S1U` and `S2U` represent spin angular momenta in the Hamiltonians, whereas
 `chi1U` and `chi2U` supply dimensionless spin components to the orbital series.
-These substitutions describe `num_eval`; they are not constraints imposed on
-every symbolic class constructor.
+The numerical entry points enforce \(M=m_1+m_2=1\) with dimensionless
+separation \(r=r_{\rm phys}/M\), and `PN_Hamiltonian_NS`, `PN_p_t`,
+`PN_MOmega`, and `PN_p_r` document this unit-total-mass convention explicitly.
+The symbolic class constructors themselves do not enforce numerical bounds on
+their symbolic arguments.
 
 Evidence (descriptive behavior): `nrpypn/NRPyPN_shortcuts.py::num_eval`; `nrpypn/PN_Hamiltonian_SO.py::PN_Hamiltonian_SO.__init__`; corroboration: `nrpypn/PN_dE_GW_dt_and_dM_dt.py::PN_dE_GW_dt_and_dM_dt.dE_GW_dt_OBKPSS2015_consts`.
 
@@ -52,14 +56,13 @@ opposite momenta.
 
 Evidence (descriptive behavior): `nrpypn/NRPyPN_shortcuts.py::n12U`; `nrpypn/PN_Hamiltonian_SO.py::PN_Hamiltonian_SO`; corroboration: `nrpypn/PN_Hamiltonian_SS.py::PN_Hamiltonian_SS.__init__`, `nrpypn/PN_Hamiltonian_SSS.py::PN_Hamiltonian_SSS.__init__`.
 
-With those shortcuts, `PN_p_r.f_Htot_xyplane_binary` makes the specialization
-\(\mathbf n=(1,0,0)\),
-\(\mathbf p_1=(-P_r,P_t,0)\), and
-\(\mathbf p_2=(P_r,-P_t,0)\). Thus positive `Pr` points inward for body 1
-on the positive x-axis. Its attribute `dr_dt` denotes \(-dr/dt\), not the
-outward separation velocity. The replacement function targets the global
-`nU`; independently named input directions do not automatically receive this
-orientation.
+In `PN_p_r.f_Htot_xyplane_binary`, `_plane_hamiltonian.make_replacements`
+substitutes the passed direction and momentum parameters directly to
+\(\mathbf n_{12}=(1,0,0)\), \(\mathbf n_{21}=(-1,0,0)\),
+\(\mathbf p_1=(-P_r,P_t,0)\), and \(\mathbf p_2=(P_r,-P_t,0)\). Thus positive
+`Pr` points inward for body 1 on the positive x-axis, and `dr_dt` denotes
+\(-dr/dt\), not the outward separation velocity. Both shortcut aliases and
+independently named `n12U`/`n21U` input vectors receive this orientation.
 
 Evidence (descriptive behavior): `nrpypn/PN_p_r.py::_plane_hamiltonian.make_replacements`; corroboration: `nrpypn/quasicirc.py::main`.
 

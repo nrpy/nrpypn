@@ -7,14 +7,16 @@
 
 Import `eval__P_t__and__P_r` from `nrpypn.eval_p_t_and_p_r` and supply the
 mass ratio, coordinate separation, and dimensionless spin components. It
-returns `(P_t, P_r)` as Python floats. The evaluator normalizes the total mass
-to one and uses the default closed-form radial calculation. Its physical input
-conditions are documented assumptions, rather than enforced range checks.
+returns `(P_t, P_r)` as finite Python floats. The evaluator normalizes the
+total mass to one, uses the default closed-form radial calculation, and
+validates its inputs (`qmassratio >= 1`, positive finite `nr`, `|chi_A| <= 1`)
+and positive circular-branch quantities (`M Omega > 0`, `dH_circ/dr > 0`, and
+total flux `> 0`), raising `ValueError` on failure.
 `eval_quasicircular_orbit` returns the circular frequency, chirp, and inward
 speed. `eval_small_eccentricity_response` and `small_eccentricity_correction`
 return the nonspinning 1PN momentum response and additive momentum changes.
-These three functions check their inputs and numerical results and raise
-`ValueError` on failure.
+All four numerical evaluators check their inputs and numerical results and
+raise `ValueError` on failure.
 
 ## Detail
 
@@ -24,10 +26,10 @@ The function takes the following arguments, in this order, with no defaults:
 
 | Argument | Meaning |
 | --- | --- |
-| `qmassratio` | Mass ratio `m2/m1`, documented as `>= 1`. |
-| `nr` | Total coordinate distance between the black holes. |
-| `nchi1x`, `nchi1y`, `nchi1z` | Dimensionless spin components of black hole 1. |
-| `nchi2x`, `nchi2y`, `nchi2z` | Dimensionless spin components of black hole 2. |
+| `qmassratio` | Mass ratio `m2/m1`, enforced `>= 1`. |
+| `nr` | Dimensionless coordinate separation `r/M` (positive and finite, with `M = m1 + m2 = 1`). |
+| `nchi1x`, `nchi1y`, `nchi1z` | Dimensionless spin components of black hole 1 (`|chi1| <= 1`). |
+| `nchi2x`, `nchi2y`, `nchi2z` | Dimensionless spin components of black hole 2 (`|chi2| <= 1`). |
 
 Evidence (descriptive behavior): `nrpypn/eval_p_t_and_p_r.py::eval__P_t__and__P_r`; `nrpypn/NRPyPN_shortcuts.py::num_eval`; corroboration: `nrpypn/quasicirc.py::main`.
 
@@ -81,16 +83,20 @@ Evidence (descriptive behavior): `nrpypn/NRPyPN_shortcuts.py::num_eval`; corrobo
 
 ### Tangential Evaluation and the Radial Method
 
-The wrapper constructs `PN_p_t` and `PN_p_r`, evaluates `pt.p_t`, then
-evaluates `pr.p_r` with that tangential value passed as `nPt`. It does not
-offer a radial-method argument. `PN_p_r.__init__` defaults
-`use_alternative_approach_for_p_r` to `False`, which selects `f_p_r`.
+`_momentum_expressions` builds and caches (`@lru_cache(maxsize=1)`) the
+symbolic expressions for `p_t`, `p_r`, `M Omega`, `dH_circ/dr`, and total
+flux from `PN_p_r` and `_circular_balance`. `eval__P_t__and__P_r` evaluates
+`p_t`, checks that `M Omega > 0`, `dH_circ/dr > 0` (outside the PN ISCO),
+and `dE_GW/dt + dM/dt > 0`, and then evaluates `p_r` with that tangential
+value passed as `nPt`. It raises `ValueError` if any input or circular-branch
+inequality fails. It does not offer a radial-method argument. `PN_p_r.__init__`
+defaults `use_alternative_approach_for_p_r` to `False`, which selects `f_p_r`.
 Choosing `True` requires constructing `PN_p_r` directly and selects
 `f_p_r_alternative__use_fullHam`. The alternative uses Hamiltonian
 derivatives without the same self-consistent truncation of higher-order
 terms; the two methods should not be treated as exactly equal expressions.
 
-Evidence (descriptive behavior): `nrpypn/eval_p_t_and_p_r.py::eval__P_t__and__P_r`; `nrpypn/PN_p_r.py::PN_p_r.__init__`.
+Evidence (descriptive behavior): `nrpypn/eval_p_t_and_p_r.py::_momentum_expressions`, `nrpypn/eval_p_t_and_p_r.py::eval__P_t__and__P_r`; `nrpypn/PN_p_r.py::PN_p_r.__init__`.
 
 See [Scientific Evidence](../validation/scientific-evidence.md) for the
 distinction between implementation comparisons and scientific support.
@@ -109,7 +115,7 @@ slope and energy derivative against their numerical resolution. It raises
 `ValueError` when an output would be a subnormal float, which would lose
 relative precision. [Circular evaluator](../../nrpypn/eval_quasicircular_orbit.py)
 
-Evidence (descriptive behavior): `nrpypn/eval_quasicircular_orbit.py::eval_quasicircular_orbit`, `nrpypn/eval_quasicircular_orbit.py::_checked_spin`; corroboration: `nrpypn/PN_p_r.py::_circular_balance`.
+Evidence (descriptive behavior): `nrpypn/eval_quasicircular_orbit.py::eval_quasicircular_orbit`, `nrpypn/NRPyPN_shortcuts.py::_checked_spin`; corroboration: `nrpypn/PN_p_r.py::_circular_balance`.
 
 Call `eval_small_eccentricity_response(qmassratio, r_over_m)` for
 `SmallEccentricityResponse`. The fields `m_omega_phi` and `m_kappa` give
@@ -136,45 +142,38 @@ much smaller than the circular tangential momentum. [Circular evaluator](../../n
 
 Evidence (descriptive behavior): `nrpypn/NRPyPN_shortcuts.py::_normalized_orbit`, `nrpypn/eval_quasicircular_orbit.py::eval_quasicircular_orbit`, `nrpypn/PN_small_eccentricity.py::eval_small_eccentricity_response`.
 
-### Lower-Level Substitution Limits
+### Lower-Level Substitution Behavior
 
 `num_eval` defaults to mass ratio `1.0`, separation `12.0`, zero spins,
-and `nPt=None`, `ndrdt=None`. Its optional substitutions use `if nPt:` and
-`if ndrdt:`. Consequently, passing `0.0` skips the corresponding substitution
-just as `None` does. If the expression contains the corresponding free
-symbol, that symbol remains unless the caller substitutes it separately.
+and `nPt=None`, `ndrdt=None`. It validates `qmassratio >= 1` and positive
+finite `nr` through `_normalized_orbit`, and validates both dimensionless
+spin vectors (`|chi_A| <= 1`, finite components) through `_checked_spin`.
+Its optional substitutions test `nPt is not None` and `ndrdt is not None`
+and validate supplied values with `_finite_float`, so passing `0.0`
+substitutes zero rather than skipping the symbol.
 
-Evidence (descriptive behavior): `nrpypn/NRPyPN_shortcuts.py::num_eval`.
+Evidence (descriptive behavior): `nrpypn/NRPyPN_shortcuts.py::num_eval`, `nrpypn/NRPyPN_shortcuts.py::_normalized_orbit`, `nrpypn/NRPyPN_shortcuts.py::_checked_spin`.
 
-Although annotated to return `float`, `num_eval` returns a
-`typing.cast(float, substituted_expression)`. That cast is not an explicit
-numeric conversion. An expression with remaining free symbols can therefore
-remain symbolic. The outer momentum evaluator performs actual `float(...)`
-conversions, so the lower-level helper's annotation must not be read as a
-guarantee that arbitrary expressions become Python floats.
+`num_eval` wraps `expr` with `sp.sympify`, substitutes `sp.pi` and
+`gamma_EulerMascheroni` at 32 digits, rejects any remaining `free_symbols`
+with `ValueError`, evaluates the result with `sp.N(..., 32)`, converts to a
+Python `float`, and checks `isfinite(result)` after conversion so non-real
+values, infinities, `NaN`, and binary64 overflow all raise `ValueError`.
+`eval__P_t__and__P_r` retains explicit `float(...)` conversions on its
+returned tuple. Neither `num_eval` nor `eval__P_t__and__P_r` exposes a
+precision or error-tolerance argument; passing the input and circular-branch
+checks does not establish a PN truncation-error bound.
 
 Evidence (descriptive behavior): `nrpypn/NRPyPN_shortcuts.py::num_eval`; `nrpypn/eval_p_t_and_p_r.py::eval__P_t__and__P_r`.
 
-Claim status: contested; contradiction: CONTR-0002.
-See [CONTR-0002](../contradictions.md#contr-0002) for deciding evidence and resolution.
-
-Neither the numerical wrapper nor `num_eval` enforces the documented
-`qmassratio >= 1` assumption or checks positive separation, finite inputs,
-or spin magnitude. They also expose no precision or error-tolerance argument.
-The caller is responsible for supplying inputs appropriate to the model;
-successful substitution alone does not establish physical validity or an
-error bound.
-
-Evidence (descriptive behavior): `nrpypn/eval_p_t_and_p_r.py::eval__P_t__and__P_r`; `nrpypn/NRPyPN_shortcuts.py::num_eval`; corroboration: `nrpypn/quasicirc.py::main`.
-
 ## Sources
 
-- [eval_p_t_and_p_r.py](../../nrpypn/eval_p_t_and_p_r.py) — `eval__P_t__and__P_r` and `test_results_against_trusted`.
-- [NRPyPN_shortcuts.py](../../nrpypn/NRPyPN_shortcuts.py) — shared symbols, `num_eval`, and `_normalized_orbit`.
+- [eval_p_t_and_p_r.py](../../nrpypn/eval_p_t_and_p_r.py) — `_momentum_expressions`, `eval__P_t__and__P_r`, and `test_results_against_trusted`.
+- [NRPyPN_shortcuts.py](../../nrpypn/NRPyPN_shortcuts.py) — shared symbols, `num_eval`, `_normalized_orbit`, and `_checked_spin`.
 - [PN_p_t.py](../../nrpypn/PN_p_t.py) — `PN_p_t.__init__` and `f_p_t`.
 - [PN_p_r.py](../../nrpypn/PN_p_r.py) — `_circular_balance`, `PN_p_r.__init__`, class docstring, `f_p_r`, `f_p_r_alternative__use_fullHam`, and the `__main__` block.
 - [quasicirc.py](../../nrpypn/quasicirc.py) — `main` argument definitions, evaluator call, and missing-input guidance.
-- [eval_quasicircular_orbit.py](../../nrpypn/eval_quasicircular_orbit.py) — `eval_quasicircular_orbit` and `_checked_spin`: frequency, chirp and drift evaluation.
+- [eval_quasicircular_orbit.py](../../nrpypn/eval_quasicircular_orbit.py) — `eval_quasicircular_orbit`: frequency, chirp and drift evaluation.
 - [PN_small_eccentricity.py](../../nrpypn/PN_small_eccentricity.py) — `SmallEccentricityResponse`, `eval_small_eccentricity_response`, and `small_eccentricity_correction`: nonspinning 1PN response and additive correction.
 
 ## See Also

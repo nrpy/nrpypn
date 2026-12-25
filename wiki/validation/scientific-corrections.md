@@ -5,11 +5,11 @@
 
 ## Summary
 
-The README identifies inherited errors in cubic-in-spin, spin-spin, spin-orbit,
-and closed-form radial-momentum expressions. The affected docstrings explain
-why comparisons missed them and which quantities change. Their mathematical
-justifications and the numerical references updated afterward provide different
-kinds of evidence.
+The README and source docstrings identify inherited errors in cubic-in-spin,
+spin-spin, spin-orbit, closed-form radial-momentum, and 2.5PN horizon
+mass-flux expressions. The affected docstrings explain why comparisons missed
+them and which quantities change. Their mathematical justifications and the
+numerical references updated afterward provide different kinds of evidence.
 
 ## Detail
 
@@ -87,6 +87,31 @@ regenerated spinning reference values after the coefficient and sign changes.
 
 Evidence (descriptive behavior): `nrpypn/PN_p_r.py::PN_p_r.f_p_r`; corroboration: `nrpypn/eval_p_t_and_p_r.py::test_results_against_trusted`.
 
+### Misaligned-Spin 2.5PN Horizon Absorption Flux
+
+`PN_dE_GW_dt_and_dM_dt` implements the leading 2.5PN Kerr horizon absorption
+coefficient for arbitrary 3D spin orientations,
+
+\[
+b_5^{(M)}=-\frac{1}{4}\sum_{A=1}^{2}\left(\frac{m_A}{M}\right)^3
+(\boldsymbol\chi_A\cdot\mathbf l)\left[
+1+\frac{9}{8}|\boldsymbol\chi_A|^2
++\frac{15}{8}(\boldsymbol\chi_A\cdot\mathbf l)^2
+\right].
+\]
+
+An earlier transcription applied the aligned-spin Alvi expression directly to
+the z-projections \(\boldsymbol\chi_A\cdot\mathbf l\), omitting the in-plane
+coupling \(-\frac{9}{32}\sum_{A=1}^{2}(m_A/M)^3(\boldsymbol\chi_A\cdot\mathbf l)(\chi_{Ax}^2+\chi_{Ay}^2)\).
+Nonspinning, aligned-spin, and purely equatorial cases are unchanged by this
+correction; misaligned-spin cases with nonzero
+\(\chi_{Az}(\chi_{Ax}^2+\chi_{Ay}^2)\) change `dM_dt`, `dE_GW_dt_plus_dM_dt`,
+`dr_dt`, and `p_r`. The reference dictionaries for the flux and radial-momentum
+modules and the misaligned-spin entries of `case_dict` in
+`test_results_against_trusted()` record the corrected values.
+
+Evidence (descriptive behavior): `nrpypn/PN_dE_GW_dt_and_dM_dt.py::PN_dE_GW_dt_and_dM_dt.f_dE_GW_dt_and_dM_dt`; corroboration: `nrpypn/eval_p_t_and_p_r.py::test_results_against_trusted`, `nrpypn/tests/PN_dE_GW_dt_and_dM_dt.py::trusted_dict`.
+
 ## Sources
 
 - [README.md](../../README.md) — `## Validation`.
@@ -97,6 +122,8 @@ Evidence (descriptive behavior): `nrpypn/PN_p_r.py::PN_p_r.f_p_r`; corroboration
 - [Tangential momentum](../../nrpypn/PN_p_t.py) — `PN_p_t.p_t__a_7`.
 - [Orbital frequency](../../nrpypn/PN_MOmega.py) — `PN_MOmega.MOmega__a_7`.
 - [Radial momentum](../../nrpypn/PN_p_r.py) — `PN_p_r.f_p_r`, `f_dr_dt`, `f_p_r_alternative__use_fullHam`.
+- [Energy and mass fluxes](../../nrpypn/PN_dE_GW_dt_and_dM_dt.py) — `PN_dE_GW_dt_and_dM_dt`, `f_dE_GW_dt_and_dM_dt`.
+- [Flux reference values](../../nrpypn/tests/PN_dE_GW_dt_and_dM_dt.py) — `trusted_dict`.
 - [Numerical evaluator](../../nrpypn/eval_p_t_and_p_r.py) — `test_results_against_trusted`, comments preceding `case_dict`.
 
 ## See Also
@@ -106,3 +133,4 @@ Evidence (descriptive behavior): `nrpypn/PN_p_r.py::PN_p_r.f_p_r`; corroboration
 - See also: [Cubic-In-Spin Hamiltonian](../equations/hamiltonians/cubic-in-spin.md)
 - See also: [Spin-Orbit Hamiltonian](../equations/hamiltonians/spin-orbit.md)
 - See also: [Radial Momentum](../equations/orbital-quantities/radial-momentum.md)
+- See also: [Energy Flux and Mass Change](../equations/orbital-quantities/fluxes.md)

@@ -16,13 +16,15 @@ pointwise equality of the unexpanded expressions is not promised.
 ### Hamiltonian assembly and inward sign
 
 `f_Htot_xyplane_binary` adds the nonspinning, spin-orbit, spin-spin, and
-cubic-spin contributions. With the shortcut vector relations, its replacements
-give \(\mathbf n=(1,0,0)\), \(\mathbf p_1=(-P_r,P_t,0)\), and
-\(\mathbf p_2=(P_r,-P_t,0)\). It stores the result as
+cubic-spin contributions and assumes unit total mass \(M=m_1+m_2=1\) with
+dimensionless separation \(r=r_{\rm phys}/M\). `_plane_hamiltonian.make_replacements`
+substitutes the passed direction and momentum vectors directly to
+\(\mathbf n_{12}=(1,0,0)\), \(\mathbf n_{21}=(-1,0,0)\),
+\(\mathbf p_1=(-P_r,P_t,0)\), and \(\mathbf p_2=(P_r,-P_t,0)\), whether the
+caller supplies the shortcut aliases (`n12U = nU`, `n21U = -nU`) or
+independent direction symbols. It stores the result as
 `Htot_xyplane_binary`, denoted \(H\) below. Positive `Pr` is inward for
 body 1 at positive x, and `dr_dt` means \(v_{\rm in}=-dr/dt\).
-The substitutions target the shortcut `nU` symbols, so arbitrary independent
-direction inputs do not automatically receive this orientation.
 
 Evidence (descriptive behavior): `nrpypn/PN_p_r.py::_plane_hamiltonian`, `nrpypn/PN_p_r.py::PN_p_r.f_Htot_xyplane_binary`; `nrpypn/NRPyPN_shortcuts.py`; corroboration: `nrpypn/quasicirc.py::main`.
 
@@ -42,7 +44,9 @@ drift can still contain `Pt`: the numerical evaluator supplies its value
 after evaluating the tangential series. This differentiation holds supplied
 masses and spins fixed; it does not include spin evolution along an orbit.
 The inward-positive interpretation applies when the evaluated ratio is
-positive; the routine does not enforce positivity.
+positive; the symbolic `f_dr_dt` method does not enforce positivity, whereas
+the numerical evaluators `eval__P_t__and__P_r` and `eval_quasicircular_orbit`
+require positive frequency, circular energy derivative, and total flux.
 
 Evidence (descriptive behavior): `nrpypn/PN_p_r.py::_circular_balance`, `nrpypn/PN_p_r.py::PN_p_r.f_dr_dt`; corroboration: `nrpypn/eval_p_t_and_p_r.py::eval__P_t__and__P_r`, `nrpypn/PN_dE_GW_dt_and_dM_dt.py::PN_dE_GW_dt_and_dM_dt.f_dE_GW_dt_and_dM_dt`.
 

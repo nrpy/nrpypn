@@ -5,11 +5,13 @@
 
 ## Summary
 
-`PN_dE_GW_dt_and_dM_dt` constructs gravitational-wave energy flux, mass
-change, and their sum as separate expressions. The radial calculation uses
-the sum. The defining expressions specify which frequency powers and spin
-terms are included; a general “highest known order” description does not
-define that content.
+`PN_dE_GW_dt_and_dM_dt` constructs gravitational-wave energy flux, black-hole
+horizon mass flux, and their sum as separate expressions. The radial
+calculation uses the sum. The defining expressions specify which frequency
+powers and spin terms are included: 3.5PN nonspinning, 4PN spin-orbit tail,
+2PN spin-spin, partial higher-order spin-orbit content in `b[6]` through
+`b[8]`, and leading 2.5PN Kerr horizon absorption for arbitrary spin
+orientations.
 
 ## Detail
 
@@ -59,23 +61,34 @@ Evidence (descriptive behavior): `nrpypn/PN_dE_GW_dt_and_dM_dt.py::PN_dE_GW_dt_a
 Writing `b_5_Mdot` as \(b_5^{(M)}\), the implementation defines
 
 \[
-\dot M=\frac{32}{5}\nu^2x^5b_5^{(M)}x^{5/2}.
+\dot M=\frac{32}{5}\nu^2x^5b_5^{(M)}x^{5/2},\qquad
+b_5^{(M)}=-\frac{1}{4}\sum_{A=1}^{2}\left(\frac{m_A}{M}\right)^3
+(\boldsymbol\chi_A\cdot\mathbf l)\left[
+1+\frac{9}{8}|\boldsymbol\chi_A|^2
++\frac{15}{8}(\boldsymbol\chi_A\cdot\mathbf l)^2
+\right],
 \]
 
-The summed expression adds `b_5_Mdot` to `b[5]`, so its construction gives
-`dE_GW_dt_plus_dM_dt = dE_GW_dt + dM_dt`. `b_5_Mdot` has an overall
-negative factor and spin-dependent terms; it is not a positive magnitude
-by definition and vanishes for zero spins. `PN_p_r.f_dr_dt` uses this
-sum directly as the numerator of its inward drift ratio, without an
-additional minus sign.
+where \(M=m_1+m_2\) and \(\boldsymbol\chi_A=\mathbf S_A/m_A^2\). For spins
+aligned with \(\mathbf l\) (\(\chi_{Ax}=\chi_{Ay}=0\)), the bracket reduces
+to \(1+3(\boldsymbol\chi_A\cdot\mathbf l)^2\); for purely in-plane spins
+(\(\boldsymbol\chi_A\cdot\mathbf l=0\)) or zero spins, \(b_5^{(M)}\)
+vanishes identically. The summed expression adds `b_5_Mdot` to `b[5]`, so its
+construction gives `dE_GW_dt_plus_dM_dt = dE_GW_dt + dM_dt`. `b_5_Mdot` has
+an overall negative factor and is not a positive magnitude by definition
+(prograde spins give negative \(\dot M\) and retrograde spins give positive
+\(\dot M\)). `PN_p_r.f_dr_dt` uses this sum directly as the numerator of its
+inward drift ratio, without an additional minus sign.
 
 Evidence (descriptive behavior): `nrpypn/PN_dE_GW_dt_and_dM_dt.py::PN_dE_GW_dt_and_dM_dt.f_dE_GW_dt_and_dM_dt.f_compute_quantities`; `nrpypn/PN_p_r.py::PN_p_r.f_dr_dt`; corroboration: `nrpypn/tests/PN_dE_GW_dt_and_dM_dt.py::trusted_dict`.
 
 ### Bibliographic scope
 
-The class and method docstrings attribute the flux formulas and a `b[7]`
-correction to external references. The coefficient assignments, not the
-module's “highest known” wording, decide which terms the code constructs.
+The module, class, and method docstrings attribute `dE_GW_dt` (with its
+`b[7]` correction) and the arbitrary-orientation 2.5PN horizon absorption
+`dM_dt` to external references and state the included PN orders explicitly.
+The coefficient assignments in `f_compute_quantities` decide which terms the
+code constructs.
 
 Evidence (descriptive behavior): `nrpypn/PN_dE_GW_dt_and_dM_dt.py::PN_dE_GW_dt_and_dM_dt`.
 

@@ -23,7 +23,7 @@ import nrpy.validate_expressions.validate_expressions as ve
 import sympy as sp  # SymPy: The Python computer algebra package upon which NRPy+ depends
 
 # NRPyPN: shortcuts for e.g., vector operations
-from nrpypn.NRPyPN_shortcuts import Pr, Pt, div, nU
+from nrpypn.NRPyPN_shortcuts import Pr, Pt, div
 from nrpypn.PN_dE_GW_dt_and_dM_dt import PN_dE_GW_dt_and_dM_dt
 from nrpypn.PN_Hamiltonian_NS import PN_Hamiltonian_NS
 from nrpypn.PN_Hamiltonian_SO import PN_Hamiltonian_SO
@@ -56,8 +56,8 @@ def _plane_hamiltonian(
     :param S2U: Spin vector of object 2
     :param p1U: Momentum vector of object 1
     :param p2U: Momentum vector of object 2
-    :param r: Separation between object 1 and object 2
-    :return: Hamiltonian in terms of Pt and Pr, with p1 = (-Pr, Pt, 0) and p2 = -p1
+    :param r: Separation between object 1 and object 2 (dimensionless r/M with M = m1 + m2 = 1)
+    :return: Hamiltonian in terms of Pt and Pr, with p1 = (-Pr, Pt, 0), p2 = -p1, n12 = (1, 0, 0), and n21 = (-1, 0, 0)
     """
 
     def make_replacements(expr: sp.Expr) -> sp.Expr:
@@ -71,9 +71,12 @@ def _plane_hamiltonian(
             .subs(p2U[2], zero)
             .subs(p1U[0], -Pr)
             .subs(p2U[0], Pr)
-            .subs(nU[0], one)
-            .subs(nU[1], zero)
-            .subs(nU[2], zero),
+            .subs(n12U[0], one)
+            .subs(n12U[1], zero)
+            .subs(n12U[2], zero)
+            .subs(n21U[0], -one)
+            .subs(n21U[1], zero)
+            .subs(n21U[2], zero),
         )
 
     H_NS = PN_Hamiltonian_NS(m1, m2, p1U, n12U, r)
@@ -241,7 +244,10 @@ class PN_p_r:
         Use Htot_xyplane_binary (computed
         above) and other standard input
         parameters, and store the result to the class
-        variable of the same name.
+        variable of the same name. The symbol Pt
+        remains symbolic in self.dr_dt so numerical
+        callers can substitute the tangential momentum
+        separately. Assumes unit total mass M = m1 + m2 = 1.
 
         :param Htot_xyplane_binary: Hamiltonian computed by f_Htot_xyplane_binary
         :param m1: Mass of object 1
@@ -276,6 +282,9 @@ class PN_p_r:
     ) -> None:
         """
         Compute p_r from the full Hamiltonian and store it to the class variable p_r.
+
+        The symbol Pt remains symbolic in self.dr_dt and self.p_r.
+        Assumes unit total mass M = m1 + m2 = 1.
 
         Basic equation for p_r can be written in the
           form:
@@ -330,6 +339,9 @@ class PN_p_r:
     ) -> None:
         """
         Compute p_r with the approach of Ramos-Buades, Husa, and Pratten (2018).
+
+        The symbol Pt remains symbolic in self.dr_dt and self.p_r.
+        Assumes unit total mass M = m1 + m2 = 1, with r = r_phys / M.
 
         Transcribed from Eq 2.16 of
         Ramos-Buades, Husa, and Pratten (2018),
@@ -433,7 +445,6 @@ if __name__ == "__main__":
     in_S2U: List[sp.Expr] = ixp.declarerank1("S2U")
     in_p1U: List[sp.Expr] = ixp.declarerank1("p1U")
     in_p2U: List[sp.Expr] = ixp.declarerank1("p2U")
-    in_nU: List[sp.Expr] = ixp.declarerank1("nU")
     for Alternative in [False, True]:
         p_r = PN_p_r(
             in_m1,

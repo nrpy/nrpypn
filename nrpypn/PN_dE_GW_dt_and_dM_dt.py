@@ -1,11 +1,13 @@
 """
-Gravitational-wave energy flux dE_GW/dt and mass flux dM/dt.
+Gravitational-wave energy flux dE_GW/dt and black-hole horizon mass flux dM/dt.
 
 As documented in the NRPyPN notebook
-PN-dE_GW_dt.ipynb, this Python script
-generates dE_GW/dt at highest known
-post-Newtonian order (as of 2015, at
-least).
+PN-dE_GW_dt.ipynb, this Python script generates
+dE_GW/dt through 3.5PN nonspinning, 4PN spin-orbit
+tail, and 2PN spin-spin terms (with partial higher-
+order spin-orbit content in b[6]-b[8]), together
+with leading 2.5PN spinning black-hole horizon
+absorption dM/dt for arbitrary spin orientations.
 
 Author:  Zachariah B. Etienne
          zachetie **at** gmail **dot* com
@@ -25,11 +27,14 @@ class PN_dE_GW_dt_and_dM_dt:
     """
     Calculate the gravitational-wave energy flux and mass flux.
 
-    Implements Eqs: A1-13 of https://arxiv.org/abs/1502.01747
-    Eqs A22-28 of https://arxiv.org/abs/1502.01747, with
-    Eq A.14 of https://arxiv.org/abs/0709.0093 for Mdot
-           and correction on b[7] term by comparison with
-     https://link.springer.com/content/pdf/10.12942/lrr-2014-2.pdf
+    Implements Eqs. A1-A13 and A22-A28 of https://arxiv.org/abs/1502.01747
+    for dE_GW/dt (with a correction to b[7] by comparison with Blanchet 2014,
+    https://link.springer.com/content/pdf/10.12942/lrr-2014-2.pdf), and
+    leading 2.5PN Kerr horizon absorption dM/dt for arbitrary spin orientation
+    from Poisson (2004, https://arxiv.org/abs/gr-qc/0407050) and
+    Chatziioannou, Poisson, and Yunes (2013, https://arxiv.org/abs/1211.1686),
+    which reduces to Alvi (2001) and Eq. A.14 of https://arxiv.org/abs/0709.0093
+    in the aligned-spin limit.
 
     :param mOmega: Angular frequency
     :param m1: Mass of first object
@@ -114,10 +119,14 @@ class PN_dE_GW_dt_and_dM_dt:
         """
         Calculate and update the class attributes `dE_GW_dt_plus_dM_dt`, `dE_GW_dt`, `dM_dt`.
 
-        Based on Eqs A22-28 of https://arxiv.org/abs/1502.01747, with
-           Eq A.14 of https://arxiv.org/abs/0709.0093 for Mdot
-           and correction on b[7] term by comparison with
-        https://link.springer.com/content/pdf/10.12942/lrr-2014-2.pdf
+        Based on Eqs. A22-A28 of https://arxiv.org/abs/1502.01747 for dE_GW/dt
+        (with a correction to b[7] by comparison with
+        https://link.springer.com/content/pdf/10.12942/lrr-2014-2.pdf), and
+        leading 2.5PN Kerr horizon absorption dM/dt for arbitrary spin
+        orientation from Poisson (2004, https://arxiv.org/abs/gr-qc/0407050)
+        and Chatziioannou, Poisson, and Yunes (2013,
+        https://arxiv.org/abs/1211.1686), reducing to Eq. A.14 of
+        https://arxiv.org/abs/0709.0093 for aligned spins.
 
         :param mOmega: Angular frequency
         :param m1: Mass of first object
@@ -145,9 +154,21 @@ class PN_dE_GW_dt_and_dM_dt:
             x = (mOmega) ** div(2, 3)
 
             # fmt: off
-            # Compute b_5_Mdot:
-            b_5_Mdot = (-div(1,4)*(+(1-3*nu)*dot(chi_s,l)*(1+3*dot(chi_s,l)**2+9*dot(chi_a,l)**2)
-                                +(1-  nu)*delta*dot(chi_a,l)*(1+3*dot(chi_a,l)**2+9*dot(chi_s,l)**2)))
+            # Compute b_5_Mdot for arbitrary 3D spin orientations (Poisson 2004;
+            # Chatziioannou, Poisson, & Yunes 2013):
+            #   b_5_Mdot = -(1/4) sum_{A=1,2} (m_A/M)^3 (chi_A.l)
+            #              * [1 + (9/8)|chi_A|^2 + (15/8)(chi_A.l)^2]
+            chi1U = [S1U[i] / m1**2 for i in range(3)]
+            chi2U = [S2U[i] / m2**2 for i in range(3)]
+            mtot = m1 + m2
+            b_5_Mdot = -div(1, 4) * (
+                (m1 / mtot) ** 3
+                * dot(chi1U, l)
+                * (1 + div(9, 8) * dot(chi1U, chi1U) + div(15, 8) * dot(chi1U, l) ** 2)
+                + (m2 / mtot) ** 3
+                * dot(chi2U, l)
+                * (1 + div(9, 8) * dot(chi2U, chi2U) + div(15, 8) * dot(chi2U, l) ** 2)
+            )
             if which_quantity == "dM_dt":
                 return cast(sp.Expr, div(32,5)*nu**2*x**5*b_5_Mdot*x**div(5,2))
 

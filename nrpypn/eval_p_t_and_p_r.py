@@ -10,7 +10,11 @@ Author:  Zachariah B. Etienne
 """
 
 from collections import namedtuple
+from functools import lru_cache
+from math import isfinite
 from typing import Dict, Tuple
+
+import sympy as sp
 
 from nrpypn.NRPyPN_shortcuts import (
     S1U,
@@ -26,8 +30,29 @@ from nrpypn.NRPyPN_shortcuts import (
     p2U,
     r,
 )
-from nrpypn.PN_p_r import PN_p_r
-from nrpypn.PN_p_t import PN_p_t
+from nrpypn.PN_p_r import PN_p_r, _circular_balance
+
+
+@lru_cache(maxsize=1)
+def _momentum_expressions() -> Tuple[sp.Expr, sp.Expr, sp.Expr, sp.Expr, sp.Expr]:
+    """
+    Build and cache symbolic expressions for p_t, p_r, M Omega, dH_circ/dr, and total flux.
+
+    :return: Tuple (p_t, p_r, M Omega, dH_circ/dr, dE_GW/dt + dM/dt)
+    """
+    pr = PN_p_r(m1, m2, n12U, n21U, chi1U, chi2U, S1U, S2U, p1U, p2U, r)
+    pt_expr, m_omega_expr, radial_partial, momentum_term, flux_expr = _circular_balance(
+        pr.Htot_xyplane_binary,
+        m1,
+        m2,
+        n12U,
+        chi1U,
+        chi2U=chi2U,
+        S1U=S1U,
+        S2U=S2U,
+        r=r,
+    )
+    return pt_expr, pr.p_r, m_omega_expr, radial_partial + momentum_term, flux_expr
 
 
 def eval__P_t__and__P_r(
@@ -52,15 +77,14 @@ def eval__P_t__and__P_r(
     :param nchi2y: y-component of the dimensionless spin vector for BH 2
     :param nchi2z: z-component of the dimensionless spin vector for BH 2
     :return: Tuple containing the numerical values for P_t (the tangential momentum) and P_r (the radial momentum)
+    :raises ValueError: If inputs are outside the physical domain or the separation lies outside the positive-frequency, positive-flux, outside-ISCO circular branch
     """
-    # Compute p_t, the tangential component of momentum
-    pt = PN_p_t(m1, m2, chi1U, chi2U, r)
-
-    # Compute p_r, the radial component of momentum
-    pr = PN_p_r(m1, m2, n12U, n21U, chi1U, chi2U, S1U, S2U, p1U, p2U, r)
+    pt_expr, pr_expr, m_omega_expr, energy_deriv_expr, flux_expr = (
+        _momentum_expressions()
+    )
 
     nPt = num_eval(
-        pt.p_t,
+        pt_expr,
         qmassratio=qmassratio,
         nr=nr,
         nchi1x=nchi1x,
@@ -70,9 +94,51 @@ def eval__P_t__and__P_r(
         nchi2y=nchi2y,
         nchi2z=nchi2z,
     )
+    nMOmega = num_eval(
+        m_omega_expr,
+        qmassratio=qmassratio,
+        nr=nr,
+        nchi1x=nchi1x,
+        nchi1y=nchi1y,
+        nchi1z=nchi1z,
+        nchi2x=nchi2x,
+        nchi2y=nchi2y,
+        nchi2z=nchi2z,
+    )
+    if nMOmega <= 0.0:
+        raise ValueError("M Omega must be positive")
+    nEnergyDeriv = num_eval(
+        energy_deriv_expr,
+        qmassratio=qmassratio,
+        nr=nr,
+        nchi1x=nchi1x,
+        nchi1y=nchi1y,
+        nchi1z=nchi1z,
+        nchi2x=nchi2x,
+        nchi2y=nchi2y,
+        nchi2z=nchi2z,
+        nPt=nPt,
+    )
+    if nEnergyDeriv <= 0.0:
+        raise ValueError(
+            "circular energy derivative dH_circ/dr must be positive (orbit is at or inside the PN ISCO)"
+        )
+    nFlux = num_eval(
+        flux_expr,
+        qmassratio=qmassratio,
+        nr=nr,
+        nchi1x=nchi1x,
+        nchi1y=nchi1y,
+        nchi1z=nchi1z,
+        nchi2x=nchi2x,
+        nchi2y=nchi2y,
+        nchi2z=nchi2z,
+    )
+    if nFlux <= 0.0:
+        raise ValueError("total energy and horizon mass flux must be positive")
 
     nPr = num_eval(
-        pr.p_r,
+        pr_expr,
         qmassratio=qmassratio,
         nr=nr,
         nchi1x=nchi1x,
@@ -107,10 +173,15 @@ def test_results_against_trusted() -> None:
             "tr_p_r",
         ],
     )
-    # Trusted values of the cases with spin were regenerated after correcting the cubic-in-spin
-    #   Hamiltonian (Levi & Steinhoff, arXiv:1410.2601, Eq. 3.12), which changes p_t and p_r, and
-    #   the signs of the in-plane-spin groups of p_r, which change p_r of the cases with in-plane
-    #   spin. The S1.p2 slip in the 3PN S1S2 Hamiltonian does not change these values.
+    # Trusted values of the cases with spin were updated after correcting:
+    #   (1) the cubic-in-spin Hamiltonian (Levi & Steinhoff, arXiv:1410.2601, Eq. 3.12),
+    #       which changes p_t and p_r;
+    #   (2) the signs of the in-plane-spin groups of p_r; and
+    #   (3) the misaligned-spin in-plane coupling in 2.5PN horizon absorption b_5_Mdot
+    #       (Poisson 2004, arXiv:gr-qc/0407050; Chatziioannou, Poisson, & Yunes 2013,
+    #       arXiv:1211.1686), which changes p_r only for cases with nonzero
+    #       chi_Az * (chi_Ax^2 + chi_Ay^2).
+    # The S1.p2 slip in the 3PN S1S2 Hamiltonian does not change these values.
     case_dict: Dict[str, bbh_params] = {
         "Mass ratio q=2, chi1= (0,0,0); chi2=(-0.3535, 0.3535, 0.5), radial separation r=10.8": bbh_params(
             q=2.0,
@@ -122,7 +193,7 @@ def test_results_against_trusted() -> None:
             chi2y=0.3535,
             chi2z=0.5,
             tr_p_t=0.0793500403866190,
-            tr_p_r=0.0005456207958547835,
+            tr_p_r=0.0005456073139561182,
         ),
         "Mass ratio q=8, chi1= (0, 0, 0.5); chi2=(0, 0, 0.5), radial separation r=11": bbh_params(
             q=8.0,
@@ -182,7 +253,7 @@ def test_results_against_trusted() -> None:
             chi2y=0.4,
             chi2z=-0.26,
             tr_p_t=0.1089395942089403,
-            tr_p_r=0.0020741500944494685,
+            tr_p_r=0.0020741582789374894,
         ),
     }
 
@@ -197,15 +268,18 @@ def test_results_against_trusted() -> None:
             nchi2y=value.chi2y,
             nchi2z=value.chi2z,
         )
-        # rel_error = abs(value.tr_p_t - p_t) / value.tr_p_t < 1e-13 -> abs(value.tr_p_t - p_t) < 1e-13 * value.tr_p_t
-        rel_error_p_t = abs(value.tr_p_t - p_t) / value.tr_p_t
-        rel_error_p_r = abs(value.tr_p_r - p_r) / value.tr_p_r
+        if not (isfinite(p_t) and isfinite(p_r)):
+            raise ValueError(
+                f"Error: evaluated momenta must be finite (got P_t={p_t}, P_r={p_r})"
+            )
+        rel_error_p_t = abs(value.tr_p_t - p_t) / abs(value.tr_p_t)
+        rel_error_p_r = abs(value.tr_p_r - p_r) / abs(value.tr_p_r)
         tol = 1.0e-13
-        if rel_error_p_t > tol:
+        if not rel_error_p_t <= tol:
             raise ValueError(
                 f"Error: p_t relative error ({rel_error_p_t}) too large, when compared with trusted value"
             )
-        if rel_error_p_r > tol:
+        if not rel_error_p_r <= tol:
             raise ValueError(
                 f"Error: p_r relative error ({rel_error_p_r}) too large, when compared with trusted value"
             )
