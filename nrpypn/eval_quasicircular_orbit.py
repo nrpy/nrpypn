@@ -23,9 +23,6 @@ from nrpypn.NRPyPN_shortcuts import (
     m1,
     m2,
     n12U,
-    n21U,
-    p1U,
-    p2U,
     r,
 )
 from nrpypn.PN_p_r import _circular_balance, _plane_hamiltonian
@@ -51,9 +48,7 @@ def _circular_expressions() -> Tuple[Tuple[sp.Expr, ...], _Expressions, _Express
     :return: Symbols (m1, m2, r, chi1U and chi2U components, Pt, M Omega), then (M Omega, -dM Omega/dr, p_t) and (partial H/partial r at fixed Pt, dH/dPt dp_t/dr, flux)
     """
     frequency = sp.Symbol("m_omega", positive=True)
-    h_plane = _plane_hamiltonian(
-        m1, m2, n12U, n21U, S1U=S1U, S2U=S2U, p1U=p1U, p2U=p2U, r=r
-    )
+    h_plane = _plane_hamiltonian(m1, m2, S1U=S1U, S2U=S2U, r=r)
     tangential, omega, radial_partial, momentum_term, flux = _circular_balance(
         h_plane,
         m1,

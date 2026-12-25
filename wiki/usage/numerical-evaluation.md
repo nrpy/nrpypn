@@ -26,10 +26,10 @@ The function takes the following arguments, in this order, with no defaults:
 
 | Argument | Meaning |
 | --- | --- |
-| `qmassratio` | Mass ratio `m2/m1`, enforced `>= 1`. |
-| `nr` | Dimensionless coordinate separation `r/M` (positive and finite, with `M = m1 + m2 = 1`). |
-| `nchi1x`, `nchi1y`, `nchi1z` | Dimensionless spin components of black hole 1 (`|chi1| <= 1`). |
-| `nchi2x`, `nchi2y`, `nchi2z` | Dimensionless spin components of black hole 2 (`|chi2| <= 1`). |
+| `qmassratio` | Mass ratio `m2/m1`, enforced `>= 1`. (Ev: `nrpypn/NRPyPN_shortcuts.py::_normalized_orbit`, `nrpypn/NRPyPN_shortcuts.py::num_eval`) |
+| `nr` | Dimensionless coordinate separation `r/M`, enforced positive and finite with `M = m1 + m2 = 1`. (Ev: `nrpypn/NRPyPN_shortcuts.py::_normalized_orbit`, `nrpypn/NRPyPN_shortcuts.py::num_eval`) |
+| `nchi1x`, `nchi1y`, `nchi1z` | Dimensionless spin components of black hole 1, enforced finite with spin norm at most one. (Ev: `nrpypn/NRPyPN_shortcuts.py::_checked_spin`, `nrpypn/NRPyPN_shortcuts.py::num_eval`) |
+| `nchi2x`, `nchi2y`, `nchi2z` | Dimensionless spin components of black hole 2, enforced finite with spin norm at most one. (Ev: `nrpypn/NRPyPN_shortcuts.py::_checked_spin`, `nrpypn/NRPyPN_shortcuts.py::num_eval`) |
 
 Evidence (descriptive behavior): `nrpypn/eval_p_t_and_p_r.py::eval__P_t__and__P_r`; `nrpypn/NRPyPN_shortcuts.py::num_eval`; corroboration: `nrpypn/quasicirc.py::main`.
 
@@ -85,18 +85,21 @@ Evidence (descriptive behavior): `nrpypn/NRPyPN_shortcuts.py::num_eval`; corrobo
 
 `_momentum_expressions` builds and caches (`@lru_cache(maxsize=1)`) the
 symbolic expressions for `p_t`, `p_r`, `M Omega`, `dH_circ/dr`, and total
-flux from `PN_p_r` and `_circular_balance`. `eval__P_t__and__P_r` evaluates
-`p_t`, checks that `M Omega > 0`, `dH_circ/dr > 0` (outside the PN ISCO),
-and `dE_GW/dt + dM/dt > 0`, and then evaluates `p_r` with that tangential
-value passed as `nPt`. It raises `ValueError` if any input or circular-branch
-inequality fails. It does not offer a radial-method argument. `PN_p_r.__init__`
+flux from one `_plane_hamiltonian` call, one `_circular_balance` call, and
+`_closed_form_p_r`. `eval__P_t__and__P_r` evaluates `p_t`, requires the three
+local positivity inequalities `M Omega > 0`, `dH_circ/dr > 0`, and
+`dE_GW/dt + dM/dt > 0`, and then evaluates `p_r` with that tangential value
+passed as `nPt`. It raises `ValueError` if any input check or local
+positivity inequality fails (note that `dH_circ/dr > 0` tests the local
+circular energy derivative denominator rather than global radial orbital
+stability). It does not offer a radial-method argument. `PN_p_r.__init__`
 defaults `use_alternative_approach_for_p_r` to `False`, which selects `f_p_r`.
 Choosing `True` requires constructing `PN_p_r` directly and selects
 `f_p_r_alternative__use_fullHam`. The alternative uses Hamiltonian
 derivatives without the same self-consistent truncation of higher-order
 terms; the two methods should not be treated as exactly equal expressions.
 
-Evidence (descriptive behavior): `nrpypn/eval_p_t_and_p_r.py::_momentum_expressions`, `nrpypn/eval_p_t_and_p_r.py::eval__P_t__and__P_r`; `nrpypn/PN_p_r.py::PN_p_r.__init__`.
+Evidence (descriptive behavior): `nrpypn/eval_p_t_and_p_r.py::_momentum_expressions`, `nrpypn/eval_p_t_and_p_r.py::eval__P_t__and__P_r`; `nrpypn/PN_p_r.py::_plane_hamiltonian`, `nrpypn/PN_p_r.py::_circular_balance`, `nrpypn/PN_p_r.py::_closed_form_p_r`, `nrpypn/PN_p_r.py::PN_p_r.__init__`.
 
 See [Scientific Evidence](../validation/scientific-evidence.md) for the
 distinction between implementation comparisons and scientific support.
@@ -171,7 +174,7 @@ Evidence (descriptive behavior): `nrpypn/NRPyPN_shortcuts.py::num_eval`; `nrpypn
 - [eval_p_t_and_p_r.py](../../nrpypn/eval_p_t_and_p_r.py) — `_momentum_expressions`, `eval__P_t__and__P_r`, and `test_results_against_trusted`.
 - [NRPyPN_shortcuts.py](../../nrpypn/NRPyPN_shortcuts.py) — shared symbols, `num_eval`, `_normalized_orbit`, and `_checked_spin`.
 - [PN_p_t.py](../../nrpypn/PN_p_t.py) — `PN_p_t.__init__` and `f_p_t`.
-- [PN_p_r.py](../../nrpypn/PN_p_r.py) — `_circular_balance`, `PN_p_r.__init__`, class docstring, `f_p_r`, `f_p_r_alternative__use_fullHam`, and the `__main__` block.
+- [PN_p_r.py](../../nrpypn/PN_p_r.py) — `_plane_hamiltonian`, `_circular_balance`, `_closed_form_p_r`, `PN_p_r.__init__`, class docstring, `f_p_r`, `f_p_r_alternative__use_fullHam`, and the `__main__` block.
 - [quasicirc.py](../../nrpypn/quasicirc.py) — `main` argument definitions, evaluator call, and missing-input guidance.
 - [eval_quasicircular_orbit.py](../../nrpypn/eval_quasicircular_orbit.py) — `eval_quasicircular_orbit`: frequency, chirp and drift evaluation.
 - [PN_small_eccentricity.py](../../nrpypn/PN_small_eccentricity.py) — `SmallEccentricityResponse`, `eval_small_eccentricity_response`, and `small_eccentricity_correction`: nonspinning 1PN response and additive correction.

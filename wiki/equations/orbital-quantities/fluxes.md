@@ -69,26 +69,36 @@ b_5^{(M)}=-\frac{1}{4}\sum_{A=1}^{2}\left(\frac{m_A}{M}\right)^3
 \right],
 \]
 
-where \(M=m_1+m_2\) and \(\boldsymbol\chi_A=\mathbf S_A/m_A^2\). For spins
-aligned with \(\mathbf l\) (\(\chi_{Ax}=\chi_{Ay}=0\)), the bracket reduces
-to \(1+3(\boldsymbol\chi_A\cdot\mathbf l)^2\); for purely in-plane spins
-(\(\boldsymbol\chi_A\cdot\mathbf l=0\)) or zero spins, \(b_5^{(M)}\)
-vanishes identically. The summed expression adds `b_5_Mdot` to `b[5]`, so its
-construction gives `dE_GW_dt_plus_dM_dt = dE_GW_dt + dM_dt`. `b_5_Mdot` has
-an overall negative factor and is not a positive magnitude by definition
-(prograde spins give negative \(\dot M\) and retrograde spins give positive
-\(\dot M\)). `PN_p_r.f_dr_dt` uses this sum directly as the numerator of its
-inward drift ratio, without an additional minus sign.
+where \(M=m_1+m_2\) and \(\boldsymbol\chi_A=\mathbf S_A/m_A^2\). This
+formula gives the orbit-averaged circular Newtonian-tide leading 2.5PN
+spinning Kerr horizon absorption for arbitrary spin orientations from
+Chatziioannou, Poisson, and Yunes (2013, `arXiv:1211.1686`, Eqs. 101, 102,
+and 106a, dropping higher-order magnetic terms at leading 2.5PN spinning
+order). For spins aligned or antialigned with \(\mathbf l\)
+(\(\chi_{Ax}=\chi_{Ay}=0\)), the bracket reduces to
+\(1+3(\boldsymbol\chi_A\cdot\mathbf l)^2\), matching Poisson (2004,
+`arXiv:gr-qc/0407050`, Eq. 9.48) and Ajith et al. (2007, `arXiv:0709.0093`,
+Eq. A.14); for purely in-plane spins (\(\boldsymbol\chi_A\cdot\mathbf l=0\))
+or zero spins, \(b_5^{(M)}\) vanishes identically. The summed expression adds
+`b_5_Mdot` to `b[5]`, so its construction gives
+`dE_GW_dt_plus_dM_dt = dE_GW_dt + dM_dt`. `b_5_Mdot` has an overall negative
+factor and is not a positive magnitude by definition (prograde spins give
+negative \(\dot M\) and retrograde spins give positive \(\dot M\)).
+`PN_p_r.f_dr_dt` uses this sum directly as the numerator of its inward drift
+ratio, without an additional minus sign.
 
 Evidence (descriptive behavior): `nrpypn/PN_dE_GW_dt_and_dM_dt.py::PN_dE_GW_dt_and_dM_dt.f_dE_GW_dt_and_dM_dt.f_compute_quantities`; `nrpypn/PN_p_r.py::PN_p_r.f_dr_dt`; corroboration: `nrpypn/tests/PN_dE_GW_dt_and_dM_dt.py::trusted_dict`.
 
 ### Bibliographic scope
 
 The module, class, and method docstrings attribute `dE_GW_dt` (with its
-`b[7]` correction) and the arbitrary-orientation 2.5PN horizon absorption
-`dM_dt` to external references and state the included PN orders explicitly.
-The coefficient assignments in `f_compute_quantities` decide which terms the
-code constructs.
+`b[7]` correction) to `arXiv:1502.01747` and Blanchet (2014), distinguish
+the original tutorial notebook's aligned-spin `dM_dt` restriction from this
+module's arbitrary-orientation extension, and cite Chatziioannou, Poisson,
+and Yunes (2013, `arXiv:1211.1686`, Eqs. 101, 102, and 106a), Poisson (2004,
+`arXiv:gr-qc/0407050`, Eq. 9.48), and Ajith et al. (2007, `arXiv:0709.0093`,
+Eq. A.14). The coefficient assignments in `f_compute_quantities` decide
+which terms the code constructs.
 
 Evidence (descriptive behavior): `nrpypn/PN_dE_GW_dt_and_dM_dt.py::PN_dE_GW_dt_and_dM_dt`.
 

@@ -212,6 +212,22 @@ def num_eval(
     Traceback (most recent call last):
         ...
     ValueError: Expression still contains unresolved symbols: Pt
+    >>> num_eval(r, nchi1x=0.8, nchi1y=0.8)
+    Traceback (most recent call last):
+        ...
+    ValueError: chi1 must have norm at most one
+    >>> _checked_spin((0.0, 0.0), "chi1")
+    Traceback (most recent call last):
+        ...
+    ValueError: chi1 must have three components
+    >>> num_eval(sp.I)
+    Traceback (most recent call last):
+        ...
+    ValueError: Expression did not evaluate to a real float: 1.0*I
+    >>> num_eval(sp.Float("1e400"))
+    Traceback (most recent call last):
+        ...
+    ValueError: Expression evaluated to a non-finite value: inf
     """
     # DERIVED QUANTITIES BELOW
     # We want m1+m2 = 1, so that

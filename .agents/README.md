@@ -167,11 +167,12 @@ physical-case regression in addition to the affected module checks:
 python -c 'from nrpypn.eval_p_t_and_p_r import test_results_against_trusted; test_results_against_trusted()'
 ```
 
-This calls the stored relative-error comparison with tolerance `1e-13`, but the
-comparison alone can accept NaN momenta. Require finite tangential and radial
-momenta for every case before interpreting its success as agreement. Use the
-finite-output wrapper in [Expression Regressions](../wiki/validation/expression-regressions.md#physical-case-momentum-regression)
-in the isolated copy. This is regression evidence, not an independent derivation. For CLI changes, also exercise argument handling and representative
+This calls `test_results_against_trusted()`, which verifies finite tangential
+and radial momenta for every case and compares relative errors against
+tolerance `1e-13` (rejecting non-finite or `NaN` values directly). See
+[Expression Regressions](../wiki/validation/expression-regressions.md#physical-case-momentum-regression)
+for the regression cases and the independent `evaluate_finite` wrapper in
+`.github/full_nrpy_local_ci.sh`. This is regression evidence, not an independent derivation. For CLI changes, also exercise argument handling and representative
 numerical input, starting with:
 
 ```bash

@@ -16,7 +16,7 @@ Author:  Zach Etienne
          zachetie **at** gmail **dot* com
 """
 
-from typing import List, Optional, Tuple, cast
+from typing import List, Optional, Tuple
 
 import nrpy.indexedexp as ixp
 import nrpy.validate_expressions.validate_expressions as ve
@@ -36,67 +36,48 @@ from nrpypn.PN_p_t import PN_p_t
 def _plane_hamiltonian(
     m1: sp.Expr,
     m2: sp.Expr,
-    n12U: List[sp.Expr],
-    n21U: List[sp.Expr],
     *,
     S1U: List[sp.Expr],
     S2U: List[sp.Expr],
-    p1U: List[sp.Expr],
-    p2U: List[sp.Expr],
     r: sp.Expr,
 ) -> sp.Expr:
     """
     Assemble the Hamiltonian for instantaneous motion in the xy plane.
 
+    Pass the exact canonical plane unit vectors n12 = (1, 0, 0),
+    n21 = (-1, 0, 0) and momenta p1 = (-Pr, Pt, 0), p2 = (Pr, -Pt, 0)
+    directly to each Hamiltonian constructor rather than substituting
+    caller-supplied vectors afterward.
+
     :param m1: Mass of object 1
     :param m2: Mass of object 2
-    :param n12U: Unit vector (x1 - x2)/r12, from object 2 to object 1
-    :param n21U: Unit vector n21U = -n12U
     :param S1U: Spin vector of object 1
     :param S2U: Spin vector of object 2
-    :param p1U: Momentum vector of object 1
-    :param p2U: Momentum vector of object 2
     :param r: Separation between object 1 and object 2 (dimensionless r/M with M = m1 + m2 = 1)
     :return: Hamiltonian in terms of Pt and Pr, with p1 = (-Pr, Pt, 0), p2 = -p1, n12 = (1, 0, 0), and n21 = (-1, 0, 0)
     """
+    n12_plane: List[sp.Expr] = [sp.Integer(1), sp.Integer(0), sp.Integer(0)]
+    n21_plane: List[sp.Expr] = [sp.Integer(-1), sp.Integer(0), sp.Integer(0)]
+    p1_plane: List[sp.Expr] = [-Pr, Pt, sp.Integer(0)]
+    p2_plane: List[sp.Expr] = [Pr, -Pt, sp.Integer(0)]
 
-    def make_replacements(expr: sp.Expr) -> sp.Expr:
-        zero = sp.sympify(0)
-        one = sp.sympify(1)
-        return cast(
-            sp.Expr,
-            expr.subs(p1U[1], Pt)
-            .subs(p2U[1], -Pt)
-            .subs(p1U[2], zero)
-            .subs(p2U[2], zero)
-            .subs(p1U[0], -Pr)
-            .subs(p2U[0], Pr)
-            .subs(n12U[0], one)
-            .subs(n12U[1], zero)
-            .subs(n12U[2], zero)
-            .subs(n21U[0], -one)
-            .subs(n21U[1], zero)
-            .subs(n21U[2], zero),
-        )
+    H_NS = PN_Hamiltonian_NS(m1, m2, p1_plane, n12_plane, r)
+    hamiltonian: sp.Expr = H_NS.H_Newt + H_NS.H_NS_1PN + H_NS.H_NS_2PN + H_NS.H_NS_3PN
 
-    H_NS = PN_Hamiltonian_NS(m1, m2, p1U, n12U, r)
-
-    hamiltonian = make_replacements(
-        H_NS.H_Newt + H_NS.H_NS_1PN + H_NS.H_NS_2PN + H_NS.H_NS_3PN
+    H_SO = PN_Hamiltonian_SO(
+        m1, m2, n12_plane, n21_plane, S1U, S2U, p1_plane, p2_plane, r
     )
+    hamiltonian += H_SO.H_SO_1p5PN + H_SO.H_SO_2p5PN + H_SO.H_SO_3p5PN
 
-    H_SO = PN_Hamiltonian_SO(m1, m2, n12U, n21U, S1U, S2U, p1U, p2U, r)
-    hamiltonian += make_replacements(
-        H_SO.H_SO_1p5PN + H_SO.H_SO_2p5PN + H_SO.H_SO_3p5PN
+    H_SS = PN_Hamiltonian_SS(
+        m1, m2, n12_plane, n21_plane, S1U, S2U, p1_plane, p2_plane, r
     )
+    hamiltonian += H_SS.H_SS_2PN + H_SS.H_SS_S1S2_3PN + H_SS.H_SS_S1sq_S2sq_3PN
 
-    H_SS = PN_Hamiltonian_SS(m1, m2, n12U, n21U, S1U, S2U, p1U, p2U, r)
-    hamiltonian += make_replacements(
-        H_SS.H_SS_2PN + H_SS.H_SS_S1S2_3PN + H_SS.H_SS_S1sq_S2sq_3PN
+    H_SSS = PN_Hamiltonian_SSS(
+        m1, m2, n12_plane, n21_plane, S1U, S2U, p1_plane, p2_plane, r
     )
-
-    H_SSS = PN_Hamiltonian_SSS(m1, m2, n12U, n21U, S1U, S2U, p1U, p2U, r)
-    hamiltonian += make_replacements(H_SSS.H_SSS_3PN)
+    hamiltonian += H_SSS.H_SSS_3PN
     return hamiltonian
 
 
@@ -141,6 +122,63 @@ def _circular_balance(
         m_omega if flux_frequency is None else flux_frequency, m1, m2, n12U, S1U, S2U
     ).dE_GW_dt_plus_dM_dt
     return p_t, m_omega, radial_partial, momentum_term, flux
+
+
+def _closed_form_p_r(
+    m1: sp.Expr,
+    m2: sp.Expr,
+    chi1U: List[sp.Expr],
+    chi2U: List[sp.Expr],
+    r: sp.Expr,
+    dr_dt: sp.Expr,
+) -> sp.Expr:
+    """
+    Assemble the closed-form 3.5PN radial momentum expression from dr_dt.
+
+    :param m1: Mass of object 1
+    :param m2: Mass of object 2
+    :param chi1U: Dimensionless spin vector of object 1
+    :param chi2U: Dimensionless spin vector of object 2
+    :param r: Separation between object 1 and object 2 (dimensionless r/M with M = m1 + m2 = 1)
+    :param dr_dt: Inward radial drift -dr/dt
+    :return: Closed-form radial momentum expression
+    """
+    q = m2 / m1  # It is assumed that q >= 1, so m2 >= m1.
+    chi1x = chi1U[0]
+    chi1y = chi1U[1]
+    chi1z = chi1U[2]
+    chi2x = chi2U[0]
+    chi2y = chi2U[1]
+    chi2z = chi2U[2]
+    # fmt: off
+    p_r_num = (-dr_dt
+               +(+(6*q+13)*q**2*chi1x*chi2y/(4*(q+1)**4)
+                 +(6*q+ 1)*q**2*chi2x*chi2y/(4*(q+1)**4)
+                 +chi1y*(+q*(   q+6)*chi1x/(4*(q+1)**4)
+                         +q*(13*q+6)*chi2x/(4*(q+1)**4)))/r**div(7,2)
+               +(+chi1z*(-3*q   *(5*q+3)*chi1x*chi2y/(2*(q+1)**4)
+                         +3*q**2*(3*q+5)*chi2x*chi2y/(2*(q+1)**4))
+                 +chi1y*chi2z*(-3*q**2*(3*q+5)*chi2x/(2*(q+1)**4)
+                               +3*q   *(5*q+3)*chi1x/(2*(q+1)**4)))/r**4)
+    p_r_den = (-(q+1)**2/q - (-7*q**2-15*q-7)/(2*q*r)
+               -(47*q**4 + 229*q**3 + 363*q**2 + 229*q + 47)/(8*q*(q+1)**2*r**2)
+               -(+( 4*q**2 + 11*q + 12)*chi1z/(4*q*(q+1))
+                 +(12*q**2 + 11*q +  4)*chi2z/(4*  (q+1)))/r**div(5,2)
+               -(+(- 53*q**5 - 357*q**4 - 1097*q**3 - 1486*q**2 - 842*q - 144)*chi1z/(16*q*(q+1)**4)
+                 +(-144*q**5 - 842*q**4 - 1486*q**3 - 1097*q**2 - 357*q -  53)*chi2z/(16  *(q+1)**4))/r**div(7,2)
+               -(+(  q**2 + 9*q + 9)*chi1x**2/(2*q*(q+1)**2)
+                 +(3*q**2 + 5*q + 3)*chi2x*chi1x/((q+1)**2)
+                 +(3*q**2 + 8*q + 3)*chi1y*chi2y/(2*(q+1)**2)
+                 -9*q**2*chi2y**2/(4*(q+1))
+                 +(3*q**2 + 8*q + 3)*chi1z*chi2z/(2*(q+1)**2)
+                 -9*q**2*chi2z**2/(4*(q+1))
+                 +(9*q**3 + 9*q**2 + q)*chi2x**2/(2*(q+1)**2)
+                 +(-363*q**6 - 2608*q**5 - 7324*q**4 - 10161*q**3 - 7324*q**2 - 2608*q - 363)/(48*q*(q+1)**4)
+                 -9*chi1y**2/(4*q*(q+1))
+                 -9*chi1z**2/(4*q*(q+1)) - sp.pi**2/16)/r**3)
+    # fmt: on
+    result: sp.Expr = p_r_num / p_r_den
+    return result
 
 
 class PN_p_r:
@@ -221,9 +259,8 @@ class PN_p_r:
         :param p2U: Momentum vector of object 2
         :param r: Separation between object 1 and object 2
         """
-        self.Htot_xyplane_binary = _plane_hamiltonian(
-            m1, m2, n12U, n21U, S1U=S1U, S2U=S2U, p1U=p1U, p2U=p2U, r=r
-        )
+        del n12U, n21U, p1U, p2U
+        self.Htot_xyplane_binary = _plane_hamiltonian(m1, m2, S1U=S1U, S2U=S2U, r=r)
 
     # Function for computing dr/dt
     def f_dr_dt(
@@ -385,43 +422,9 @@ class PN_p_r:
         :param p2U: Momentum vector of object 2
         :param r: Separation between object 1 and object 2
         """
-        q = m2 / m1  # It is assumed that q >= 1, so m2 >= m1.
         self.f_Htot_xyplane_binary(m1, m2, n12U, n21U, S1U, S2U, p1U, p2U, r)
         self.f_dr_dt(self.Htot_xyplane_binary, m1, m2, n12U, chi1U, chi2U, S1U, S2U, r)
-        chi1x = chi1U[0]
-        chi1y = chi1U[1]
-        chi1z = chi1U[2]
-        chi2x = chi2U[0]
-        chi2y = chi2U[1]
-        chi2z = chi2U[2]
-        # fmt: off
-        p_r_num = (-self.dr_dt
-                   +(+(6*q+13)*q**2*chi1x*chi2y/(4*(q+1)**4)
-                     +(6*q+ 1)*q**2*chi2x*chi2y/(4*(q+1)**4)
-                     +chi1y*(+q*(   q+6)*chi1x/(4*(q+1)**4)
-                             +q*(13*q+6)*chi2x/(4*(q+1)**4)))/r**div(7,2)
-                   +(+chi1z*(-3*q   *(5*q+3)*chi1x*chi2y/(2*(q+1)**4)
-                             +3*q**2*(3*q+5)*chi2x*chi2y/(2*(q+1)**4))
-                     +chi1y*chi2z*(-3*q**2*(3*q+5)*chi2x/(2*(q+1)**4)
-                                   +3*q   *(5*q+3)*chi1x/(2*(q+1)**4)))/r**4)
-        p_r_den = (-(q+1)**2/q - (-7*q**2-15*q-7)/(2*q*r)
-                   -(47*q**4 + 229*q**3 + 363*q**2 + 229*q + 47)/(8*q*(q+1)**2*r**2)
-                   -(+( 4*q**2 + 11*q + 12)*chi1z/(4*q*(q+1))
-                     +(12*q**2 + 11*q +  4)*chi2z/(4*  (q+1)))/r**div(5,2)
-                   -(+(- 53*q**5 - 357*q**4 - 1097*q**3 - 1486*q**2 - 842*q - 144)*chi1z/(16*q*(q+1)**4)
-                     +(-144*q**5 - 842*q**4 - 1486*q**3 - 1097*q**2 - 357*q -  53)*chi2z/(16  *(q+1)**4))/r**div(7,2)
-                   -(+(  q**2 + 9*q + 9)*chi1x**2/(2*q*(q+1)**2)
-                     +(3*q**2 + 5*q + 3)*chi2x*chi1x/((q+1)**2)
-                     +(3*q**2 + 8*q + 3)*chi1y*chi2y/(2*(q+1)**2)
-                     -9*q**2*chi2y**2/(4*(q+1))
-                     +(3*q**2 + 8*q + 3)*chi1z*chi2z/(2*(q+1)**2)
-                     -9*q**2*chi2z**2/(4*(q+1))
-                     +(9*q**3 + 9*q**2 + q)*chi2x**2/(2*(q+1)**2)
-                     +(-363*q**6 - 2608*q**5 - 7324*q**4 - 10161*q**3 - 7324*q**2 - 2608*q - 363)/(48*q*(q+1)**4)
-                     -9*chi1y**2/(4*q*(q+1))
-                     -9*chi1z**2/(4*q*(q+1)) - sp.pi**2/16)/r**3)
-        # fmt: on
-        self.p_r = p_r_num / p_r_den
+        self.p_r = _closed_form_p_r(m1, m2, chi1U, chi2U, r, self.dr_dt)
 
 
 if __name__ == "__main__":

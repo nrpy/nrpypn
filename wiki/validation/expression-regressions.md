@@ -105,9 +105,11 @@ Evidence (descriptive behavior): `nrpypn/eval_p_t_and_p_r.py::test_results_again
 before computing relative errors, divides by `abs(value.tr_p_t)` and
 `abs(value.tr_p_r)`, and rejects with `if not rel_error_p_t <= tol:` and
 `if not rel_error_p_r <= tol:` so `NaN` values cannot bypass the tolerance
-check.
+check. `.github/full_nrpy_local_ci.sh` also retains an independent
+`evaluate_finite` wrapper around `eval__P_t__and__P_r` as defense in depth
+when running the full local CI script.
 
-Evidence (descriptive behavior): `nrpypn/eval_p_t_and_p_r.py::test_results_against_trusted`.
+Evidence (descriptive behavior): `nrpypn/eval_p_t_and_p_r.py::test_results_against_trusted`; corroboration: `.github/full_nrpy_local_ci.sh::evaluate_finite`.
 
 The comments beside `case_dict` state that spinning-case values were updated
 after the cubic-in-spin, in-plane-spin-sign, and misaligned-spin 2.5PN horizon
@@ -131,6 +133,7 @@ Evidence (descriptive behavior): `nrpypn/eval_p_t_and_p_r.py::test_results_again
 - [PN_p_r.py](../../nrpypn/PN_p_r.py) — `PN_p_r.__init__`, `__main__`.
 - [PN_dE_GW_dt_and_dM_dt.py](../../nrpypn/PN_dE_GW_dt_and_dM_dt.py) — `PN_dE_GW_dt_and_dM_dt`.
 - [Numerical evaluator](../../nrpypn/eval_p_t_and_p_r.py) — `eval__P_t__and__P_r`, `test_results_against_trusted`.
+- [Full local CI script](../../.github/full_nrpy_local_ci.sh) — `evaluate_finite` physical-case wrapper.
 - [Nonspinning results](../../nrpypn/tests/PN_Hamiltonian_NS.py) — `trusted_dict`.
 - [Spin-orbit results](../../nrpypn/tests/PN_Hamiltonian_SO.py) — `trusted_dict`.
 - [Spin-spin results](../../nrpypn/tests/PN_Hamiltonian_SS.py) — `trusted_dict`.

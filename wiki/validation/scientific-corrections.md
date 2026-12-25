@@ -5,11 +5,14 @@
 
 ## Summary
 
-The README and source docstrings identify inherited errors in cubic-in-spin,
-spin-spin, spin-orbit, closed-form radial-momentum, and 2.5PN horizon
-mass-flux expressions. The affected docstrings explain why comparisons missed
-them and which quantities change. Their mathematical justifications and the
-numerical references updated afterward provide different kinds of evidence.
+The README and source docstrings identify four earlier inherited errors in
+cubic-in-spin, spin-spin, spin-orbit, and closed-form radial-momentum
+expressions; the flux module separately extends the leading 2.5PN spinning
+horizon mass-flux coefficient from aligned spins to arbitrary 3D spin
+orientations. The affected docstrings explain why earlier comparisons missed
+each change and which quantities are affected. Their mathematical
+justifications and the numerical references updated afterward provide
+different kinds of evidence.
 
 ## Detail
 
@@ -89,26 +92,27 @@ Evidence (descriptive behavior): `nrpypn/PN_p_r.py::PN_p_r.f_p_r`; corroboration
 
 ### Misaligned-Spin 2.5PN Horizon Absorption Flux
 
-`PN_dE_GW_dt_and_dM_dt` implements the leading 2.5PN Kerr horizon absorption
-coefficient for arbitrary 3D spin orientations,
-
+Unlike the four earlier corrections recorded in `README.md`, this change
+extends the original notebook's aligned-spin 2.5PN horizon mass-flux term to
+arbitrary 3D spin orientations using the orbit-averaged circular Newtonian-tide
+coefficient defined in
+[Energy Flux and Mass Change](../equations/orbital-quantities/fluxes.md#mass-change-and-the-summed-flux).
+An earlier transcription applied the aligned-spin Alvi / Ajith et al. Eq.
+(A.14) expression directly to the z-projections
+\(\boldsymbol\chi_A\cdot\mathbf l\), omitting the signed mass-weighted
+in-plane correction
 \[
-b_5^{(M)}=-\frac{1}{4}\sum_{A=1}^{2}\left(\frac{m_A}{M}\right)^3
-(\boldsymbol\chi_A\cdot\mathbf l)\left[
-1+\frac{9}{8}|\boldsymbol\chi_A|^2
-+\frac{15}{8}(\boldsymbol\chi_A\cdot\mathbf l)^2
-\right].
+\Delta b_5^{(M)}=-\frac{9}{32}\sum_{A=1}^{2}\left(\frac{m_A}{M}\right)^3
+(\boldsymbol\chi_A\cdot\mathbf l)\left(\chi_{Ax}^2+\chi_{Ay}^2\right).
 \]
-
-An earlier transcription applied the aligned-spin Alvi expression directly to
-the z-projections \(\boldsymbol\chi_A\cdot\mathbf l\), omitting the in-plane
-coupling \(-\frac{9}{32}\sum_{A=1}^{2}(m_A/M)^3(\boldsymbol\chi_A\cdot\mathbf l)(\chi_{Ax}^2+\chi_{Ay}^2)\).
-Nonspinning, aligned-spin, and purely equatorial cases are unchanged by this
-correction; misaligned-spin cases with nonzero
-\(\chi_{Az}(\chi_{Ax}^2+\chi_{Ay}^2)\) change `dM_dt`, `dE_GW_dt_plus_dM_dt`,
-`dr_dt`, and `p_r`. The reference dictionaries for the flux and radial-momentum
-modules and the misaligned-spin entries of `case_dict` in
-`test_results_against_trusted()` record the corrected values.
+Nonspinning, aligned-spin, and purely equatorial cases have
+\(\Delta b_5^{(M)}=0\), and two misaligned spins with opposite signs of
+\(\chi_{Az}\) can cancel in the mass-weighted sum even when each body's
+individual product \(\chi_{Az}(\chi_{Ax}^2+\chi_{Ay}^2)\) is nonzero.
+Misaligned-spin configurations with nonzero \(\Delta b_5^{(M)}\) change
+`dM_dt`, `dE_GW_dt_plus_dM_dt`, `dr_dt`, and `p_r`. The reference dictionaries
+for the flux and radial-momentum modules and the two misaligned-spin entries
+of `case_dict` in `test_results_against_trusted()` record the updated values.
 
 Evidence (descriptive behavior): `nrpypn/PN_dE_GW_dt_and_dM_dt.py::PN_dE_GW_dt_and_dM_dt.f_dE_GW_dt_and_dM_dt`; corroboration: `nrpypn/eval_p_t_and_p_r.py::test_results_against_trusted`, `nrpypn/tests/PN_dE_GW_dt_and_dM_dt.py::trusted_dict`.
 

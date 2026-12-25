@@ -17,12 +17,12 @@ pointwise equality of the unexpanded expressions is not promised.
 
 `f_Htot_xyplane_binary` adds the nonspinning, spin-orbit, spin-spin, and
 cubic-spin contributions and assumes unit total mass \(M=m_1+m_2=1\) with
-dimensionless separation \(r=r_{\rm phys}/M\). `_plane_hamiltonian.make_replacements`
-substitutes the passed direction and momentum vectors directly to
-\(\mathbf n_{12}=(1,0,0)\), \(\mathbf n_{21}=(-1,0,0)\),
-\(\mathbf p_1=(-P_r,P_t,0)\), and \(\mathbf p_2=(P_r,-P_t,0)\), whether the
-caller supplies the shortcut aliases (`n12U = nU`, `n21U = -nU`) or
-independent direction symbols. It stores the result as
+dimensionless separation \(r=r_{\rm phys}/M\). `_plane_hamiltonian` passes the
+exact canonical plane vectors \(\mathbf n_{12}=(1,0,0)\),
+\(\mathbf n_{21}=(-1,0,0)\), \(\mathbf p_1=(-P_r,P_t,0)\), and
+\(\mathbf p_2=(P_r,-P_t,0)\) directly to each Hamiltonian constructor,
+avoiding pattern-substitution collisions on numeric direction or momentum
+inputs. It stores the result as
 `Htot_xyplane_binary`, denoted \(H\) below. Positive `Pr` is inward for
 body 1 at positive x, and `dr_dt` means \(v_{\rm in}=-dr/dt\).
 
@@ -111,14 +111,15 @@ Evidence (descriptive behavior): `nrpypn/PN_p_r.py::PN_p_r.f_p_r_alternative__us
 
 ### Closed expression and comparison order
 
-The default `f_p_r` computes `p_r_num / p_r_den`. Its numerator starts
+The default `f_p_r` delegates to `_closed_form_p_r` to compute
+`p_r_num / p_r_den`. Its numerator starts
 with `-self.dr_dt`, followed by in-plane-spin groups multiplying
 \(r^{-7/2}\) and \(r^{-4}\). Its denominator starts with
 \(-(1+Q)^2/Q\), where \(Q=m_2/m_1\). These leading signs give the
 Newtonian reduction \(p_r\approx Qv_{\rm in}/(1+Q)^2\) when the spin
 groups and inverse-separation corrections are omitted.
 
-Evidence (descriptive behavior): `nrpypn/PN_p_r.py::PN_p_r.f_p_r`; corroboration: `nrpypn/PN_Hamiltonian_NS.py::PN_Hamiltonian_NS.f_H_Newt__H_NS_1PN__H_NS_2PN`.
+Evidence (descriptive behavior): `nrpypn/PN_p_r.py::_closed_form_p_r`, `nrpypn/PN_p_r.py::PN_p_r.f_p_r`; corroboration: `nrpypn/PN_Hamiltonian_NS.py::PN_Hamiltonian_NS.f_H_Newt__H_NS_1PN__H_NS_2PN`.
 
 The `f_p_r` docstring reports that its in-plane-spin signs and cubic-spin
 factors agree with the alternative route through the orders retained.
@@ -137,7 +138,7 @@ This page does not independently verify the cited paper's sign convention.
 
 ## Sources
 
-- [PN_p_r.py](../../../nrpypn/PN_p_r.py) — `_plane_hamiltonian`, `_circular_balance`, `PN_p_r.__init__`, `f_Htot_xyplane_binary`, `f_dr_dt`, `f_p_r_alternative__use_fullHam`, `f_p_r`, and module `__main__` comparisons.
+- [PN_p_r.py](../../../nrpypn/PN_p_r.py) — `_plane_hamiltonian`, `_circular_balance`, `_closed_form_p_r`, `PN_p_r.__init__`, `f_Htot_xyplane_binary`, `f_dr_dt`, `f_p_r_alternative__use_fullHam`, `f_p_r`, and module `__main__` comparisons.
 - [NRPyPN_shortcuts.py](../../../nrpypn/NRPyPN_shortcuts.py) — derived vectors and `num_eval`.
 - [quasicirc.py](../../../nrpypn/quasicirc.py) — `main`, frame and momentum instructions.
 - [eval_p_t_and_p_r.py](../../../nrpypn/eval_p_t_and_p_r.py) — `eval__P_t__and__P_r`.

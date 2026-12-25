@@ -24,13 +24,10 @@ from nrpypn.NRPyPN_shortcuts import (
     m1,
     m2,
     n12U,
-    n21U,
     num_eval,
-    p1U,
-    p2U,
     r,
 )
-from nrpypn.PN_p_r import PN_p_r, _circular_balance
+from nrpypn.PN_p_r import _circular_balance, _closed_form_p_r, _plane_hamiltonian
 
 
 @lru_cache(maxsize=1)
@@ -40,9 +37,9 @@ def _momentum_expressions() -> Tuple[sp.Expr, sp.Expr, sp.Expr, sp.Expr, sp.Expr
 
     :return: Tuple (p_t, p_r, M Omega, dH_circ/dr, dE_GW/dt + dM/dt)
     """
-    pr = PN_p_r(m1, m2, n12U, n21U, chi1U, chi2U, S1U, S2U, p1U, p2U, r)
+    h_plane = _plane_hamiltonian(m1, m2, S1U=S1U, S2U=S2U, r=r)
     pt_expr, m_omega_expr, radial_partial, momentum_term, flux_expr = _circular_balance(
-        pr.Htot_xyplane_binary,
+        h_plane,
         m1,
         m2,
         n12U,
@@ -52,7 +49,10 @@ def _momentum_expressions() -> Tuple[sp.Expr, sp.Expr, sp.Expr, sp.Expr, sp.Expr
         S2U=S2U,
         r=r,
     )
-    return pt_expr, pr.p_r, m_omega_expr, radial_partial + momentum_term, flux_expr
+    energy_deriv_expr = radial_partial + momentum_term
+    dr_dt_expr = flux_expr / energy_deriv_expr
+    pr_expr = _closed_form_p_r(m1, m2, chi1U, chi2U, r, dr_dt_expr)
+    return pt_expr, pr_expr, m_omega_expr, energy_deriv_expr, flux_expr
 
 
 def eval__P_t__and__P_r(
@@ -77,7 +77,23 @@ def eval__P_t__and__P_r(
     :param nchi2y: y-component of the dimensionless spin vector for BH 2
     :param nchi2z: z-component of the dimensionless spin vector for BH 2
     :return: Tuple containing the numerical values for P_t (the tangential momentum) and P_r (the radial momentum)
-    :raises ValueError: If inputs are outside the physical domain or the separation lies outside the positive-frequency, positive-flux, outside-ISCO circular branch
+    :raises ValueError: If inputs are outside the physical domain or any of M Omega, dH_circ/dr, or total energy and horizon mass flux is non-positive
+
+    >>> p_t, p_r = eval__P_t__and__P_r(1.0, 12.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+    >>> p_t > 0.0 and p_r > 0.0
+    True
+    >>> eval__P_t__and__P_r(1.0, 0.8, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+    Traceback (most recent call last):
+        ...
+    ValueError: M Omega must be positive
+    >>> eval__P_t__and__P_r(1.0, 4.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+    Traceback (most recent call last):
+        ...
+    ValueError: circular energy derivative dH_circ/dr must be positive
+    >>> eval__P_t__and__P_r(2.0, 0.1, 0.0, 0.0, -0.99, 0.0, 0.0, -0.99)
+    Traceback (most recent call last):
+        ...
+    ValueError: total energy and horizon mass flux must be positive
     """
     pt_expr, pr_expr, m_omega_expr, energy_deriv_expr, flux_expr = (
         _momentum_expressions()
@@ -120,9 +136,7 @@ def eval__P_t__and__P_r(
         nPt=nPt,
     )
     if nEnergyDeriv <= 0.0:
-        raise ValueError(
-            "circular energy derivative dH_circ/dr must be positive (orbit is at or inside the PN ISCO)"
-        )
+        raise ValueError("circular energy derivative dH_circ/dr must be positive")
     nFlux = num_eval(
         flux_expr,
         qmassratio=qmassratio,
@@ -286,3 +300,15 @@ def test_results_against_trusted() -> None:
         print(value.tr_p_t, value.tr_p_r, key)
         print(p_t, p_r, key)
         print(rel_error_p_t, rel_error_p_r)
+
+
+if __name__ == "__main__":
+    import doctest
+    import sys
+
+    results = doctest.testmod()
+    if results.failed > 0:
+        print(f"Doctest failed: {results.failed} of {results.attempted} test(s)")
+        sys.exit(1)
+    else:
+        print(f"Doctest passed: All {results.attempted} test(s) passed")
