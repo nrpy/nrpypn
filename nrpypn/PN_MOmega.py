@@ -32,7 +32,8 @@ class PN_MOmega:
 
     The expression has the form
     MOmega = 1/r^(3/2) * (1 + sum_{k=2}^7 (a_k/r^{k/2})),
-    where the methods below construct the a_k terms.
+    where r is the dimensionless separation r_phys / M (assuming M = m1 + m2 = 1)
+    and the methods below construct the a_k terms.
     """
 
     def __init__(
@@ -64,7 +65,7 @@ class PN_MOmega:
         chi2z: sp.Expr,
     ) -> None:
         """
-        Construct terms a_2, a_3, and a_4 from Eq A2 of Ramos-Buades, Husa, and Pratten (2018).
+        Construct terms a_2, a_3, and a_4 from Eq A1 of Ramos-Buades, Husa, and Pratten (2018).
 
         https://arxiv.org/abs/1810.00036
         These terms have been independently validated

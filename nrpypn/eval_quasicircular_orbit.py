@@ -5,30 +5,14 @@ Author: Zachariah B. Etienne
         zachetie **at** gmail **dot* com
 """
 
-from functools import lru_cache
-from math import hypot, isfinite
+from math import isfinite
 from sys import float_info
 from typing import NamedTuple, Tuple
 
 import sympy as sp
 
-from nrpypn.NRPyPN_shortcuts import (
-    S1U,
-    S2U,
-    Pt,
-    _finite_float,
-    _normalized_orbit,
-    chi1U,
-    chi2U,
-    m1,
-    m2,
-    n12U,
-    n21U,
-    p1U,
-    p2U,
-    r,
-)
-from nrpypn.PN_p_r import _circular_balance, _plane_hamiltonian
+from nrpypn.NRPyPN_shortcuts import _checked_spin, _normalized_orbit
+from nrpypn.PN_p_r import _circular_expressions
 
 
 class QuasicircularOrbit(NamedTuple):
@@ -40,66 +24,6 @@ class QuasicircularOrbit(NamedTuple):
 
 
 Spin = Tuple[float, float, float]
-_Expressions = Tuple[sp.Expr, sp.Expr, sp.Expr]
-
-
-def _checked_spin(spin: Spin, name: str) -> Spin:
-    """
-    Check an instantaneous dimensionless spin vector.
-
-    :param spin: Three spin components in the orbital frame
-    :param name: Argument name used in the error message
-    :return: The components as finite floats
-    :raises ValueError: If the spin does not have three finite components or its norm exceeds one
-    """
-    try:
-        x_component, y_component, z_component = spin
-    except (TypeError, ValueError) as exc:
-        raise ValueError(f"{name} must have three components") from exc
-    x, y, z = (
-        _finite_float(component, name)
-        for component in (x_component, y_component, z_component)
-    )
-    if hypot(hypot(x, y), z) > 1.0:
-        raise ValueError(f"{name} must have norm at most one")
-    return x, y, z
-
-
-@lru_cache(maxsize=1)
-def _circular_expressions() -> Tuple[Tuple[sp.Expr, ...], _Expressions, _Expressions]:
-    """
-    Build the expressions from the same equations used in the radial drift.
-
-    :return: Symbols (m1, m2, r, chi1U and chi2U components, Pt, M Omega), then (M Omega, -dM Omega/dr, p_t) and (partial H/partial r at fixed Pt, dH/dPt dp_t/dr, flux)
-    """
-    frequency = sp.Symbol("m_omega", positive=True)
-    h_plane = _plane_hamiltonian(
-        m1, m2, n12U, n21U, S1U=S1U, S2U=S2U, p1U=p1U, p2U=p2U, r=r
-    )
-    tangential, omega, radial_partial, momentum_term, flux = _circular_balance(
-        h_plane,
-        m1,
-        m2,
-        n12U,
-        chi1U,
-        chi2U=chi2U,
-        S1U=S1U,
-        S2U=S2U,
-        r=r,
-        flux_frequency=frequency,
-    )
-    spins = dict(
-        zip(S1U + S2U, [m1**2 * chi for chi in chi1U] + [m2**2 * chi for chi in chi2U])
-    )
-    return (
-        (m1, m2, r, *chi1U, *chi2U, Pt, frequency),
-        (omega, -sp.diff(omega, r), tangential),
-        (
-            radial_partial.xreplace(spins),
-            momentum_term.xreplace(spins),
-            flux.xreplace(spins),
-        ),
-    )
 
 
 def eval_quasicircular_orbit(
@@ -161,7 +85,11 @@ def eval_quasicircular_orbit(
         )
     )
     mass1, mass2, radius = inputs[:3]
-    symbols, circular, balance = _circular_expressions()
+
+    # With R = r/M, the circular series give M\Omega, -d(M\Omega)/dR
+    # and p_t. Energy balance gives the inspiral speed directly, so the
+    # chirp calculation skips the final expression for p_r.
+    symbols, circular, balance, _ = _circular_expressions()
     values = dict(zip(symbols, inputs))
     try:
         omega, negative_slope, p_t = (
@@ -201,6 +129,11 @@ def eval_quasicircular_orbit(
         or not energy_derivative > roundoff * energy_scale
     ):
         raise ValueError("circular energy derivative must be positive and resolved")
+    # Ramos-Buades et al. (arXiv:1810.00036v2), Eqs. (2.13)-(2.14), give
+    #   v_{\rm in} = -dr/dt = (\dot E_{\rm GW} + \dot M) / (dH_{\rm circ}/dr).
+    # Differentiate the frequency series (A1) at fixed reference mass
+    # and orbital-frame spins to obtain the chirp along this sequence,
+    #   M^2 \dot{\Omega} = [-d(M\Omega)/dR] v_{\rm in}.
     inward_speed = flux / energy_derivative
     chirp = negative_slope * inward_speed
     result = QuasicircularOrbit(m_omega, float(chirp), float(inward_speed))

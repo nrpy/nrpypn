@@ -48,19 +48,11 @@ class PN_Hamiltonian_SS:
         p2U: List[sp.Expr],
         r12: sp.Expr,
     ) -> None:
-        # f_H_SS_2PN(m1,m2, S1U,S2U, nU, r12):
-        #       Compute the complete H_SS_2PN term and store to
-        #                     global variable of the same name.
-        # nU: as defined in NRPyPN_shortcuts:
-        #  n12U[i] = +nU[i]
+        # Compute the complete H_SS_2PN term and store to self.H_SS_2PN.
         self.f_H_SS_2PN(m1, m2, S1U, S2U, n12U, r12)
-        # f_H_SS_S1S2_3PN(m1,m2, n12U, S1U,S2U, p1U,p2U, r12):
-        #       Compute HS1S2_3PN and store to global variable
-        #                     of the same name.
+        # Compute H_SS_S1S2_3PN and store to self.H_SS_S1S2_3PN.
         self.f_H_SS_S1S2_3PN(m1, m2, n12U, S1U, S2U, p1U, p2U, r12)
-        # f_H_SS_S1sq_S2sq_3PN(m1,m2, n12U,n21U, S1U,S2U, p1U,p2U, r12):
-        #       Compute H_SS_S1sq_S2sq_3PN and store to global
-        #                     variable of the same name.
+        # Compute H_SS_S1sq_S2sq_3PN and store to self.H_SS_S1sq_S2sq_3PN.
         self.f_H_SS_S1sq_S2sq_3PN(m1, m2, n12U, n21U, S1U, S2U, p1U, p2U, r12)
 
     def f_H_SS_2PN(
@@ -186,7 +178,6 @@ class PN_Hamiltonian_SS:
             m2: sp.Expr,
             n12U: List[sp.Expr],
             S1U: List[sp.Expr],
-            _S2U: List[sp.Expr],  # _S2U unused.
             p1U: List[sp.Expr],
             p2U: List[sp.Expr],
             r12: sp.Expr,
@@ -200,7 +191,6 @@ class PN_Hamiltonian_SS:
             :param m2: Mass of the other object.
             :param n12U: Unit vector from the other object to this object.
             :param S1U: Spin vector of this object.
-            :param _S2U: Spin vector of the other object (unused).
             :param p1U: Momentum vector of this object.
             :param p2U: Momentum vector of the other object.
             :param r12: Distance between the two objects.
@@ -228,8 +218,8 @@ class PN_Hamiltonian_SS:
             return cast(sp.Expr, H_SS_S1sq_S2sq_3PN_particle)
 
         # fmt: off
-        self.H_SS_S1sq_S2sq_3PN = (+f_H_SS_particle(m1,m2, n12U, S1U,S2U, p1U,p2U, r12)
-                                   +f_H_SS_particle(m2,m1, n21U, S2U,S1U, p2U,p1U, r12))
+        self.H_SS_S1sq_S2sq_3PN = (+f_H_SS_particle(m1,m2, n12U, S1U, p1U,p2U, r12)
+                                   +f_H_SS_particle(m2,m1, n21U, S2U, p2U,p1U, r12))
         # fmt: on
 
 

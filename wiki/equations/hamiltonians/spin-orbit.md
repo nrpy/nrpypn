@@ -38,15 +38,11 @@ The leading angular-velocity vector is implemented as
 -2(\mathbf n_{12}\times\mathbf p_2)}{r_{12}^2}.
 \]
 
-The method docstrings attribute the leading and next terms to Damour,
-Jaranowski, and Schäfer, and the 3.5PN method to Hartung and Steinhoff.
-The broader class docstring is not sufficient to attribute every term to
-the leading-order reference.
+Both the class docstring and the defining method docstrings attribute the
+1.5PN and 2.5PN terms to Damour, Jaranowski, and Schäfer (Eqs. 4.11a and
+4.11b) and the 3.5PN term to Hartung and Steinhoff (Eq. 5).
 
-Evidence (descriptive behavior): `nrpypn/PN_Hamiltonian_SO.py::PN_Hamiltonian_SO.f_H_SO_1p5PN.f_Omega1`.
-
-Claim status: contested; contradiction: CONTR-0005.
-See [CONTR-0005](../../contradictions.md#contr-0005) for deciding evidence and resolution.
+Evidence (descriptive behavior): `nrpypn/PN_Hamiltonian_SO.py::PN_Hamiltonian_SO`, `nrpypn/PN_Hamiltonian_SO.py::PN_Hamiltonian_SO.f_H_SO_1p5PN.f_Omega1`, `nrpypn/PN_Hamiltonian_SO.py::PN_Hamiltonian_SO.f_H_SO_3p5PN`.
 
 ### A term hidden by the center-of-mass restriction
 

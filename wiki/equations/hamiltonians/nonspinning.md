@@ -16,9 +16,10 @@ before using the expressions outside the quasicircular driver.
 
 The constructor `PN_Hamiltonian_NS(m1, m2, PU, nU, q)` stores `H_Newt`,
 `H_NS_1PN`, `H_NS_2PN`, and `H_NS_3PN` as separate expressions. It does not
-store their sum. Here `q` is the separation argument, not `m2/m1`.
+store their sum. Here `q` is the dimensionless separation \(q=r/(m_1+m_2)\)
+(equal to `r` when \(M=m_1+m_2=1\)), not `m2/m1`.
 
-Evidence (descriptive behavior): `nrpypn/PN_Hamiltonian_NS.py::PN_Hamiltonian_NS.__init__`; corroboration: `nrpypn/PN_p_r.py::PN_p_r.f_Htot_xyplane_binary`.
+Evidence (descriptive behavior): `nrpypn/PN_Hamiltonian_NS.py::PN_Hamiltonian_NS.__init__`; corroboration: `nrpypn/PN_p_r.py::_plane_hamiltonian`.
 
 ### Reduced momentum
 
@@ -41,29 +42,24 @@ H_{\rm NS,1PN}=\mu\left[
 +\frac{1}{2q^2}\right].
 \]
 
-These are the expressions as implemented. Passing an already reduced momentum
-as `PU` would apply the division by `mu` again; the assembled radial
-calculation, `PN_p_r.f_Htot_xyplane_binary`, passes the body momentum `p1U`
-directly, so the division happens once. The numerical path sets
-\(m_1+m_2=1\); the displayed potential should not be generalized to an
-arbitrary dimensional separation without establishing the corresponding units.
+In the radial calculation, `_plane_hamiltonian` passes the unreduced body
+momentum `p1_plane` as `PU`. The nonspinning Hamiltonian divides it by
+`mu` once. Passing an already reduced momentum would divide it by `mu`
+again. With dimensionless separation
+\(q=r/(m_1+m_2)\), the nonspinning terms are homogeneous of degree one in mass;
+the numerical path sets \(m_1+m_2=1\), where \(q=r\).
 
-Evidence (descriptive behavior): `nrpypn/PN_Hamiltonian_NS.py::PN_Hamiltonian_NS.f_H_Newt__H_NS_1PN__H_NS_2PN`; `nrpypn/NRPyPN_shortcuts.py::num_eval`; corroboration: `nrpypn/PN_p_r.py::PN_p_r.f_Htot_xyplane_binary`.
+Evidence (descriptive behavior): `nrpypn/PN_Hamiltonian_NS.py::PN_Hamiltonian_NS.f_H_Newt__H_NS_1PN__H_NS_2PN`; `nrpypn/NRPyPN_shortcuts.py::num_eval`; corroboration: `nrpypn/PN_p_r.py::_plane_hamiltonian`.
 
-### Direction wording in the shared calculation
+### Direction convention in the shared calculation
 
-The class parameter docstring says `nU` points from body 1 to body 2.
-The shared shortcuts instead set `n12U = nU`, and the spin Hamiltonian
-parameter definition gives `n12U = (x1-x2)/r12`, from body 2 to body 1.
-The radial caller passes the shared `nU` to the nonspinning class. Use that
-caller convention for the assembled calculation; the differing wording alone
-does not establish an error in the nonspinning Hamiltonian or license a sign
-change in another term.
+The class parameter docstring defines `nU` as the unit separation vector
+between `m1` and `m2`, matching the shared caller's `n12U = (x1 - x2)/r12`
+from body 2 to body 1. Every nonspinning term through 3PN depends on `nU`
+only through `dot(nU, pU)**2`, so all four stored expressions are invariant
+under `nU -> -nU`.
 
-Evidence (descriptive behavior): `nrpypn/PN_Hamiltonian_NS.py::PN_Hamiltonian_NS`; `nrpypn/NRPyPN_shortcuts.py::n12U`; `nrpypn/PN_Hamiltonian_SO.py::n12U`; corroboration: `nrpypn/PN_p_r.py::PN_p_r.f_Htot_xyplane_binary`.
-
-Claim status: contested; contradiction: CONTR-0003.
-See [CONTR-0003](../../contradictions.md#contr-0003) for the direction comparison and resolution test.
+Evidence (descriptive behavior): `nrpypn/PN_Hamiltonian_NS.py::PN_Hamiltonian_NS`; `nrpypn/NRPyPN_shortcuts.py::n12U`; `nrpypn/PN_Hamiltonian_SO.py::n12U`; corroboration: `nrpypn/PN_p_r.py::_plane_hamiltonian`.
 
 ### Higher-order expressions and evidence
 
@@ -78,7 +74,7 @@ Evidence (descriptive behavior): `nrpypn/PN_Hamiltonian_NS.py::PN_Hamiltonian_NS
 - [PN_Hamiltonian_NS.py](../../../nrpypn/PN_Hamiltonian_NS.py) — `PN_Hamiltonian_NS`, both expression-building methods, and module `__main__` comparison block.
 - [NRPyPN_shortcuts.py](../../../nrpypn/NRPyPN_shortcuts.py) — `num_eval`.
 - [PN_Hamiltonian_SO.py](../../../nrpypn/PN_Hamiltonian_SO.py) — `n12U` parameter definition.
-- [PN_p_r.py](../../../nrpypn/PN_p_r.py) — `PN_p_r.f_Htot_xyplane_binary`.
+- [PN_p_r.py](../../../nrpypn/PN_p_r.py) — `_plane_hamiltonian` and `PN_p_r.f_Htot_xyplane_binary`.
 - [tests/PN_Hamiltonian_NS.py](../../../nrpypn/tests/PN_Hamiltonian_NS.py) — `trusted_dict`.
 
 ## See Also

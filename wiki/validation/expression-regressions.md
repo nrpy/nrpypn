@@ -101,47 +101,23 @@ this test does not replace the full-Hamiltonian module comparison.
 
 Evidence (descriptive behavior): `nrpypn/eval_p_t_and_p_r.py::test_results_against_trusted`; corroboration: `nrpypn/PN_p_r.py::PN_p_r.__init__`.
 
-The comparison has no finite-output check. Both rejection predicates are
-`rel_error > tol`; NaN makes that comparison false. Thus the function can
-return normally when evaluated momenta are NaN. Its tolerance comparison
-alone does not establish finite numerical agreement. This is a detection
-limit; it does not show NaN outputs for the stored cases.
+`test_results_against_trusted()` checks `isfinite(p_t) and isfinite(p_r)`
+before computing relative errors, divides by `abs(value.tr_p_t)` and
+`abs(value.tr_p_r)`, and rejects with `if not rel_error_p_t <= tol:` and
+`if not rel_error_p_r <= tol:` so `NaN` values cannot bypass the tolerance
+check. `.github/full_nrpy_local_ci.sh` also retains an independent
+`evaluate_finite` wrapper around `eval__P_t__and__P_r` as defense in depth
+when running the full local CI script.
 
-Evidence (descriptive behavior): `nrpypn/eval_p_t_and_p_r.py::test_results_against_trusted`.
+Evidence (descriptive behavior): `nrpypn/eval_p_t_and_p_r.py::test_results_against_trusted`; corroboration: `.github/full_nrpy_local_ci.sh::evaluate_finite`.
 
-For complete physical-case regression evidence, require finite evaluated
-momenta before interpreting the tolerance check as agreement. In the isolated
-NRPyPN copy, the following wraps every evaluator call made by the existing
-case loop and restores the original evaluator afterward:
+The comments beside `case_dict` state that spinning-case values were updated
+after the cubic-in-spin, in-plane-spin-sign, and misaligned-spin 2.5PN horizon
+absorption (`b_5_Mdot`) corrections. Agreement with those values checks the
+corrected implementation's stored expectations; it is not an independent
+reproduction of the original tutorial or of a published derivation.
 
-```python
-from math import isfinite
-from unittest.mock import patch
-import nrpypn.eval_p_t_and_p_r as evaluation
-
-evaluate = evaluation.eval__P_t__and__P_r
-
-
-def evaluate_finite(*args, **kwargs):
-    momenta = evaluate(*args, **kwargs)
-    if not all(isfinite(value) for value in momenta):
-        raise ValueError("Physical-case momenta must be finite")
-    return momenta
-
-
-with patch.object(evaluation, "eval__P_t__and__P_r", evaluate_finite):
-    evaluation.test_results_against_trusted()
-```
-
-Evidence (normative rule): `.agents/README.md::Validation`; corroboration: `nrpypn/eval_p_t_and_p_r.py::test_results_against_trusted`.
-
-The comments beside `case_dict` state that spinning-case values were
-regenerated after the cubic-in-spin and in-plane-spin-sign corrections.
-Agreement with those values checks the corrected implementation's stored
-expectations; it is not an independent reproduction of the original tutorial
-or of a published derivation.
-
-Evidence (descriptive behavior): `nrpypn/eval_p_t_and_p_r.py::test_results_against_trusted`; corroboration: `README.md::Validation`.
+Evidence (descriptive behavior): `nrpypn/eval_p_t_and_p_r.py::test_results_against_trusted`; corroboration: `README.md::Validation`, `nrpypn/PN_dE_GW_dt_and_dM_dt.py::PN_dE_GW_dt_and_dM_dt`.
 
 ## Sources
 
@@ -155,7 +131,9 @@ Evidence (descriptive behavior): `nrpypn/eval_p_t_and_p_r.py::test_results_again
 - [PN_p_t.py](../../nrpypn/PN_p_t.py) — `__main__`.
 - [PN_MOmega.py](../../nrpypn/PN_MOmega.py) — `__main__`.
 - [PN_p_r.py](../../nrpypn/PN_p_r.py) — `PN_p_r.__init__`, `__main__`.
+- [PN_dE_GW_dt_and_dM_dt.py](../../nrpypn/PN_dE_GW_dt_and_dM_dt.py) — `PN_dE_GW_dt_and_dM_dt`.
 - [Numerical evaluator](../../nrpypn/eval_p_t_and_p_r.py) — `eval__P_t__and__P_r`, `test_results_against_trusted`.
+- [Full local CI script](../../.github/full_nrpy_local_ci.sh) — `evaluate_finite` physical-case wrapper.
 - [Nonspinning results](../../nrpypn/tests/PN_Hamiltonian_NS.py) — `trusted_dict`.
 - [Spin-orbit results](../../nrpypn/tests/PN_Hamiltonian_SO.py) — `trusted_dict`.
 - [Spin-spin results](../../nrpypn/tests/PN_Hamiltonian_SS.py) — `trusted_dict`.
