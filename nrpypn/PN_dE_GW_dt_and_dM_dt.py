@@ -34,8 +34,8 @@ class PN_dE_GW_dt_and_dM_dt:
     Yunes (2013, https://arxiv.org/abs/1211.1686, Eqs. 101, 102, and 106a,
     dropping higher-order magnetic terms at leading 2.5PN spinning order).
     In the aligned/antialigned limit this reduces to Poisson (2004,
-    https://arxiv.org/abs/gr-qc/0407050, Eq. 9.48) and Ajith et al. (2007,
-    https://arxiv.org/abs/0709.0093, Eq. A.14).
+    https://arxiv.org/abs/gr-qc/0407050, Eq. 9.48) and Ajith et al. (2011,
+    https://arxiv.org/abs/0709.0093v3, Eq. A.14).
 
     :param mOmega: Angular frequency
     :param m1: Mass of first object
@@ -69,7 +69,16 @@ class PN_dE_GW_dt_and_dM_dt:
         S1U: List[sp.Expr],
         S2U: List[sp.Expr],
     ) -> Tuple[
-        sp.Expr, sp.Expr, List[sp.Expr], List[sp.Expr], List[sp.Expr], sp.Expr, sp.Expr
+        sp.Expr,
+        sp.Expr,
+        List[sp.Expr],
+        List[sp.Expr],
+        List[sp.Expr],
+        sp.Expr,
+        sp.Expr,
+        sp.Expr,
+        List[sp.Expr],
+        List[sp.Expr],
     ]:  # _n12U unused.
         """
         Calculate and return several constants based on given parameters.
@@ -79,7 +88,7 @@ class PN_dE_GW_dt_and_dM_dt:
         :param _n12U: Unused parameter for compatibility
         :param S1U: List of symbolic expressions for S1U
         :param S2U: List of symbolic expressions for S2U
-        :return: Tuple of calculated constants and lists of symbolic expressions: nu, delta, l, chi_a, chi_s, s_l, sigma_l
+        :return: nu, delta, l, chi_a, chi_s, s_l, sigma_l, total mass m, and dimensionless spins chi1U and chi2U
         """
         # define scalars:
         m = m1 + m2
@@ -96,7 +105,7 @@ class PN_dE_GW_dt_and_dM_dt:
         chi_a = ixp.zerorank1()
         for i in range(3):
             Stot[i] = S1U[i] + S2U[i]
-            Sigma[i] = (m1 + m2) / m2 * S2U[i] - (m1 + m2) / m1 * S1U[i]
+            Sigma[i] = m / m2 * S2U[i] - m / m1 * S1U[i]
             chi1U[i] = S1U[i] / m1**2
             chi2U[i] = S2U[i] / m2**2
             chi_s[i] = div(1, 2) * (chi1U[i] + chi2U[i])
@@ -106,7 +115,7 @@ class PN_dE_GW_dt_and_dM_dt:
         # s_n = dot(Stot,n12U)/m**2
         sigma_l = dot(Sigma, l) / m**2
         # sigma_n = dot(Sigma,n12U)/m**2
-        return nu, delta, l, chi_a, chi_s, s_l, sigma_l
+        return nu, delta, l, chi_a, chi_s, s_l, sigma_l, m, chi1U, chi2U
 
     def f_dE_GW_dt_and_dM_dt(
         self,
@@ -128,7 +137,7 @@ class PN_dE_GW_dt_and_dM_dt:
         Poisson, and Yunes (2013, https://arxiv.org/abs/1211.1686, Eqs. 101,
         102, and 106a), reducing to Poisson (2004,
         https://arxiv.org/abs/gr-qc/0407050, Eq. 9.48) and Ajith et al.
-        (2007, https://arxiv.org/abs/0709.0093, Eq. A.14) for aligned spins.
+        (2011, https://arxiv.org/abs/0709.0093v3, Eq. A.14) for aligned spins.
 
         :param mOmega: Angular frequency
         :param m1: Mass of first object
@@ -137,45 +146,34 @@ class PN_dE_GW_dt_and_dM_dt:
         :param S1U: List of symbolic expressions for S1U
         :param S2U: List of symbolic expressions for S2U
         """
+        nu, delta, l, chi_a, chi_s, s_l, sigma_l, mtot, chi1U, chi2U = (
+            self.dE_GW_dt_OBKPSS2015_consts(m1, m2, n12U, S1U, S2U)
+        )
+        x = mOmega ** div(2, 3)
 
-        def f_compute_quantities(
-            mOmega: sp.Expr,
-            m1: sp.Expr,
-            m2: sp.Expr,
-            n12U: List[sp.Expr],
-            S1U: List[sp.Expr],
-            S2U: List[sp.Expr],
-            which_quantity: str,
-        ) -> sp.Expr:
+        # fmt: off
+        # Orbit-averaged circular Newtonian-tide 2.5PN Kerr horizon
+        # absorption for arbitrary 3D spin orientations (Chatziioannou,
+        # Poisson, & Yunes 2013, arXiv:1211.1686, Eqs. 101, 102, 106a;
+        # aligned limit matches Poisson 2004 Eq. 9.48 & Ajith et al. 2011
+        # arXiv:0709.0093v3, Eq. A.14):
+        #   b_5_Mdot = -(1/4) sum_{A=1,2} (m_A/M)^3 (chi_A.l)
+        #              * [1 + (9/8)|chi_A|^2 + (15/8)(chi_A.l)^2]
+        b_5_Mdot = -div(1, 4) * (
+            (m1 / mtot) ** 3
+            * dot(chi1U, l)
+            * (1 + div(9, 8) * dot(chi1U, chi1U) + div(15, 8) * dot(chi1U, l) ** 2)
+            + (m2 / mtot) ** 3
+            * dot(chi2U, l)
+            * (1 + div(9, 8) * dot(chi2U, chi2U) + div(15, 8) * dot(chi2U, l) ** 2)
+        )
+        # fmt: on
+
+        def f_compute_quantities(which_quantity: str) -> sp.Expr:
             if which_quantity not in ("dM_dt", "dE_GW_dt", "dE_GW_dt_plus_dM_dt"):
                 raise ValueError(f"which_quantity == {which_quantity} not supported!")
 
-            nu, delta, l, chi_a, chi_s, s_l, sigma_l = self.dE_GW_dt_OBKPSS2015_consts(
-                m1, m2, n12U, S1U, S2U
-            )
-            x = (mOmega) ** div(2, 3)
-
             # fmt: off
-            # Orbit-averaged circular Newtonian-tide 2.5PN Kerr horizon
-            # absorption for arbitrary 3D spin orientations (Chatziioannou,
-            # Poisson, & Yunes 2013, arXiv:1211.1686, Eqs. 101, 102, 106a;
-            # aligned limit matches Poisson 2004 Eq. 9.48 & Ajith et al. 2007
-            # Eq. A.14):
-            #   b_5_Mdot = -(1/4) sum_{A=1,2} (m_A/M)^3 (chi_A.l)
-            #              * [1 + (9/8)|chi_A|^2 + (15/8)(chi_A.l)^2]
-            b_5_Mdot: sp.Expr = sp.S.Zero
-            if which_quantity != "dE_GW_dt":
-                chi1U = [S1U[i] / m1**2 for i in range(3)]
-                chi2U = [S2U[i] / m2**2 for i in range(3)]
-                mtot = m1 + m2
-                b_5_Mdot = -div(1, 4) * (
-                    (m1 / mtot) ** 3
-                    * dot(chi1U, l)
-                    * (1 + div(9, 8) * dot(chi1U, chi1U) + div(15, 8) * dot(chi1U, l) ** 2)
-                    + (m2 / mtot) ** 3
-                    * dot(chi2U, l)
-                    * (1 + div(9, 8) * dot(chi2U, chi2U) + div(15, 8) * dot(chi2U, l) ** 2)
-                )
             if which_quantity == "dM_dt":
                 return cast(sp.Expr, div(32,5)*nu**2*x**5*b_5_Mdot*x**div(5,2))
 
@@ -206,11 +204,9 @@ class PN_dE_GW_dt_and_dM_dt:
             return cast(sp.Expr, div(32,5)*nu**2*x**5*b_sum)
             # fmt: on
 
-        self.dE_GW_dt_plus_dM_dt = f_compute_quantities(
-            mOmega, m1, m2, n12U, S1U, S2U, "dE_GW_dt_plus_dM_dt"
-        )
-        self.dE_GW_dt = f_compute_quantities(mOmega, m1, m2, n12U, S1U, S2U, "dE_GW_dt")
-        self.dM_dt = f_compute_quantities(mOmega, m1, m2, n12U, S1U, S2U, "dM_dt")
+        self.dE_GW_dt_plus_dM_dt = f_compute_quantities("dE_GW_dt_plus_dM_dt")
+        self.dE_GW_dt = f_compute_quantities("dE_GW_dt")
+        self.dM_dt = f_compute_quantities("dM_dt")
 
 
 if __name__ == "__main__":

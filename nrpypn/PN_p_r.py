@@ -32,6 +32,8 @@ from nrpypn.PN_Hamiltonian_SSS import PN_Hamiltonian_SSS
 from nrpypn.PN_MOmega import PN_MOmega
 from nrpypn.PN_p_t import PN_p_t
 
+_N12_PLANE: List[sp.Expr] = [sp.Integer(1), sp.Integer(0), sp.Integer(0)]
+
 
 def _plane_hamiltonian(
     m1: sp.Expr,
@@ -56,26 +58,25 @@ def _plane_hamiltonian(
     :param r: Separation between object 1 and object 2 (dimensionless r/M with M = m1 + m2 = 1)
     :return: Hamiltonian in terms of Pt and Pr, with p1 = (-Pr, Pt, 0), p2 = -p1, n12 = (1, 0, 0), and n21 = (-1, 0, 0)
     """
-    n12_plane: List[sp.Expr] = [sp.Integer(1), sp.Integer(0), sp.Integer(0)]
     n21_plane: List[sp.Expr] = [sp.Integer(-1), sp.Integer(0), sp.Integer(0)]
     p1_plane: List[sp.Expr] = [-Pr, Pt, sp.Integer(0)]
     p2_plane: List[sp.Expr] = [Pr, -Pt, sp.Integer(0)]
 
-    H_NS = PN_Hamiltonian_NS(m1, m2, p1_plane, n12_plane, r)
+    H_NS = PN_Hamiltonian_NS(m1, m2, p1_plane, _N12_PLANE, r)
     hamiltonian: sp.Expr = H_NS.H_Newt + H_NS.H_NS_1PN + H_NS.H_NS_2PN + H_NS.H_NS_3PN
 
     H_SO = PN_Hamiltonian_SO(
-        m1, m2, n12_plane, n21_plane, S1U, S2U, p1_plane, p2_plane, r
+        m1, m2, _N12_PLANE, n21_plane, S1U, S2U, p1_plane, p2_plane, r
     )
     hamiltonian += H_SO.H_SO_1p5PN + H_SO.H_SO_2p5PN + H_SO.H_SO_3p5PN
 
     H_SS = PN_Hamiltonian_SS(
-        m1, m2, n12_plane, n21_plane, S1U, S2U, p1_plane, p2_plane, r
+        m1, m2, _N12_PLANE, n21_plane, S1U, S2U, p1_plane, p2_plane, r
     )
     hamiltonian += H_SS.H_SS_2PN + H_SS.H_SS_S1S2_3PN + H_SS.H_SS_S1sq_S2sq_3PN
 
     H_SSS = PN_Hamiltonian_SSS(
-        m1, m2, n12_plane, n21_plane, S1U, S2U, p1_plane, p2_plane, r
+        m1, m2, _N12_PLANE, n21_plane, S1U, S2U, p1_plane, p2_plane, r
     )
     hamiltonian += H_SSS.H_SSS_3PN
     return hamiltonian
@@ -183,18 +184,20 @@ def _closed_form_p_r(
 
 class PN_p_r:
     """
-    Construct the radial momentum p_r.
+    Construct the radial momentum p_r in the instantaneous xy plane.
+
+    The separation points along +x and body 1 has momentum (-Pr, Pt, 0).
 
     Core class functions:
     f_dr_dt(Htot_xyplane_binary, m1,m2, n12U, chi1U,chi2U, S1U,S2U, r)
         Given Htot_xyplane_binary and other standard input parameters, compute
         dr_dt = -dr/dt (minus the radial velocity) and store to class variable of the same name.
 
-    f_p_r_alternative__use_fullHam(m1,m2, n12U,n21U, chi1U,chi2U, S1U,S2U, p1U,p2U, r)
+    f_p_r_alternative__use_fullHam(m1,m2, chi1U,chi2U, S1U,S2U, r)
           Compute p_r using the full Hamiltonian, without truncating
           higher-order terms self-consistently.
 
-    f_p_r(m1,m2, n12U,n21U, chi1U,chi2U, S1U,S2U, p1U,p2U, r)
+    f_p_r(m1,m2, chi1U,chi2U, S1U,S2U, r)
           Compute p_r and store to class variable of the same name.
     """
 
@@ -202,14 +205,10 @@ class PN_p_r:
         self,
         m1: sp.Expr,
         m2: sp.Expr,
-        n12U: List[sp.Expr],
-        n21U: List[sp.Expr],
         chi1U: List[sp.Expr],
         chi2U: List[sp.Expr],
         S1U: List[sp.Expr],
         S2U: List[sp.Expr],
-        p1U: List[sp.Expr],
-        p2U: List[sp.Expr],
         r: sp.Expr,
         use_alternative_approach_for_p_r: bool = False,
     ):
@@ -218,11 +217,9 @@ class PN_p_r:
         self.p_r: sp.Expr = sp.sympify(0)
 
         if use_alternative_approach_for_p_r:
-            self.f_p_r_alternative__use_fullHam(
-                m1, m2, n12U, n21U, chi1U, chi2U, S1U, S2U, p1U, p2U, r
-            )
+            self.f_p_r_alternative__use_fullHam(m1, m2, chi1U, chi2U, S1U, S2U, r)
         else:
-            self.f_p_r(m1, m2, n12U, n21U, chi1U, chi2U, S1U, S2U, p1U, p2U, r)
+            self.f_p_r(m1, m2, chi1U, chi2U, S1U, S2U, r)
 
     #################################
     #################################
@@ -235,12 +232,8 @@ class PN_p_r:
         self,
         m1: sp.Expr,
         m2: sp.Expr,
-        n12U: List[sp.Expr],
-        n21U: List[sp.Expr],
         S1U: List[sp.Expr],
         S2U: List[sp.Expr],
-        p1U: List[sp.Expr],
-        p2U: List[sp.Expr],
         r: sp.Expr,
     ) -> None:
         """
@@ -251,15 +244,10 @@ class PN_p_r:
 
         :param m1: Mass of object 1
         :param m2: Mass of object 2
-        :param n12U: Unit vector (x1 - x2)/r12, from object 2 to object 1
-        :param n21U: Unit vector n21U = -n12U
         :param S1U: Spin vector of object 1
         :param S2U: Spin vector of object 2
-        :param p1U: Momentum vector of object 1
-        :param p2U: Momentum vector of object 2
         :param r: Separation between object 1 and object 2
         """
-        del n12U, n21U, p1U, p2U
         self.Htot_xyplane_binary = _plane_hamiltonian(m1, m2, S1U=S1U, S2U=S2U, r=r)
 
     # Function for computing dr/dt
@@ -307,14 +295,10 @@ class PN_p_r:
         self,
         m1: sp.Expr,
         m2: sp.Expr,
-        n12U: List[sp.Expr],
-        n21U: List[sp.Expr],
         chi1U: List[sp.Expr],
         chi2U: List[sp.Expr],
         S1U: List[sp.Expr],
         S2U: List[sp.Expr],
-        p1U: List[sp.Expr],
-        p2U: List[sp.Expr],
         r: sp.Expr,
     ) -> None:
         """
@@ -341,18 +325,16 @@ class PN_p_r:
 
         :param m1: Mass of object 1
         :param m2: Mass of object 2
-        :param n12U: Unit vector (x1 - x2)/r12, from object 2 to object 1
-        :param n21U: Unit vector n21U = -n12U
         :param chi1U: Dimensionless spin vector of object 1
         :param chi2U: Dimensionless spin vector of object 2
         :param S1U: Spin vector of object 1
         :param S2U: Spin vector of object 2
-        :param p1U: Momentum vector of object 1
-        :param p2U: Momentum vector of object 2
         :param r: Separation between object 1 and object 2
         """
-        self.f_Htot_xyplane_binary(m1, m2, n12U, n21U, S1U, S2U, p1U, p2U, r)
-        self.f_dr_dt(self.Htot_xyplane_binary, m1, m2, n12U, chi1U, chi2U, S1U, S2U, r)
+        self.f_Htot_xyplane_binary(m1, m2, S1U, S2U, r)
+        self.f_dr_dt(
+            self.Htot_xyplane_binary, m1, m2, _N12_PLANE, chi1U, chi2U, S1U, S2U, r
+        )
 
         dHdpr_przero = sp.diff(self.Htot_xyplane_binary, Pr).subs(Pr, sp.sympify(0))
         d2Hdpr2_przero = sp.diff(sp.diff(self.Htot_xyplane_binary, Pr), Pr).subs(
@@ -364,14 +346,10 @@ class PN_p_r:
         self,
         m1: sp.Expr,
         m2: sp.Expr,
-        n12U: List[sp.Expr],
-        n21U: List[sp.Expr],
         chi1U: List[sp.Expr],
         chi2U: List[sp.Expr],
         S1U: List[sp.Expr],
         S2U: List[sp.Expr],
-        p1U: List[sp.Expr],
-        p2U: List[sp.Expr],
         r: sp.Expr,
     ) -> None:
         """
@@ -412,18 +390,16 @@ class PN_p_r:
 
         :param m1: Mass of object 1
         :param m2: Mass of object 2
-        :param n12U: Unit vector (x1 - x2)/r12, from object 2 to object 1
-        :param n21U: Unit vector n21U = -n12U
         :param chi1U: Dimensionless spin vector of object 1
         :param chi2U: Dimensionless spin vector of object 2
         :param S1U: Spin vector of object 1
         :param S2U: Spin vector of object 2
-        :param p1U: Momentum vector of object 1
-        :param p2U: Momentum vector of object 2
         :param r: Separation between object 1 and object 2
         """
-        self.f_Htot_xyplane_binary(m1, m2, n12U, n21U, S1U, S2U, p1U, p2U, r)
-        self.f_dr_dt(self.Htot_xyplane_binary, m1, m2, n12U, chi1U, chi2U, S1U, S2U, r)
+        self.f_Htot_xyplane_binary(m1, m2, S1U, S2U, r)
+        self.f_dr_dt(
+            self.Htot_xyplane_binary, m1, m2, _N12_PLANE, chi1U, chi2U, S1U, S2U, r
+        )
         self.p_r = _closed_form_p_r(m1, m2, chi1U, chi2U, r, self.dr_dt)
 
 
@@ -440,26 +416,18 @@ if __name__ == "__main__":
         print(f"Doctest passed: All {results.attempted} test(s) passed")
 
     in_m1, in_m2, in_r12 = sp.symbols("m1 m2 r12")
-    in_n12U: List[sp.Expr] = ixp.declarerank1("n12U")
-    in_n21U: List[sp.Expr] = ixp.declarerank1("n21U")
     in_chi1U: List[sp.Expr] = ixp.declarerank1("chi1U")
     in_chi2U: List[sp.Expr] = ixp.declarerank1("chi2U")
     in_S1U: List[sp.Expr] = ixp.declarerank1("S1U")
     in_S2U: List[sp.Expr] = ixp.declarerank1("S2U")
-    in_p1U: List[sp.Expr] = ixp.declarerank1("p1U")
-    in_p2U: List[sp.Expr] = ixp.declarerank1("p2U")
     for Alternative in [False, True]:
         p_r = PN_p_r(
             in_m1,
             in_m2,
-            in_n12U,
-            in_n21U,
             in_chi1U,
             in_chi2U,
             in_S1U,
             in_S2U,
-            in_p1U,
-            in_p2U,
             in_r12,
             use_alternative_approach_for_p_r=Alternative,
         )

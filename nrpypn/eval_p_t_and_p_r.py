@@ -82,6 +82,9 @@ def eval__P_t__and__P_r(
     >>> p_t, p_r = eval__P_t__and__P_r(1.0, 12.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
     >>> p_t > 0.0 and p_r > 0.0
     True
+    >>> _, weak_field_p_r = eval__P_t__and__P_r(1.0, 1e65, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+    >>> 7.99e-196 < weak_field_p_r < 8.01e-196
+    True
     >>> eval__P_t__and__P_r(1.0, 0.8, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
     Traceback (most recent call last):
         ...
@@ -99,70 +102,23 @@ def eval__P_t__and__P_r(
         _momentum_expressions()
     )
 
-    nPt = num_eval(
-        pt_expr,
-        qmassratio=qmassratio,
-        nr=nr,
-        nchi1x=nchi1x,
-        nchi1y=nchi1y,
-        nchi1z=nchi1z,
-        nchi2x=nchi2x,
-        nchi2y=nchi2y,
-        nchi2z=nchi2z,
-    )
-    nMOmega = num_eval(
-        m_omega_expr,
-        qmassratio=qmassratio,
-        nr=nr,
-        nchi1x=nchi1x,
-        nchi1y=nchi1y,
-        nchi1z=nchi1z,
-        nchi2x=nchi2x,
-        nchi2y=nchi2y,
-        nchi2z=nchi2z,
-    )
+    inputs = (qmassratio, nr, nchi1x, nchi1y, nchi1z, nchi2x, nchi2y, nchi2z)
+    nPt = num_eval(pt_expr, *inputs)
+    nMOmega = num_eval(m_omega_expr, *inputs)
     if nMOmega <= 0.0:
         raise ValueError("M Omega must be positive")
-    nEnergyDeriv = num_eval(
-        energy_deriv_expr,
-        qmassratio=qmassratio,
-        nr=nr,
-        nchi1x=nchi1x,
-        nchi1y=nchi1y,
-        nchi1z=nchi1z,
-        nchi2x=nchi2x,
-        nchi2y=nchi2y,
-        nchi2z=nchi2z,
-        nPt=nPt,
-    )
+    nEnergyDeriv = num_eval(energy_deriv_expr, *inputs, nPt=nPt)
     if nEnergyDeriv <= 0.0:
         raise ValueError("circular energy derivative dH_circ/dr must be positive")
-    nFlux = num_eval(
-        flux_expr,
-        qmassratio=qmassratio,
-        nr=nr,
-        nchi1x=nchi1x,
-        nchi1y=nchi1y,
-        nchi1z=nchi1z,
-        nchi2x=nchi2x,
-        nchi2y=nchi2y,
-        nchi2z=nchi2z,
-    )
-    if nFlux <= 0.0:
+    flux = num_eval(flux_expr, *inputs)
+    # Only recheck the sign in SymPy if conversion to binary64 could have
+    # rounded a positive flux to zero while both momenta remain normal.
+    if flux < 0.0 or (
+        flux == 0.0 and num_eval(sp.sign(flux_expr, evaluate=False), *inputs) <= 0.0
+    ):
         raise ValueError("total energy and horizon mass flux must be positive")
 
-    nPr = num_eval(
-        pr_expr,
-        qmassratio=qmassratio,
-        nr=nr,
-        nchi1x=nchi1x,
-        nchi1y=nchi1y,
-        nchi1z=nchi1z,
-        nchi2x=nchi2x,
-        nchi2y=nchi2y,
-        nchi2z=nchi2z,
-        nPt=nPt,
-    )
+    nPr = num_eval(pr_expr, *inputs, nPt=nPt)
     return float(nPt), float(nPr)
 
 

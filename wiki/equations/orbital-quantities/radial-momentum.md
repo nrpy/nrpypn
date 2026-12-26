@@ -17,13 +17,10 @@ pointwise equality of the unexpanded expressions is not promised.
 
 `f_Htot_xyplane_binary` adds the nonspinning, spin-orbit, spin-spin, and
 cubic-spin contributions and assumes unit total mass \(M=m_1+m_2=1\) with
-dimensionless separation \(r=r_{\rm phys}/M\). `_plane_hamiltonian` passes the
-exact canonical plane vectors \(\mathbf n_{12}=(1,0,0)\),
-\(\mathbf n_{21}=(-1,0,0)\), \(\mathbf p_1=(-P_r,P_t,0)\), and
-\(\mathbf p_2=(P_r,-P_t,0)\) directly to each Hamiltonian constructor,
-avoiding pattern-substitution collisions on numeric direction or momentum
-inputs. It stores the result as
-`Htot_xyplane_binary`, denoted \(H\) below. Positive `Pr` is inward for
+dimensionless separation \(r=r_{\rm phys}/M\).
+`_plane_hamiltonian` passes the [fixed plane vectors](../symbols-and-conventions.md#direction-vectors-and-momentum-restrictions)
+directly to the Hamiltonian constructors. `f_Htot_xyplane_binary` stores
+the sum as `Htot_xyplane_binary`, denoted \(H\) below. Positive `Pr` is inward for
 body 1 at positive x, and `dr_dt` means \(v_{\rm in}=-dr/dt\).
 
 Evidence (descriptive behavior): `nrpypn/PN_p_r.py::_plane_hamiltonian`, `nrpypn/PN_p_r.py::PN_p_r.f_Htot_xyplane_binary`; `nrpypn/NRPyPN_shortcuts.py`; corroboration: `nrpypn/quasicirc.py::main`.

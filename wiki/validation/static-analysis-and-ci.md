@@ -124,12 +124,9 @@ install. Preserve declared compatibility and
 report unavailable checks as missing checks. Pylint's direct exit status can
 reflect `fail-under=10`, so judge a grandfathered existing file using the
 required score comparison and its diagnostics rather than treating the
-workflow's `9.5` threshold as permission to regress. When momenta or numerical substitutions change, also run the
-[physical-case momentum regression](expression-regressions.md#physical-case-momentum-regression):
-`test_results_against_trusted()` checks `isfinite(p_t) and isfinite(p_r)`
-before computing relative errors and rejects non-finite or `NaN` momenta
-directly, while `.github/full_nrpy_local_ci.sh` keeps its `evaluate_finite`
-wrapper as an independent check.
+workflow's `9.5` threshold as permission to regress.
+When momenta or numerical substitutions change, also run the
+[physical-case momentum regression](expression-regressions.md#physical-case-momentum-regression).
 
 Evidence (normative rule): `.agents/README.md::Validation`; corroboration: `.github/workflows/main.yml::matrix.python-version`, `.pylintrc_python36`.
 

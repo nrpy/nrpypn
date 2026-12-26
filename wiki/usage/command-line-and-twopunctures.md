@@ -21,7 +21,7 @@ order. An equal-mass, separation-12, nonspinning request is shown below.
 
 | Position | Argument | Meaning |
 | --- | --- | --- |
-| 1 | `qmassratio` | Mass ratio `m2/m1`, enforced `>= 1`. (Ev: `nrpypn/NRPyPN_shortcuts.py::_normalized_orbit`) |
+| 1 | `qmassratio` | Mass ratio `m2/m1`, enforced `>= 1`. (Ev: `nrpypn/NRPyPN_shortcuts.py::_normalized_masses`) |
 | 2 | `nr` | Total coordinate separation between the black holes. |
 | 3, 4, 5 | `nchi1x`, `nchi1y`, `nchi1z` | Dimensionless spin components of object 1. |
 | 6, 7, 8 | `nchi2x`, `nchi2y`, `nchi2z` | Dimensionless spin components of object 2. |
@@ -114,7 +114,7 @@ Evidence (descriptive behavior): `nrpypn/quasicirc.py::main`; `nrpypn/PN_p_r.py:
 
 - [quasicirc.py](../../nrpypn/quasicirc.py) — `main` positional arguments, missing-input messages, complete-input evaluator call and print, and the `__main__` block.
 - [eval_p_t_and_p_r.py](../../nrpypn/eval_p_t_and_p_r.py) — `eval__P_t__and__P_r` input order and return statement.
-- [NRPyPN_shortcuts.py](../../nrpypn/NRPyPN_shortcuts.py) — `_normalized_orbit`, `num_eval` mass and spin substitutions, and module-level derived-vector declarations.
+- [NRPyPN_shortcuts.py](../../nrpypn/NRPyPN_shortcuts.py) — `_normalized_masses`, `num_eval` mass and spin substitutions, and module-level derived-vector declarations.
 - [PN_p_r.py](../../nrpypn/PN_p_r.py) — `_plane_hamiltonian`.
 - [README.md](../../README.md) — `## Purpose` and `### Quick Install from the Command Line (Bash Shell)`.
 

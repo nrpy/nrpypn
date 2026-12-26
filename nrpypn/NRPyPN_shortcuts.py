@@ -18,7 +18,7 @@ Author:  Zachariah B. Etienne
 
 from math import hypot, isfinite
 from numbers import Complex, Real
-from typing import List, Optional, Tuple
+from typing import List, Optional, Tuple, Union
 
 import nrpy.indexedexp as ixp  # NRPy+: Symbolic indexed expression (e.g., tensors, vectors, etc.) support
 import sympy as sp  # SymPy: The Python computer algebra package upon which NRPy+ depends
@@ -81,6 +81,24 @@ def _finite_float(value: float, name: str) -> float:
     return result
 
 
+def _normalized_masses(qmassratio: float) -> Tuple[float, float]:
+    """
+    Normalize the component masses to unit total mass.
+
+    :param qmassratio: Mass ratio q = m2/m1 >= 1
+    :return: m1/M and m2/M
+    :raises ValueError: If the mass ratio is below one or not finite, or the symmetric mass ratio is not positive
+    """
+    mass_ratio = _finite_float(qmassratio, "qmassratio")
+    if mass_ratio < 1.0:
+        raise ValueError("qmassratio must be at least one")
+    mass1 = 1.0 / (1.0 + mass_ratio)
+    mass2 = mass_ratio / (1.0 + mass_ratio)
+    if mass1 * mass2 <= 0.0:
+        raise ValueError("symmetric mass ratio must be positive")
+    return mass1, mass2
+
+
 def _normalized_orbit(qmassratio: float, r_over_m: float) -> Tuple[float, float, float]:
     """
     Return both normalized masses and the positive separation.
@@ -91,16 +109,10 @@ def _normalized_orbit(qmassratio: float, r_over_m: float) -> Tuple[float, float,
     :raises ValueError: If the mass ratio is below one or not finite, the separation
         is not positive and finite, or the symmetric mass ratio is not positive
     """
-    mass_ratio = _finite_float(qmassratio, "qmassratio")
+    mass1, mass2 = _normalized_masses(qmassratio)
     radius = _finite_float(r_over_m, "r_over_m")
-    if mass_ratio < 1.0:
-        raise ValueError("qmassratio must be at least one")
     if radius <= 0.0:
         raise ValueError("r_over_m must be positive")
-    mass1 = 1.0 / (1.0 + mass_ratio)
-    mass2 = mass_ratio / (1.0 + mass_ratio)
-    if mass1 * mass2 <= 0.0:
-        raise ValueError("symmetric mass ratio must be positive")
     return mass1, mass2, radius
 
 
@@ -204,6 +216,20 @@ def num_eval(
     :return: Numerical value of the expression as a finite Python float
     :raises ValueError: If inputs are invalid, unresolved symbols remain, or the evaluated result is non-real or non-finite
 
+    >>> num_eval(m1, nr=0.0)
+    0.5
+    >>> num_eval(Pt / drdt, nPt=0.0, ndrdt=0.0)
+    Traceback (most recent call last):
+        ...
+    ValueError: Expression evaluated to a non-finite value: nan
+    >>> num_eval(drdt / (m2 - m1), ndrdt=0.0)
+    Traceback (most recent call last):
+        ...
+    ValueError: Expression evaluated to a non-finite value: nan
+    >>> num_eval(drdt / (m2 - m1), ndrdt=0.0, qmassratio=2.0)
+    0.0
+    >>> num_eval(sp.Integral(Pt, (Pt, 0, 1)), nPt=0.0)
+    0.5
     >>> num_eval(Pt + 2 * drdt + r, nr=10.0, nPt=0.0, ndrdt=0.0)
     10.0
     >>> num_eval(sp.sqrt(2) + sp.pi - sp.pi) == float(sp.N(sp.sqrt(2), 32))
@@ -232,7 +258,7 @@ def num_eval(
     # DERIVED QUANTITIES BELOW
     # We want m1+m2 = 1, so that
     #         m2/m1 = qmassratio
-    nm1, nm2, nr = _normalized_orbit(qmassratio, nr)
+    nm1, nm2 = _normalized_masses(qmassratio)
     nchi1x, nchi1y, nchi1z = _checked_spin((nchi1x, nchi1y, nchi1z), "chi1")
     nchi2x, nchi2y, nchi2z = _checked_spin((nchi2x, nchi2y, nchi2z), "chi2")
 
@@ -243,31 +269,52 @@ def num_eval(
     nS2U1 = nchi2y * nm2**2
     nS2U2 = nchi2z * nm2**2
 
-    substituted = sp.sympify(expr)
+    substitutions: List[Tuple[sp.Expr, Union[float, sp.Expr]]] = []
     if nPt is not None:
-        substituted = substituted.subs(Pt, _finite_float(nPt, "nPt"))
+        nPt = _finite_float(nPt, "nPt")
+        substitutions.append((Pt, nPt))
     if ndrdt is not None:
-        substituted = substituted.subs(drdt, _finite_float(ndrdt, "ndrdt"))
-    substituted = (
-        substituted.subs(m1, nm1)
-        .subs(m2, nm2)
-        .subs(S1U[0], nS1U0)
-        .subs(S1U[1], nS1U1)
-        .subs(S1U[2], nS1U2)
-        .subs(S2U[0], nS2U0)
-        .subs(S2U[1], nS2U1)
-        .subs(S2U[2], nS2U2)
-        .subs(chi1U[0], nchi1x)
-        .subs(chi1U[1], nchi1y)
-        .subs(chi1U[2], nchi1z)
-        .subs(chi2U[0], nchi2x)
-        .subs(chi2U[1], nchi2y)
-        .subs(chi2U[2], nchi2z)
-        .subs(r, nr)
-        .subs(q, nr)
-        .subs(sp.pi, sp.N(sp.pi, 32))
-        .subs(gamma_EulerMascheroni, sp.N(sp.EulerGamma, 32))
+        ndrdt = _finite_float(ndrdt, "ndrdt")
+        substitutions.append((drdt, ndrdt))
+    substitutions.extend(
+        [
+            (m1, nm1),
+            (m2, nm2),
+            (S1U[0], nS1U0),
+            (S1U[1], nS1U1),
+            (S1U[2], nS1U2),
+            (S2U[0], nS2U0),
+            (S2U[1], nS2U1),
+            (S2U[2], nS2U2),
+            (chi1U[0], nchi1x),
+            (chi1U[1], nchi1y),
+            (chi1U[2], nchi1z),
+            (chi2U[0], nchi2x),
+            (chi2U[1], nchi2y),
+            (chi2U[2], nchi2z),
+            (r, nr),
+            (q, nr),
+            (sp.pi, sp.N(sp.pi, 32)),
+            (gamma_EulerMascheroni, sp.N(sp.EulerGamma, 32)),
+        ]
     )
+    # A zero numerator must not cancel a denominator that also becomes zero.
+    substituted = sp.sympify(expr)
+    if nPt == 0.0 or ndrdt == 0.0:
+        # Replace atoms in one pass for algebraic expressions. Only subs
+        # respects bound variables and unevaluated derivatives.
+        if any(
+            hasattr(term, "bound_symbols") or isinstance(term, sp.Derivative)
+            for term in sp.preorder_traversal(substituted)
+        ):
+            substituted = substituted.subs(substitutions, simultaneous=True)
+        else:
+            substituted = substituted.xreplace(
+                {symbol: sp.sympify(value) for symbol, value in substitutions}
+            )
+    else:
+        for symbol, value in substitutions:
+            substituted = substituted.subs(symbol, value)
     if substituted.free_symbols:
         unresolved = ", ".join(
             sorted(str(symbol) for symbol in substituted.free_symbols)

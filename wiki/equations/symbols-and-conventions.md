@@ -64,11 +64,9 @@ canonical plane vectors \(\mathbf n_{12}=(1,0,0)\),
 \(\mathbf n_{21}=(-1,0,0)\), \(\mathbf p_1=(-P_r,P_t,0)\), and
 \(\mathbf p_2=(P_r,-P_t,0)\) directly to the Hamiltonian constructors. Thus
 positive `Pr` points inward for body 1 on the positive x-axis, and `dr_dt`
-denotes \(-dr/dt\), not the outward separation velocity. Supplying shortcut
-aliases, independent direction symbols, or exact numeric vectors produces
-this same fixed-frame orientation.
+denotes \(-dr/dt\). The radial constructor fixes this frame internally.
 
-Evidence (descriptive behavior): `nrpypn/PN_p_r.py::_plane_hamiltonian`; corroboration: `nrpypn/quasicirc.py::main`.
+Evidence (descriptive behavior): `nrpypn/PN_p_r.py::_plane_hamiltonian`, `nrpypn/PN_p_r.py::PN_p_r.__init__`; corroboration: `nrpypn/quasicirc.py::main`.
 
 ### Vector operations
 
@@ -84,7 +82,7 @@ Evidence (descriptive behavior): `nrpypn/NRPyPN_shortcuts.py::dot`; `nrpypn/NRPy
 - [PN_Hamiltonian_NS.py](../../nrpypn/PN_Hamiltonian_NS.py) — `PN_Hamiltonian_NS` unit-total-mass `q = r/(m1+m2)` docstring.
 - [PN_p_t.py](../../nrpypn/PN_p_t.py) — `PN_p_t` class docstring and `f_p_t`.
 - [PN_MOmega.py](../../nrpypn/PN_MOmega.py) — `PN_MOmega` class docstring and `MOmega__a_2_thru_a_4`.
-- [PN_p_r.py](../../nrpypn/PN_p_r.py) — `_plane_hamiltonian`, `PN_p_r.f_Htot_xyplane_binary`, `f_dr_dt`, and `f_p_r`.
+- [PN_p_r.py](../../nrpypn/PN_p_r.py) — `_plane_hamiltonian`, `PN_p_r.__init__`, `PN_p_r.f_Htot_xyplane_binary`, `f_dr_dt`, and `f_p_r`.
 - [PN_Hamiltonian_SO.py](../../nrpypn/PN_Hamiltonian_SO.py) — `PN_Hamiltonian_SO` parameter docstring and `__init__`.
 - [PN_Hamiltonian_SS.py](../../nrpypn/PN_Hamiltonian_SS.py) — `PN_Hamiltonian_SS.__init__`.
 - [PN_Hamiltonian_SSS.py](../../nrpypn/PN_Hamiltonian_SSS.py) — `PN_Hamiltonian_SSS.__init__`.

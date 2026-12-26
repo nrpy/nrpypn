@@ -49,8 +49,11 @@ s_l=\frac{(\mathbf S_1+\mathbf S_2)\cdot\mathbf l}{(m_1+m_2)^2},\qquad
 \sigma_l=\frac{\mathbf\Sigma\cdot\mathbf l}{(m_1+m_2)^2}.
 \]
 
-Its `_n12U` parameter is unused. The orbital normal is set internally;
-passing a differently oriented separation vector does not rotate this flux
+The method returns `nu`, `delta`, `l`, `chi_a`, `chi_s`, `s_l`, `sigma_l`,
+the total mass `m`, and the individual dimensionless spins `chi1U` and
+`chi2U` in that order. Its `_n12U` parameter is unused.
+The orbital normal is set internally.
+Passing a differently oriented separation vector does not rotate this flux
 formula. Spin dot products in `b[4]` also retain dependence beyond the
 z projections.
 
@@ -77,7 +80,7 @@ and 106a, dropping higher-order magnetic terms at leading 2.5PN spinning
 order). For spins aligned or antialigned with \(\mathbf l\)
 (\(\chi_{Ax}=\chi_{Ay}=0\)), the bracket reduces to
 \(1+3(\boldsymbol\chi_A\cdot\mathbf l)^2\), matching Poisson (2004,
-`arXiv:gr-qc/0407050`, Eq. 9.48) and Ajith et al. (2007, `arXiv:0709.0093`,
+`arXiv:gr-qc/0407050`, Eq. 9.48) and Ajith et al. (2011, `arXiv:0709.0093v3`,
 Eq. A.14); for purely in-plane spins (\(\boldsymbol\chi_A\cdot\mathbf l=0\))
 or zero spins, \(b_5^{(M)}\) vanishes identically. The summed expression adds
 `b_5_Mdot` to `b[5]`, so its construction gives
@@ -87,7 +90,7 @@ negative \(\dot M\) and retrograde spins give positive \(\dot M\)).
 `PN_p_r.f_dr_dt` uses this sum directly as the numerator of its inward drift
 ratio, without an additional minus sign.
 
-Evidence (descriptive behavior): `nrpypn/PN_dE_GW_dt_and_dM_dt.py::PN_dE_GW_dt_and_dM_dt.f_dE_GW_dt_and_dM_dt.f_compute_quantities`; `nrpypn/PN_p_r.py::PN_p_r.f_dr_dt`; corroboration: `nrpypn/tests/PN_dE_GW_dt_and_dM_dt.py::trusted_dict`.
+Evidence (descriptive behavior): `nrpypn/PN_dE_GW_dt_and_dM_dt.py::PN_dE_GW_dt_and_dM_dt.f_dE_GW_dt_and_dM_dt`; `nrpypn/PN_p_r.py::PN_p_r.f_dr_dt`; corroboration: `nrpypn/tests/PN_dE_GW_dt_and_dM_dt.py::trusted_dict`.
 
 ### Bibliographic scope
 
@@ -96,9 +99,9 @@ The module, class, and method docstrings attribute `dE_GW_dt` (with its
 the original tutorial notebook's aligned-spin `dM_dt` restriction from this
 module's arbitrary-orientation extension, and cite Chatziioannou, Poisson,
 and Yunes (2013, `arXiv:1211.1686`, Eqs. 101, 102, and 106a), Poisson (2004,
-`arXiv:gr-qc/0407050`, Eq. 9.48), and Ajith et al. (2007, `arXiv:0709.0093`,
-Eq. A.14). The coefficient assignments in `f_compute_quantities` decide
-which terms the code constructs.
+`arXiv:gr-qc/0407050`, Eq. 9.48), and Ajith et al. (2011, `arXiv:0709.0093v3`,
+Eq. A.14). `f_dE_GW_dt_and_dM_dt` computes the horizon coefficient once
+and `f_compute_quantities` uses it for the mass flux and the sum.
 
 Evidence (descriptive behavior): `nrpypn/PN_dE_GW_dt_and_dM_dt.py::PN_dE_GW_dt_and_dM_dt`.
 
