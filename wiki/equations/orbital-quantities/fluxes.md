@@ -7,11 +7,15 @@
 
 `PN_dE_GW_dt_and_dM_dt` constructs gravitational-wave energy flux, black-hole
 horizon mass flux, and their sum as separate expressions. The radial
-calculation uses the sum. The defining expressions specify which frequency
-powers and spin terms are included: 3.5PN nonspinning, 4PN spin-orbit tail,
-2PN spin-spin, partial higher-order spin-orbit content in `b[6]` through
-`b[8]`, and leading 2.5PN Kerr horizon absorption for arbitrary spin
-orientations.
+calculation uses the sum. The quasicircular energy flux includes
+nonspinning terms through 3.5PN, spin-orbit terms through 4PN, and
+spin-spin terms through 2PN. The 3PN and 4PN spin-orbit tails enter
+`b[6]` and `b[8]`, and the 3.5PN spin-orbit terms enter `b[7]`.
+The energy flux omits higher spin-spin terms, 3.5PN cubic-in-spin terms,
+and 4PN nonspinning terms. The separate horizon flux includes leading
+2.5PN Kerr absorption for arbitrary spin orientations.
+
+Evidence (descriptive behavior): `nrpypn/PN_dE_GW_dt_and_dM_dt.py::PN_dE_GW_dt_and_dM_dt.f_dE_GW_dt_and_dM_dt`, `nrpypn/PN_p_r.py::PN_p_r.f_dr_dt`.
 
 ## Detail
 

@@ -10,49 +10,18 @@ Author:  Zachariah B. Etienne
 """
 
 from collections import namedtuple
-from functools import lru_cache
 from math import isfinite
 from typing import Dict, Tuple
 
 import sympy as sp
 
 from nrpypn.NRPyPN_shortcuts import (
-    S1U,
-    S2U,
-    chi1U,
-    chi2U,
-    m1,
-    m2,
-    n12U,
-    num_eval,
-    r,
+    _checked_spin,
+    _finite_float,
+    _normalized_masses,
+    drdt,
 )
-from nrpypn.PN_p_r import _circular_balance, _closed_form_p_r, _plane_hamiltonian
-
-
-@lru_cache(maxsize=1)
-def _momentum_expressions() -> Tuple[sp.Expr, sp.Expr, sp.Expr, sp.Expr, sp.Expr]:
-    """
-    Build and cache symbolic expressions for p_t, p_r, M Omega, dH_circ/dr, and total flux.
-
-    :return: Tuple (p_t, p_r, M Omega, dH_circ/dr, dE_GW/dt + dM/dt)
-    """
-    h_plane = _plane_hamiltonian(m1, m2, S1U=S1U, S2U=S2U, r=r)
-    pt_expr, m_omega_expr, radial_partial, momentum_term, flux_expr = _circular_balance(
-        h_plane,
-        m1,
-        m2,
-        n12U,
-        chi1U,
-        chi2U=chi2U,
-        S1U=S1U,
-        S2U=S2U,
-        r=r,
-    )
-    energy_deriv_expr = radial_partial + momentum_term
-    dr_dt_expr = flux_expr / energy_deriv_expr
-    pr_expr = _closed_form_p_r(m1, m2, chi1U, chi2U, r, dr_dt_expr)
-    return pt_expr, pr_expr, m_omega_expr, energy_deriv_expr, flux_expr
+from nrpypn.PN_p_r import _circular_expressions
 
 
 def eval__P_t__and__P_r(
@@ -98,28 +67,65 @@ def eval__P_t__and__P_r(
         ...
     ValueError: total energy and horizon mass flux must be positive
     """
-    pt_expr, pr_expr, m_omega_expr, energy_deriv_expr, flux_expr = (
-        _momentum_expressions()
-    )
+    # In units of M = m_1 + m_2, the inputs to the circular series are
+    # m_1/M, m_2/M, r/M and the Cartesian components of \chi_1 and \chi_2.
+    masses = _normalized_masses(qmassratio)
+    spin1 = _checked_spin((nchi1x, nchi1y, nchi1z), "chi1")
+    spin2 = _checked_spin((nchi2x, nchi2y, nchi2z), "chi2")
+    symbols, (omega_expr, _, pt_expr), balance, pr_expr = _circular_expressions()
+    try:
+        inputs = tuple(sp.Float(value, 32) for value in (*masses, nr, *spin1, *spin2))
+    except (ArithmeticError, TypeError, ValueError) as exc:
+        raise ValueError("Cannot evaluate the orbital parameters") from exc
+    values = dict(zip(symbols, inputs))
 
-    inputs = (qmassratio, nr, nchi1x, nchi1y, nchi1z, nchi2x, nchi2y, nchi2z)
-    nPt = num_eval(pt_expr, *inputs)
-    nMOmega = num_eval(m_omega_expr, *inputs)
-    if nMOmega <= 0.0:
+    def evaluate(expression: sp.Expr) -> sp.Expr:
+        """
+        Evaluate one orbital quantity with the current substitutions.
+
+        :param expression: Symbolic expression for the orbital quantity
+        :return: Real, finite value at 32-digit working precision
+        :raises ValueError: If the expression cannot be evaluated to a finite real number
+        """
+        try:
+            result = sp.N(expression.xreplace(values), 32)
+        except (ArithmeticError, TypeError, ValueError) as exc:
+            raise ValueError("Cannot evaluate the circular orbit") from exc
+        if not result.is_real or not result.is_finite:
+            raise ValueError("Orbital quantities must be real and finite")
+        return result
+
+    # On the circular sequence P_r = 0 and P_t = p_t(r). Check M\Omega
+    # before taking the fractional power x = (M\Omega)^{2/3} in the flux.
+    p_t = evaluate(pt_expr)
+    omega = evaluate(omega_expr)
+    if omega <= 0:
         raise ValueError("M Omega must be positive")
-    nEnergyDeriv = num_eval(energy_deriv_expr, *inputs, nPt=nPt)
-    if nEnergyDeriv <= 0.0:
+
+    # Differentiate H_{\rm circ} of Ramos-Buades et al. (arXiv:1810.00036v2,
+    # Eq. (2.11)) along the circular sequence, holding the spins fixed,
+    #   dH_{\rm circ}/dr = \partial_r H + (\partial_{P_t} H)(dp_t/dr).
+    # The two terms are radial_partial and momentum_term, respectively.
+    values = dict(zip(symbols, (*inputs, p_t, omega)))
+    radial_partial, momentum_term, flux_expr = balance
+    energy_derivative = evaluate(radial_partial) + evaluate(momentum_term)
+    if energy_derivative <= 0:
         raise ValueError("circular energy derivative dH_circ/dr must be positive")
-    flux = num_eval(flux_expr, *inputs)
-    # Only recheck the sign in SymPy if conversion to binary64 could have
-    # rounded a positive flux to zero while both momenta remain normal.
-    if flux < 0.0 or (
-        flux == 0.0 and num_eval(sp.sign(flux_expr, evaluate=False), *inputs) <= 0.0
-    ):
+
+    # The horizon term \dot M can be negative. The positivity check
+    # applies to the sum F = \dot E_{\rm GW} + \dot M.
+    flux = evaluate(flux_expr)
+    if flux <= 0:
         raise ValueError("total energy and horizon mass flux must be positive")
 
-    nPr = num_eval(pr_expr, *inputs, nPt=nPt)
-    return float(nPt), float(nPr)
+    # Energy balance (Ramos-Buades et al., Eqs. (2.13)-(2.14), and
+    # Ajith et al., arXiv:0709.0093v3, Eq. (A.2)) gives the inward speed
+    #   drdt = -\dot r = F / (dH_{\rm circ}/dr).
+    # Keep F in SymPy until after division. F alone can round to zero
+    # in binary64 even when the inward speed and both momenta are normal.
+    values[drdt] = flux / energy_derivative
+    p_r = evaluate(pr_expr)
+    return _finite_float(p_t, "P_t"), _finite_float(p_r, "P_r")
 
 
 def test_results_against_trusted() -> None:

@@ -16,6 +16,7 @@ Author:  Zach Etienne
          zachetie **at** gmail **dot* com
 """
 
+from functools import lru_cache
 from typing import List, Optional, Tuple
 
 import nrpy.indexedexp as ixp
@@ -23,6 +24,7 @@ import nrpy.validate_expressions.validate_expressions as ve
 import sympy as sp  # SymPy: The Python computer algebra package upon which NRPy+ depends
 
 # NRPyPN: shortcuts for e.g., vector operations
+from nrpypn import NRPyPN_shortcuts as pn
 from nrpypn.NRPyPN_shortcuts import Pr, Pt, div
 from nrpypn.PN_dE_GW_dt_and_dM_dt import PN_dE_GW_dt_and_dM_dt
 from nrpypn.PN_Hamiltonian_NS import PN_Hamiltonian_NS
@@ -114,10 +116,21 @@ def _circular_balance(
     :param flux_frequency: Frequency passed to the flux; None uses M Omega
     :return: Circular p_t, M Omega, partial H/partial r at fixed Pt and dH/dPt dp_t/dr (both at Pr = 0), and the total flux
     """
+    # Ramos-Buades, Husa & Pratten (arXiv:1810.00036v2) give M\Omega(r)
+    # in Eq. (A1) and p_t(r) in Eq. (A2). PN_MOmega and PN_p_t document
+    # the corrections to the printed 3.5PN series.
     p_t = PN_p_t(m1, m2, chi1U, chi2U, r).p_t
+
+    # In Eq. (2.11), H_{\rm circ}(r) = H(r, P_r=0, P_t=p_t(r)).
+    # Keep P_t independent of r during partial differentiation. The
+    # second term restores the r dependence along the circular sequence,
+    #   dH_{\rm circ}/dr = \partial_r H + (\partial_{P_t} H)(dp_t/dr).
     h_circ = hamiltonian.subs(Pr, sp.S.Zero)
     radial_partial = sp.diff(h_circ, r)
     momentum_term = sp.diff(h_circ, Pt) * sp.diff(p_t, r)
+
+    # Retain the signed horizon term in Eqs. (2.13)-(2.14),
+    #   (dH_{\rm circ}/dr) \dot r = -(\dot E_{\rm GW} + \dot M).
     m_omega = PN_MOmega(m1, m2, chi1U, chi2U, r).MOmega
     flux = PN_dE_GW_dt_and_dM_dt(
         m_omega if flux_frequency is None else flux_frequency, m1, m2, n12U, S1U, S2U
@@ -151,6 +164,16 @@ def _closed_form_p_r(
     chi2x = chi2U[0]
     chi2y = chi2U[1]
     chi2z = chi2U[2]
+    # Ramos-Buades et al. (arXiv:1810.00036v2), Eqs. (2.15)-(2.16),
+    # linearize Hamilton's equation about P_r = 0. Here p_{1x} = -P_r,
+    # so dr_dt = -\dot r = \partial_{P_r} H. At P_r=0 and P_t=p_t(r) let
+    #   A = \partial_{P_r} H,   B = \partial_{P_r}^2 H.
+    # Solving dr_dt \simeq A + B P_r gives P_r \simeq (A - dr_dt)/(-B).
+    # The r^{-7/2} and r^{-4} spin terms in p_r_num come from A.
+    # The denominator retains terms in -B through r^{-7/2} (see PN_p_r.f_p_r).
+    # The factors 5q+3 and 3q+5 in the cubic terms follow from the
+    # -9/4 coefficient of the m_1/m_2 term in Levi & Steinhoff
+    # (arXiv:1410.2601v3), Eq. (3.12), including the exchanged labels.
     # fmt: off
     p_r_num = (-dr_dt
                +(+(6*q+13)*q**2*chi1x*chi2y/(4*(q+1)**4)
@@ -180,6 +203,67 @@ def _closed_form_p_r(
     # fmt: on
     result: sp.Expr = p_r_num / p_r_den
     return result
+
+
+_Expressions = Tuple[sp.Expr, sp.Expr, sp.Expr]
+
+
+@lru_cache(maxsize=1)
+def _circular_expressions() -> (
+    Tuple[Tuple[sp.Expr, ...], _Expressions, _Expressions, sp.Expr]
+):
+    """
+    Cache the fixed-plane expressions for the momentum and chirp evaluators.
+
+    Keep M Omega symbolic in the flux and the inward speed symbolic in
+    the radial momentum so each can be substituted after evaluation.
+
+    :return: Symbols (m1, m2, r, chi1U and chi2U components, Pt, M Omega),
+        the circular quantities (M Omega, -d(M Omega)/dr, p_t), the balance
+        terms (partial H/partial r at fixed Pt, dH/dPt dp_t/dr, flux),
+        and p_r as a function of drdt
+    """
+    m1, m2, r = pn.m1, pn.m2, pn.r
+    chi1U, chi2U = pn.chi1U, pn.chi2U
+    S1U, S2U = pn.S1U, pn.S2U
+
+    # Use the same instantaneous frame for H and the flux, with
+    # \hat{n}_{12} = \hat{x} and \hat{\ell} = \hat{z}. Leave M\Omega
+    # as a symbol in the flux so we evaluate the frequency series once.
+    frequency = sp.Symbol("m_omega", positive=True)
+    h_plane = _plane_hamiltonian(m1, m2, S1U=S1U, S2U=S2U, r=r)
+    tangential, omega, radial_partial, momentum_term, flux = _circular_balance(
+        h_plane,
+        m1,
+        m2,
+        _N12_PLANE,
+        chi1U,
+        chi2U=chi2U,
+        S1U=S1U,
+        S2U=S2U,
+        r=r,
+        flux_frequency=frequency,
+    )
+    # Substitute S_A^i = m_A^2 \chi_A^i in the Hamiltonian derivatives and
+    # flux (Ajith et al., arXiv:0709.0093v3, Eq. (A.8)). The series for
+    # p_t, M\Omega and p_r already use \chi_A^i.
+    spins = dict(
+        zip(S1U + S2U, [m1**2 * chi for chi in chi1U] + [m2**2 * chi for chi in chi2U])
+    )
+
+    # Both p_r and the chirp use the inward speed v_{\rm in} = -dr/dt.
+    # With M fixed, the chain rule gives the minus sign in the chirp,
+    #   M^2 \dot{\Omega} = [-d(M\Omega)/d(r/M)] v_{\rm in}.
+    return (
+        (m1, m2, r, *chi1U, *chi2U, Pt, frequency),
+        (omega, -sp.diff(omega, r), tangential),
+        (
+            radial_partial.xreplace(spins),
+            momentum_term.xreplace(spins),
+            flux.xreplace(spins),
+        ),
+        _closed_form_p_r(m1, m2, chi1U, chi2U, r, pn.drdt),
+    )
 
 
 class PN_p_r:

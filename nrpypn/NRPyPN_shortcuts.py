@@ -18,7 +18,7 @@ Author:  Zachariah B. Etienne
 
 from math import hypot, isfinite
 from numbers import Complex, Real
-from typing import List, Optional, Tuple, Union
+from typing import List, Optional, Tuple
 
 import nrpy.indexedexp as ixp  # NRPy+: Symbolic indexed expression (e.g., tensors, vectors, etc.) support
 import sympy as sp  # SymPy: The Python computer algebra package upon which NRPy+ depends
@@ -230,10 +230,44 @@ def num_eval(
     0.0
     >>> num_eval(sp.Integral(Pt, (Pt, 0, 1)), nPt=0.0)
     0.5
+    >>> num_eval(Pt + sp.Integral(Pt, (Pt, 0, 1)), nPt=2.0)
+    2.5
+    >>> num_eval(sp.Derivative(r**2, r))
+    24.0
+    >>> num_eval(sp.Derivative(m1, r))
+    0.0
     >>> num_eval(Pt + 2 * drdt + r, nr=10.0, nPt=0.0, ndrdt=0.0)
     10.0
     >>> num_eval(sp.sqrt(2) + sp.pi - sp.pi) == float(sp.N(sp.sqrt(2), 32))
     True
+    >>> num_eval(chi1U[0] / chi2U[0])
+    Traceback (most recent call last):
+        ...
+    ValueError: Expression evaluated to a non-finite value: nan
+    >>> num_eval(chi1U[0] / chi2U[0], nPt=0.0)
+    Traceback (most recent call last):
+        ...
+    ValueError: Expression evaluated to a non-finite value: nan
+    >>> num_eval(S1U[0] / chi1U[0])
+    Traceback (most recent call last):
+        ...
+    ValueError: Expression evaluated to a non-finite value: nan
+    >>> num_eval((Pt - 1) / (drdt - 2), nPt=1.0, ndrdt=2.0)
+    Traceback (most recent call last):
+        ...
+    ValueError: Expression evaluated to a non-finite value: nan
+    >>> num_eval(sp.sin(2 * sp.pi * m1), nPt=0.0)
+    0.0
+    >>> num_eval(sp.pi + gamma_EulerMascheroni) == float(sp.N(sp.pi + sp.EulerGamma, 32))
+    True
+    >>> num_eval(sp.Eq(m1, m2))
+    Traceback (most recent call last):
+        ...
+    ValueError: Expression must evaluate to a real scalar
+    >>> num_eval(r, nr=True)
+    Traceback (most recent call last):
+        ...
+    ValueError: Expression must evaluate to a real scalar
     >>> num_eval(Pt, nPt=None)
     Traceback (most recent call last):
         ...
@@ -255,71 +289,88 @@ def num_eval(
         ...
     ValueError: Expression evaluated to a non-finite value: inf
     """
-    # DERIVED QUANTITIES BELOW
-    # We want m1+m2 = 1, so that
-    #         m2/m1 = qmassratio
+    # Ramos-Buades et al. (arXiv:1810.00036v2, end of Sec. I) use
+    # M = m_1 + m_2 = 1. Writing Q = m_2/m_1 = qmassratio gives
+    #   m_1 = 1/(1+Q),   m_2 = Q/(1+Q).
     nm1, nm2 = _normalized_masses(qmassratio)
-    nchi1x, nchi1y, nchi1z = _checked_spin((nchi1x, nchi1y, nchi1z), "chi1")
-    nchi2x, nchi2y, nchi2z = _checked_spin((nchi2x, nchi2y, nchi2z), "chi2")
+    spin1 = _checked_spin((nchi1x, nchi1y, nchi1z), "chi1")
+    spin2 = _checked_spin((nchi2x, nchi2y, nchi2z), "chi2")
 
-    nS1U0 = nchi1x * nm1**2
-    nS1U1 = nchi1y * nm1**2
-    nS1U2 = nchi1z * nm1**2
-    nS2U0 = nchi2x * nm2**2
-    nS2U1 = nchi2y * nm2**2
-    nS2U2 = nchi2z * nm2**2
+    # The Hamiltonians use both r and q for the separation r/M.
+    substitutions = {m1: nm1, m2: nm2, r: nr, q: nr}
 
-    substitutions: List[Tuple[sp.Expr, Union[float, sp.Expr]]] = []
+    # In components, Eq. (A.8) of Ajith et al. (arXiv:0709.0093v3) gives
+    #   S_A^i = m_A^2 \chi_A^i.
+    # The Hamiltonians use S_A^i and the circular series use \chi_A^i.
+    for i, component in enumerate(spin1):
+        substitutions[chi1U[i]] = component
+        substitutions[S1U[i]] = component * nm1**2
+    for i, component in enumerate(spin2):
+        substitutions[chi2U[i]] = component
+        substitutions[S2U[i]] = component * nm2**2
     if nPt is not None:
-        nPt = _finite_float(nPt, "nPt")
-        substitutions.append((Pt, nPt))
+        substitutions[Pt] = _finite_float(nPt, "nPt")
     if ndrdt is not None:
-        ndrdt = _finite_float(ndrdt, "ndrdt")
-        substitutions.append((drdt, ndrdt))
-    substitutions.extend(
-        [
-            (m1, nm1),
-            (m2, nm2),
-            (S1U[0], nS1U0),
-            (S1U[1], nS1U1),
-            (S1U[2], nS1U2),
-            (S2U[0], nS2U0),
-            (S2U[1], nS2U1),
-            (S2U[2], nS2U2),
-            (chi1U[0], nchi1x),
-            (chi1U[1], nchi1y),
-            (chi1U[2], nchi1z),
-            (chi2U[0], nchi2x),
-            (chi2U[1], nchi2y),
-            (chi2U[2], nchi2z),
-            (r, nr),
-            (q, nr),
-            (sp.pi, sp.N(sp.pi, 32)),
-            (gamma_EulerMascheroni, sp.N(sp.EulerGamma, 32)),
-        ]
-    )
-    # A zero numerator must not cancel a denominator that also becomes zero.
-    substituted = sp.sympify(expr)
-    if nPt == 0.0 or ndrdt == 0.0:
-        # Replace atoms in one pass for algebraic expressions. Only subs
-        # respects bound variables and unevaluated derivatives.
-        if any(
-            hasattr(term, "bound_symbols") or isinstance(term, sp.Derivative)
-            for term in sp.preorder_traversal(substituted)
-        ):
-            substituted = substituted.subs(substitutions, simultaneous=True)
-        else:
-            substituted = substituted.xreplace(
-                {symbol: sp.sympify(value) for symbol, value in substitutions}
-            )
+        substitutions[drdt] = _finite_float(ndrdt, "ndrdt")
+
+    # Substitute simultaneously. For example, setting \chi_1^x = 0 first
+    # would reduce \chi_1^x / \chi_2^x to zero even when \chi_2^x = 0.
+    expression = sp.sympify(expr)
+
+    # Inspect each distinct subexpression once. In p_r the same frequency
+    # series appears in many different powers of x = (M\Omega)^{2/3}.
+    bound = set()
+    derivatives = set()
+    seen = set()
+    terms = sp.preorder_traversal(expression)
+    for term in terms:
+        if term in seen:
+            terms.skip()
+            continue
+        seen.add(term)
+        if isinstance(term, sp.Derivative):
+            derivatives.add(term)
+        elif isinstance(term, sp.Integral):
+            bound.update(term.variables)
+        elif hasattr(term, "bound_symbols"):
+            bound.update(term.bound_symbols)
+
+    # For dp_t/dr at r = nr, differentiate the symbolic series first.
+    # This lets xreplace evaluate the result in one pass. Leave derivatives
+    # with missing inputs for the unresolved-symbol check below.
+    if derivatives:
+        expression = expression.xreplace(
+            {
+                d: d.doit(deep=False)
+                for d in derivatives
+                if d.free_symbols <= substitutions.keys()
+                and all(v in substitutions for v in d.variables)
+            }
+        )
+    if bound:
+        # In \int_0^1 P_t dP_t, P_t is a dummy variable even if nPt was supplied.
+        free = expression.free_symbols
+        substitutions = {s: value for s, value in substitutions.items() if s in free}
+    if bound.intersection(substitutions) or (
+        derivatives and expression.has(sp.Derivative)
+    ):
+        # Only subs distinguishes the free and bound occurrences of P_t
+        # in an expression such as P_t + \int_0^1 P_t dP_t.
+        substituted = expression.subs(substitutions, simultaneous=True)
     else:
-        for symbol, value in substitutions:
-            substituted = substituted.subs(symbol, value)
+        # All remaining replacements can be made in a single pass.
+        substituted = expression.xreplace(
+            {symbol: sp.sympify(value) for symbol, value in substitutions.items()}
+        )
+    if not isinstance(substituted, sp.Expr):
+        raise ValueError("Expression must evaluate to a real scalar")
     if substituted.free_symbols:
         unresolved = ", ".join(
             sorted(str(symbol) for symbol in substituted.free_symbols)
         )
         raise ValueError(f"Expression still contains unresolved symbols: {unresolved}")
+    # Keep \pi and Euler's constant symbolic through substitution so that,
+    # for example, sin(2 \pi m_1) vanishes exactly at m_1 = 1/2.
     evaluated = sp.N(substituted, 32)
     try:
         result = float(evaluated)

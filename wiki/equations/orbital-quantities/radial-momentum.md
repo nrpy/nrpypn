@@ -64,7 +64,7 @@ follows from the energy, flux, and energy balance in Blanchet's
 Eqs. (380), (486), and (450).
 [Evaluator](../../../nrpypn/eval_quasicircular_orbit.py) · [Radial drift](../../../nrpypn/PN_p_r.py) · [Blanchet, Eq. (450)](https://arxiv.org/html/1310.1528v6#S3.E450)
 
-Evidence (descriptive behavior): `nrpypn/eval_quasicircular_orbit.py::_circular_expressions`, `nrpypn/eval_quasicircular_orbit.py::eval_quasicircular_orbit`, `nrpypn/PN_p_r.py::_circular_balance`; corroboration: Blanchet, arXiv:1310.1528v6, Eqs. (380), (450), and (486).
+Evidence (descriptive behavior): `nrpypn/PN_p_r.py::_circular_expressions`, `nrpypn/eval_quasicircular_orbit.py::eval_quasicircular_orbit`, `nrpypn/PN_p_r.py::_circular_balance`; corroboration: Blanchet, arXiv:1310.1528v6, Eqs. (380), (450), and (486).
 
 For nonspinning and aligned spins the chirp is a weak-field slow-inspiral
 estimate.
@@ -75,7 +75,7 @@ differs from the orbit average by
 $-\tfrac{9}{2}[(X_1\chi_{1x}+X_2\chi_{2x})^2-(X_1\chi_{1y}+X_2\chi_{2y})^2]x^2$,
 which changes sign when the in-plane spins turn by $90^\circ$.
 
-Evidence (descriptive behavior): `nrpypn/eval_quasicircular_orbit.py::_circular_expressions`; corroboration: `nrpypn/PN_MOmega.py::PN_MOmega.f_MOmega`, `nrpypn/PN_dE_GW_dt_and_dM_dt.py::PN_dE_GW_dt_and_dM_dt.f_dE_GW_dt_and_dM_dt`.
+Evidence (descriptive behavior): `nrpypn/PN_p_r.py::_circular_expressions`; corroboration: `nrpypn/PN_MOmega.py::PN_MOmega.f_MOmega`, `nrpypn/PN_dE_GW_dt_and_dM_dt.py::PN_dE_GW_dt_and_dM_dt.f_dE_GW_dt_and_dM_dt`.
 
 The chirp also omits the conservative change of $W$ caused by the torque of
 the 2PN spin-spin Hamiltonian as the orbit turns relative to these spins. At
@@ -135,11 +135,11 @@ This page does not independently verify the cited paper's sign convention.
 
 ## Sources
 
-- [PN_p_r.py](../../../nrpypn/PN_p_r.py) — `_plane_hamiltonian`, `_circular_balance`, `_closed_form_p_r`, `PN_p_r.__init__`, `f_Htot_xyplane_binary`, `f_dr_dt`, `f_p_r_alternative__use_fullHam`, `f_p_r`, and module `__main__` comparisons.
+- [PN_p_r.py](../../../nrpypn/PN_p_r.py) — `_plane_hamiltonian`, `_circular_balance`, `_circular_expressions`, `_closed_form_p_r`, `PN_p_r.__init__`, `f_Htot_xyplane_binary`, `f_dr_dt`, `f_p_r_alternative__use_fullHam`, `f_p_r`, and module `__main__` comparisons.
 - [NRPyPN_shortcuts.py](../../../nrpypn/NRPyPN_shortcuts.py) — derived vectors and `num_eval`.
 - [quasicirc.py](../../../nrpypn/quasicirc.py) — `main`, frame and momentum instructions.
 - [eval_p_t_and_p_r.py](../../../nrpypn/eval_p_t_and_p_r.py) — `eval__P_t__and__P_r`.
-- [eval_quasicircular_orbit.py](../../../nrpypn/eval_quasicircular_orbit.py) — `_circular_expressions`, `eval_quasicircular_orbit`.
+- [eval_quasicircular_orbit.py](../../../nrpypn/eval_quasicircular_orbit.py) — `eval_quasicircular_orbit`.
 - [PN_dE_GW_dt_and_dM_dt.py](../../../nrpypn/PN_dE_GW_dt_and_dM_dt.py) — `PN_dE_GW_dt_and_dM_dt.f_dE_GW_dt_and_dM_dt`.
 - [PN_MOmega.py](../../../nrpypn/PN_MOmega.py) — `PN_MOmega.f_MOmega`.
 - [PN_Hamiltonian_NS.py](../../../nrpypn/PN_Hamiltonian_NS.py) — `PN_Hamiltonian_NS.f_H_Newt__H_NS_1PN__H_NS_2PN`.

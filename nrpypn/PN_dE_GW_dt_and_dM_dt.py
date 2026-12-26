@@ -1,12 +1,17 @@
 """
 Gravitational-wave energy flux dE_GW/dt and black-hole horizon mass flux dM/dt.
 
-Following the NRPyPN notebook PN-dE_GW_dt.ipynb, this Python script generates
-dE_GW/dt through 3.5PN nonspinning, 4PN spin-orbit tail, and 2PN spin-spin
-terms (with partial higher-order spin-orbit content in b[6]-b[8]). Whereas the
-original notebook restricted the leading 2.5PN spinning horizon absorption
-dM/dt to aligned spins, this module implements the orbit-averaged circular-tide
-expression for arbitrary spin orientations.
+The quasicircular energy flux dE_GW/dt includes nonspinning terms through
+3.5PN, spin-orbit terms through 4PN, and spin-spin terms through 2PN
+(Ossokine et al., arXiv:1502.01747, Sec. II.A and Eqs. A22-A28).
+The 3PN and 4PN spin-orbit tails enter b[6] and b[8], respectively.
+The 3.5PN spin-orbit terms enter b[7] (Marsat et al., arXiv:1312.5375,
+Eq. 3.7). This truncation omits higher spin-spin terms, the 3.5PN
+cubic-in-spin terms, and the 4PN nonspinning terms.
+
+The NRPyPN notebook PN-dE_GW_dt.ipynb restricted the leading 2.5PN
+spinning horizon absorption dM/dt to aligned spins. This module implements
+the orbit-averaged circular-tide expression for arbitrary spin orientations.
 
 Author:  Zachariah B. Etienne
          zachetie **at** gmail **dot* com
@@ -90,11 +95,14 @@ class PN_dE_GW_dt_and_dM_dt:
         :param S2U: List of symbolic expressions for S2U
         :return: nu, delta, l, chi_a, chi_s, s_l, sigma_l, total mass m, and dimensionless spins chi1U and chi2U
         """
-        # define scalars:
+        # Ossokine et al. (arXiv:1502.01747v1), Eqs. (A1)-(A3).
+        # Here \delta = (m_1-m_2)/M is negative for m_2 > m_1.
         m = m1 + m2
         nu = m1 * m2 / m**2
         delta = (m1 - m2) / m
-        # define vectors:
+        # Eqs. (A4)-(A11) use \hat{\ell} along the orbital angular momentum.
+        # In the instantaneous xy plane, s_\ell and \sigma_\ell are the
+        # z components of \mathbf{S}/M^2 and \boldsymbol{\Sigma}/M^2.
         Stot = ixp.zerorank1()
         Sigma = ixp.zerorank1()
         l = ixp.zerorank1()
@@ -110,7 +118,6 @@ class PN_dE_GW_dt_and_dM_dt:
             chi2U[i] = S2U[i] / m2**2
             chi_s[i] = div(1, 2) * (chi1U[i] + chi2U[i])
             chi_a[i] = div(1, 2) * (chi1U[i] - chi2U[i])
-        # define scalars that depend on vectors
         s_l = dot(Stot, l) / m**2
         # s_n = dot(Stot,n12U)/m**2
         sigma_l = dot(Sigma, l) / m**2
@@ -151,14 +158,19 @@ class PN_dE_GW_dt_and_dM_dt:
         )
         x = mOmega ** div(2, 3)
 
-        # fmt: off
-        # Orbit-averaged circular Newtonian-tide 2.5PN Kerr horizon
-        # absorption for arbitrary 3D spin orientations (Chatziioannou,
-        # Poisson, & Yunes 2013, arXiv:1211.1686, Eqs. 101, 102, 106a;
-        # aligned limit matches Poisson 2004 Eq. 9.48 & Ajith et al. 2011
-        # arXiv:0709.0093v3, Eq. A.14):
-        #   b_5_Mdot = -(1/4) sum_{A=1,2} (m_A/M)^3 (chi_A.l)
-        #              * [1 + (9/8)|chi_A|^2 + (15/8)(chi_A.l)^2]
+        # Leading 2.5PN Kerr horizon flux for arbitrary spin directions.
+        # Use the circular Newtonian tide in Poisson (gr-qc/0407050v2),
+        # Sec. VIII H, Eqs. (8.46)-(8.47) and the expressions just below.
+        # For a fixed spin direction \hat{s}_A, set c_A = \hat{s}_A \cdot \hat{\ell}.
+        # Averaging the electric tidal invariants of Chatziioannou, Poisson
+        # & Yunes (arXiv:1211.1686v2), Eqs. (101)-(102), over one orbit gives
+        #   \langle E_5 \rangle = \frac{1-c_A^2}{2} \langle E_4 \rangle.
+        # Magnetic tides enter at higher PN order. Substituting into Eq. (106a)
+        # and writing \chi_{A\ell} = \boldsymbol{\chi}_A \cdot \hat{\ell} gives
+        #   b_5^{\dot M} = -\frac{1}{4} \sum_{A=1}^2 (m_A/M)^3 \chi_{A\ell}
+        #       [1 + \frac{9}{8} |\boldsymbol{\chi}_A|^2 + \frac{15}{8} \chi_{A\ell}^2].
+        # For aligned spins the bracket reduces to 1 + 3 \chi_{A\ell}^2
+        # (Poisson, Eq. (9.48), and Ajith et al., arXiv:0709.0093v3, Eq. (A.14)).
         b_5_Mdot = -div(1, 4) * (
             (m1 / mtot) ** 3
             * dot(chi1U, l)
@@ -167,12 +179,15 @@ class PN_dE_GW_dt_and_dM_dt:
             * dot(chi2U, l)
             * (1 + div(9, 8) * dot(chi2U, chi2U) + div(15, 8) * dot(chi2U, l) ** 2)
         )
-        # fmt: on
 
         def f_compute_quantities(which_quantity: str) -> sp.Expr:
             if which_quantity not in ("dM_dt", "dE_GW_dt", "dE_GW_dt_plus_dM_dt"):
                 raise ValueError(f"which_quantity == {which_quantity} not supported!")
 
+            # Ossokine et al., Eq. (A15), with b_k from Eqs. (A22)-(A28),
+            #   \dot E_{\rm GW} = \frac{32}{5}\nu^2 x^5 (1 + \sum_k b_k x^{k/2}),
+            #   x = (M\Omega)^{2/3}.
+            # Only the combined flux adds b_5^{\dot M} to b_5 of Eq. (A25).
             # fmt: off
             if which_quantity == "dM_dt":
                 return cast(sp.Expr, div(32,5)*nu**2*x**5*b_5_Mdot*x**div(5,2))
@@ -193,6 +208,10 @@ class PN_dE_GW_dt_and_dM_dt:
             b[6] =(+div(6643739519,69854400) + div(16,3)*sp.pi**2 - div(1712,105)*gamma_EulerMascheroni
                    -div(856,105)*sp.log(16*x) + (-div(134543,7776) + div(41,48)*sp.pi**2)*nu
                    -div(94403,3024)*nu**2 - div(775,324)*nu**3 - 16*sp.pi*s_l - div(31,6)*sp.pi*delta*sigma_l)
+            # Eq. (A27) omits the plus sign before (214745/1728) \nu.
+            # See Blanchet (arXiv:1310.1528v4), Eq. (314), for the \pi x^{7/2} term.
+            # The spin-orbit terms in b_7 and b_8 are the two powers of x
+            # in Marsat et al. (arXiv:1312.5375v1), Eq. (3.7).
             b[7] =(+(+div(476645,6804) + div(6172,189)*nu - div(2810,27)*nu**2)*s_l
                    +(+div(9535,336) + div(1849,126)*nu - div(1501,36)*nu**2)*delta*sigma_l
                    +(-div(16285,504) + div(214745,1728)*nu + div(193385,3024)*nu**2)*sp.pi)

@@ -30,7 +30,7 @@ order. An equal-mass, separation-12, nonspinning request is shown below.
 python3 -m nrpypn.quasicirc 1 12 0 0 0 0 0 0
 ```
 
-Evidence (descriptive behavior): `nrpypn/quasicirc.py::main`; `nrpypn/NRPyPN_shortcuts.py::num_eval`; corroboration: `nrpypn/eval_p_t_and_p_r.py::eval__P_t__and__P_r`.
+Evidence (descriptive behavior): `nrpypn/quasicirc.py::main`; `nrpypn/NRPyPN_shortcuts.py::_normalized_masses`; corroboration: `nrpypn/eval_p_t_and_p_r.py::eval__P_t__and__P_r`.
 
 With all positional inputs present, `main` calls
 `eval__P_t__and__P_r` and prints the returned values using
@@ -42,7 +42,7 @@ flags. If `eval__P_t__and__P_r` raises `ValueError` for invalid domain inputs or
 violation of the local positivity checks (`M Omega > 0`, `dH_circ/dr > 0`,
 `dE_GW/dt + dM/dt > 0`), `main` reports the message through `parser.error`.
 
-Evidence (descriptive behavior): `nrpypn/quasicirc.py::main`; `nrpypn/eval_p_t_and_p_r.py::eval__P_t__and__P_r`; corroboration: `nrpypn/NRPyPN_shortcuts.py::num_eval`.
+Evidence (descriptive behavior): `nrpypn/quasicirc.py::main`; `nrpypn/eval_p_t_and_p_r.py::eval__P_t__and__P_r`; corroboration: `nrpypn/NRPyPN_shortcuts.py::_checked_spin`.
 
 ### Missing Inputs and Help
 
@@ -84,7 +84,7 @@ target mass is larger. A plus label does not mean the larger mass.
 | `TwoPunctures::par_S_plus[1]` | `nchi1y * target_m_plus**2` |
 | `TwoPunctures::par_S_plus[2]` | `nchi1z * target_m_plus**2` |
 
-Evidence (descriptive behavior): `nrpypn/quasicirc.py::main`; corroboration: `nrpypn/NRPyPN_shortcuts.py::num_eval`, `nrpypn/PN_p_r.py::_plane_hamiltonian`.
+Evidence (descriptive behavior): `nrpypn/quasicirc.py::main`; corroboration: `nrpypn/PN_p_r.py::_circular_expressions`, `nrpypn/PN_p_r.py::_plane_hamiltonian`.
 
 For the minus spin the program prints only “similarly for
 `TwoPunctures::par_S_minus[]`.” Expanding that instruction using the
@@ -94,7 +94,7 @@ implemented object-2 spin substitution gives
 componentwise expression is an expansion of the abbreviated guidance, not
 an additional literal output line.
 
-Evidence (descriptive behavior): `nrpypn/quasicirc.py::main`; `nrpypn/NRPyPN_shortcuts.py::num_eval`.
+Evidence (descriptive behavior): `nrpypn/quasicirc.py::main`; `nrpypn/PN_p_r.py::_circular_expressions`.
 
 ### Limits of the Printed Mapping
 
@@ -114,8 +114,8 @@ Evidence (descriptive behavior): `nrpypn/quasicirc.py::main`; `nrpypn/PN_p_r.py:
 
 - [quasicirc.py](../../nrpypn/quasicirc.py) — `main` positional arguments, missing-input messages, complete-input evaluator call and print, and the `__main__` block.
 - [eval_p_t_and_p_r.py](../../nrpypn/eval_p_t_and_p_r.py) — `eval__P_t__and__P_r` input order and return statement.
-- [NRPyPN_shortcuts.py](../../nrpypn/NRPyPN_shortcuts.py) — `_normalized_masses`, `num_eval` mass and spin substitutions, and module-level derived-vector declarations.
-- [PN_p_r.py](../../nrpypn/PN_p_r.py) — `_plane_hamiltonian`.
+- [NRPyPN_shortcuts.py](../../nrpypn/NRPyPN_shortcuts.py) — `_normalized_masses`, `_checked_spin`, and module-level derived-vector declarations.
+- [PN_p_r.py](../../nrpypn/PN_p_r.py) — `_plane_hamiltonian` and `_circular_expressions`.
 - [README.md](../../README.md) — `## Purpose` and `### Quick Install from the Command Line (Bash Shell)`.
 
 ## See Also
