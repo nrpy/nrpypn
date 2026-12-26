@@ -164,7 +164,21 @@ Evidence (descriptive behavior): `nrpypn/NRPyPN_shortcuts.py::num_eval`, `nrpypn
 cannot hide a zero denominator in expressions such as `chi1U[0]/chi2U[0]`.
 This includes numerical points in SymPy `Subs`. For example, at `Pr = 0`
 and `ndrdt = 0`, the relative difference `(drdt - 4*Pr)/(4*Pr)` is
-undefined. `num_eval` raises `ValueError` without taking a limit.
+undefined. The same rule applies when comparing a derivative to a reference
+value. If both the spin-orbit derivative and its reference vanish at zero
+spin, their ratio is undefined even if symbolic simplification would give
+one. `num_eval` raises `ValueError` for a zero denominator still present in
+the input expression.
+
+Evidence (descriptive behavior): `nrpypn/NRPyPN_shortcuts.py::num_eval`.
+
+In `Subs(Subs(H, Pt, p(r)), r, 16)`, the second substitution sets the
+separation to 16 in both the Hamiltonian and the circular momentum.
+Reversing the order leaves the separation in the momentum free, so it
+takes the value of `nr`. When a point such as `L = r*Pt` appears under a
+derivative with respect to `r`, the separation in the point stays free
+even if an integral or sum in the Hamiltonian also uses `r` as its bound
+variable.
 
 Evidence (descriptive behavior): `nrpypn/NRPyPN_shortcuts.py::num_eval`.
 
