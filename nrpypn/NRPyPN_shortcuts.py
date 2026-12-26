@@ -18,7 +18,7 @@ Author:  Zachariah B. Etienne
 
 from math import hypot, isfinite
 from numbers import Complex, Real
-from typing import List, Optional, Tuple
+from typing import Dict, List, Optional, SupportsFloat, Tuple
 
 import nrpy.indexedexp as ixp  # NRPy+: Symbolic indexed expression (e.g., tensors, vectors, etc.) support
 import sympy as sp  # SymPy: The Python computer algebra package upon which NRPy+ depends
@@ -59,7 +59,7 @@ for _ in range(3):
     p2U[_] = -pU[_]
 
 
-def _finite_float(value: float, name: str) -> float:
+def _finite_float(value: SupportsFloat, name: str) -> float:
     """
     Convert a real input to a finite float and name the failing quantity.
 
@@ -214,7 +214,8 @@ def num_eval(
     :param nPt: Optional Pt value
     :param ndrdt: Optional drdt value
     :return: Numerical value of the expression as a finite Python float
-    :raises ValueError: If inputs are invalid, unresolved symbols remain, or the evaluated result is non-real or non-finite
+    :raises ValueError: If inputs are invalid, symbols or substitutions remain
+        unresolved, or the evaluated result is non-real or non-finite
 
     >>> num_eval(m1, nr=0.0)
     0.5
@@ -234,8 +235,32 @@ def num_eval(
     2.5
     >>> num_eval(sp.Derivative(r**2, r))
     24.0
+    >>> num_eval(sp.Derivative(r * sp.Derivative(r**2, r), r))
+    48.0
+    >>> from math import isclose
+    >>> from nrpypn.PN_p_t import PN_p_t
+    >>> p_t = PN_p_t(m1, m2, chi1U, chi2U, r).p_t
+    >>> nested = sp.Derivative(r * sp.Derivative(p_t, r), r)
+    >>> product_rule = sp.diff(p_t, r) + r * sp.diff(p_t, r, 2)
+    >>> isclose(num_eval(nested), num_eval(product_rule), rel_tol=1e-13)
+    True
     >>> num_eval(sp.Derivative(m1, r))
     0.0
+    >>> x, f = sp.Symbol("x"), sp.Function("f")
+    >>> num_eval(sp.Subs(sp.Derivative(x**2, x), x, r))
+    24.0
+    >>> num_eval(sp.Derivative(f(r), r))
+    Traceback (most recent call last):
+        ...
+    ValueError: SymPy could not evaluate the substitution
+    >>> num_eval(sp.Subs(sp.Derivative(f(x), x), x, r))
+    Traceback (most recent call last):
+        ...
+    ValueError: SymPy could not evaluate the substitution
+    >>> num_eval(sp.Subs(sp.Derivative(f(x) + 1, x), x, r))
+    Traceback (most recent call last):
+        ...
+    ValueError: SymPy could not evaluate the substitution
     >>> num_eval(Pt + 2 * drdt + r, nr=10.0, nPt=0.0, ndrdt=0.0)
     10.0
     >>> num_eval(sp.sqrt(2) + sp.pi - sp.pi) == float(sp.N(sp.sqrt(2), 32))
@@ -335,18 +360,24 @@ def num_eval(
         elif hasattr(term, "bound_symbols"):
             bound.update(term.bound_symbols)
 
-    # For dp_t/dr at r = nr, differentiate the symbolic series first.
-    # This lets xreplace evaluate the result in one pass. Leave derivatives
-    # with missing inputs for the unresolved-symbol check below.
+    # For d(r dp_t/dr)/dr, evaluate dp_t/dr before differentiating the
+    # product. Leave derivatives with missing inputs unresolved.
     if derivatives:
-        expression = expression.xreplace(
-            {
-                d: d.doit(deep=False)
-                for d in derivatives
-                if d.free_symbols <= substitutions.keys()
-                and all(v in substitutions for v in d.variables)
-            }
-        )
+        resolved: Dict[sp.Expr, sp.Expr] = {}
+        nested = []
+        for d in derivatives:
+            if d.free_symbols <= substitutions.keys() and all(
+                v in substitutions for v in d.variables
+            ):
+                if len(derivatives) > 1 and d.expr.has(sp.Derivative):
+                    nested.append(d)
+                else:
+                    resolved[d] = d.doit(deep=False)
+        # Each outer derivative contains more distinct derivatives than
+        # any of its inner ones. Only nested derivatives need this ordering.
+        for d in sorted(nested, key=lambda d: len(d.atoms(sp.Derivative))):
+            resolved[d] = d.xreplace(resolved).doit(deep=False)
+        expression = expression.xreplace(resolved)
     if bound:
         # In \int_0^1 P_t dP_t, P_t is a dummy variable even if nPt was supplied.
         free = expression.free_symbols
@@ -369,6 +400,13 @@ def num_eval(
             sorted(str(symbol) for symbol in substituted.free_symbols)
         )
         raise ValueError(f"Expression still contains unresolved symbols: {unresolved}")
+    # Differentiating f(x) + 1 removes the constant, but evaluating f'(x)
+    # at x = nr still leaves a Subs if f is undefined. Passing that Subs
+    # to evalf() would recursively request the same substitution.
+    if isinstance(substituted, sp.Subs):
+        substituted = substituted.doit()
+        if isinstance(substituted, sp.Subs):
+            raise ValueError("SymPy could not evaluate the substitution")
     # Keep \pi and Euler's constant symbolic through substitution so that,
     # for example, sin(2 \pi m_1) vanishes exactly at m_1 = 1/2.
     evaluated = sp.N(substituted, 32)

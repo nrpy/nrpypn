@@ -77,7 +77,7 @@ def eval__P_t__and__P_r(
         inputs = tuple(sp.Float(value, 32) for value in (*masses, nr, *spin1, *spin2))
     except (ArithmeticError, TypeError, ValueError) as exc:
         raise ValueError("Cannot evaluate the orbital parameters") from exc
-    values = dict(zip(symbols, inputs))
+    values: Dict[sp.Expr, sp.Expr] = dict(zip(symbols, inputs))
 
     def evaluate(expression: sp.Expr) -> sp.Expr:
         """
@@ -88,7 +88,7 @@ def eval__P_t__and__P_r(
         :raises ValueError: If the expression cannot be evaluated to a finite real number
         """
         try:
-            result = sp.N(expression.xreplace(values), 32)
+            result: sp.Expr = sp.N(expression.xreplace(values), 32)
         except (ArithmeticError, TypeError, ValueError) as exc:
             raise ValueError("Cannot evaluate the circular orbit") from exc
         if not result.is_real or not result.is_finite:

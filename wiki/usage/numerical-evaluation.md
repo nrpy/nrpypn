@@ -162,11 +162,24 @@ Evidence (descriptive behavior): `nrpypn/NRPyPN_shortcuts.py::num_eval`, `nrpypn
 
 `num_eval` substitutes all values simultaneously so that a zero numerator
 cannot hide a zero denominator in expressions such as `chi1U[0]/chi2U[0]`.
-It evaluates derivatives such as $dp_t/dr$ symbolically when all inputs
-are supplied, then uses `xreplace` to substitute numerical values in one
-pass. If an unevaluated derivative remains or a symbol to replace is also
-a bound variable, `subs(..., simultaneous=True)` preserves its symbolic role.
+With all inputs supplied, it evaluates nested derivatives from the inside
+out. For $d(r\,dp_t/dr)/dr$, it computes $dp_t/dr$ symbolically before
+differentiating the product and substituting the separation. If SymPy
+cannot resolve a substitution such as $f'(r)$ at `r = nr` with $f$
+undefined, `num_eval` raises `ValueError`.
 `sp.pi` and `gamma_EulerMascheroni` remain symbolic until `sp.N(..., 32)`.
+
+Evidence (descriptive behavior): `nrpypn/NRPyPN_shortcuts.py::num_eval`; corroboration: `nrpypn/PN_p_t.py::PN_p_t.f_p_t`.
+
+`num_eval` normally uses `xreplace` to substitute numerical values in one pass.
+It uses `subs(..., simultaneous=True)` when a derivative remains unevaluated
+or when it detects that a symbol to replace is also bound. For example,
+`num_eval(Pt + sp.Integral(Pt, (Pt, 0, 1)), nPt=2.0)` gives `2.5` because
+only the free `Pt` takes the value `2.0`.
+An unevaluated `Limit` can lose its symbolic variable when SymPy substitutes
+the separation. Take the limit first. For `scaled = sp.sqrt(r) * p_t`,
+evaluate the difference from its large-separation limit with
+`num_eval(scaled - sp.limit(scaled, r, sp.oo))`.
 
 Evidence (descriptive behavior): `nrpypn/NRPyPN_shortcuts.py::num_eval`.
 
