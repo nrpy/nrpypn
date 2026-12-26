@@ -18,7 +18,7 @@ Author:  Zachariah B. Etienne
 
 from math import hypot, isfinite
 from numbers import Complex, Real
-from typing import Dict, List, Optional, SupportsFloat, Tuple
+from typing import Dict, List, Optional, Set, SupportsFloat, Tuple, Union
 
 import nrpy.indexedexp as ixp  # NRPy+: Symbolic indexed expression (e.g., tensors, vectors, etc.) support
 import sympy as sp  # SymPy: The Python computer algebra package upon which NRPy+ depends
@@ -229,6 +229,51 @@ def num_eval(
     ValueError: Expression evaluated to a non-finite value: nan
     >>> num_eval(drdt / (m2 - m1), ndrdt=0.0, qmassratio=2.0)
     0.0
+    >>> residual = (drdt - 4 * Pr) / (4 * Pr)
+    >>> num_eval(sp.Subs(residual, Pr, 0), ndrdt=0.0)
+    Traceback (most recent call last):
+        ...
+    ValueError: Expression evaluated to a non-finite value: nan
+    >>> num_eval(sp.Subs(drdt / Pr, Pr, 0), ndrdt=0.0)
+    Traceback (most recent call last):
+        ...
+    ValueError: Expression evaluated to a non-finite value: nan
+    >>> num_eval(sp.Subs(Pr / drdt, Pr, 0), ndrdt=0.0)
+    Traceback (most recent call last):
+        ...
+    ValueError: Expression evaluated to a non-finite value: nan
+    >>> v = sp.Derivative(2 * Pr**2, Pr).subs(Pr, 0)
+    >>> num_eval((drdt - v) / v, ndrdt=0.0)
+    Traceback (most recent call last):
+        ...
+    ValueError: Expression evaluated to a non-finite value: nan
+    >>> relative = sp.Subs(residual, Pr, drdt/4)
+    >>> num_eval(relative + sp.Subs(drdt, drdt, 0), ndrdt=0.0)
+    Traceback (most recent call last):
+        ...
+    ValueError: Expression evaluated to a non-finite value: nan
+    >>> mixed = sp.Subs(4*Pr/drdt, Pr, drdt/4) + sp.Derivative(drdt**2, drdt)
+    >>> num_eval(mixed, ndrdt=0.0)
+    Traceback (most recent call last):
+        ...
+    ValueError: Expression evaluated to a non-finite value: nan
+    >>> num_eval(mixed, ndrdt=0.001)
+    1.002
+    >>> num_eval(sp.Subs(residual, (drdt, Pr), (0, drdt/4)), ndrdt=0.001)
+    -1.0
+    >>> num_eval(sp.Subs(Pt + Pr, (Pt, Pr), (0, Pt)), nPt=2.0)
+    2.0
+    >>> point = sp.Derivative(drdt**2/8, drdt)
+    >>> num_eval(sp.Subs(4*Pr/drdt, Pr, point), ndrdt=0.001)
+    1.0
+    >>> num_eval(sp.Subs(residual, Pr, point), ndrdt=0.0)
+    Traceback (most recent call last):
+        ...
+    ValueError: Expression evaluated to a non-finite value: nan
+    >>> num_eval(sp.Subs(Pr, Pr, Pt + sp.Integral(Pt, (Pt, 0, 1))), nPt=2.0)
+    2.5
+    >>> num_eval(sp.Subs(residual, Pr, sp.Rational(1, 4000)), ndrdt=0.001)
+    0.0
     >>> num_eval(sp.Integral(Pt, (Pt, 0, 1)), nPt=0.0)
     0.5
     >>> num_eval(Pt + sp.Integral(Pt, (Pt, 0, 1)), nPt=2.0)
@@ -244,11 +289,24 @@ def num_eval(
     >>> product_rule = sp.diff(p_t, r) + r * sp.diff(p_t, r, 2)
     >>> isclose(num_eval(nested), num_eval(product_rule), rel_tol=1e-13)
     True
+    >>> u = sp.Symbol("u", positive=True)
+    >>> p = PN_p_t(m1, m2, chi1U, chi2U, 1/u).p_t
+    >>> dp_du = sp.Derivative(p, u).subs(u, 1/r)
+    >>> transformed = sp.Derivative(-dp_du/r, r)
+    >>> isclose(num_eval(transformed), num_eval(product_rule), rel_tol=1e-13)
+    True
+    >>> d = sp.Derivative(q**2, q).subs(q, 2*r)
+    >>> num_eval(sp.Derivative(r*d, r), nr=6.0)
+    48.0
     >>> num_eval(sp.Derivative(m1, r))
     0.0
     >>> x, f = sp.Symbol("x"), sp.Function("f")
     >>> num_eval(sp.Subs(sp.Derivative(x**2, x), x, r))
     24.0
+    >>> num_eval(sp.Subs(sp.Derivative(x + Pt, x), x, r))
+    Traceback (most recent call last):
+        ...
+    ValueError: Expression still contains unresolved symbols: Pt
     >>> num_eval(sp.Derivative(f(r), r))
     Traceback (most recent call last):
         ...
@@ -322,7 +380,12 @@ def num_eval(
     spin2 = _checked_spin((nchi2x, nchi2y, nchi2z), "chi2")
 
     # The Hamiltonians use both r and q for the separation r/M.
-    substitutions = {m1: nm1, m2: nm2, r: nr, q: nr}
+    substitutions: Dict[sp.Expr, Union[float, sp.Expr]] = {
+        m1: nm1,
+        m2: nm2,
+        r: nr,
+        q: nr,
+    }
 
     # In components, Eq. (A.8) of Ajith et al. (arXiv:0709.0093v3) gives
     #   S_A^i = m_A^2 \chi_A^i.
@@ -340,11 +403,12 @@ def num_eval(
 
     # Substitute simultaneously. For example, setting \chi_1^x = 0 first
     # would reduce \chi_1^x / \chi_2^x to zero even when \chi_2^x = 0.
-    expression = sp.sympify(expr)
+    expression: sp.Basic = sp.sympify(expr)
 
     # Inspect each distinct subexpression once. In p_r the same frequency
     # series appears in many different powers of x = (M\Omega)^{2/3}.
     bound = set()
+    delayed = False
     derivatives = set()
     seen = set()
     terms = sp.preorder_traversal(expression)
@@ -355,10 +419,81 @@ def num_eval(
         seen.add(term)
         if isinstance(term, sp.Derivative):
             derivatives.add(term)
+        elif isinstance(term, sp.Subs):
+            delayed = True
         elif isinstance(term, sp.Integral):
             bound.update(term.variables)
         elif hasattr(term, "bound_symbols"):
             bound.update(term.bound_symbols)
+
+    # Differentiation can remove a missing input, e.g. d(x + P_t)/dx.
+    # Leave the substitution unresolved until all free inputs are known.
+    if delayed and expression.free_symbols <= substitutions.keys():
+
+        def differentiate(node: sp.Basic) -> sp.Basic:
+            return node.replace(
+                lambda term: isinstance(term, sp.Derivative),
+                lambda d: d.doit(deep=False),
+            )
+
+        # Keep a point symbolic only in the variables of enclosing operations.
+        # For example, d/dr needs the r in u = 1/r, but a derivative in a
+        # separate summand has no effect on the evaluation point.
+        def at_point(node: sp.Basic, local: Set[sp.Basic]) -> sp.Basic:
+            if not isinstance(node, sp.Subs):
+                if isinstance(node, (sp.Derivative, sp.Integral)):
+                    local = local.union(node.variables)
+                elif hasattr(node, "bound_symbols"):
+                    local = local.union(node.bound_symbols)
+                rebuilt: sp.Basic = node.func(
+                    *(at_point(a, local) if a.has(sp.Subs) else a for a in node.args)
+                )
+                return rebuilt
+
+            # Differentiate p_t(u) before inserting 1/r into dp_t/du.
+            body: sp.Basic = node.expr
+            if body.has(sp.Subs):
+                body = at_point(body, local.union(node.variables))
+            if derivatives:
+                body = differentiate(body)
+            replacements = []
+            for variable, point in zip(node.variables, node.point):
+                if point.has(sp.Subs):
+                    point = at_point(point, local)
+                if derivatives and point.has(sp.Derivative):
+                    point = differentiate(point)
+                inputs = {
+                    s: sp.sympify(substitutions[s])
+                    for s in point.free_symbols - local
+                    if s in substitutions
+                }
+                # In a point such as P_t + Integral(P_t, (P_t, 0, 1)),
+                # substitute only the free P_t.
+                if bound.intersection(inputs) or (
+                    derivatives and point.has(sp.Derivative)
+                ):
+                    point = point.subs(inputs, simultaneous=True)
+                else:
+                    point = point.xreplace(inputs)
+                # Set numerical points together with the free inputs. Setting
+                # either zero first could hide 0/0 in P_r/drdt or drdt/P_r.
+                if point.is_number:
+                    if (
+                        node is expression
+                        and len(node.variables) == 1
+                        and isinstance(variable, sp.Symbol)
+                    ):
+                        substitutions[variable] = point
+                        return body
+                    dummy = sp.Dummy()
+                    substitutions[dummy] = point
+                    point = dummy
+                replacements.append((variable, point))
+            return body.subs(replacements, simultaneous=len(replacements) > 1)
+
+        expression = at_point(expression, set())
+        if derivatives:
+            derivatives = expression.atoms(sp.Derivative)
 
     # For d(r dp_t/dr)/dr, evaluate dp_t/dr before differentiating the
     # product. Leave derivatives with missing inputs unresolved.
@@ -378,12 +513,14 @@ def num_eval(
         for d in sorted(nested, key=lambda d: len(d.atoms(sp.Derivative))):
             resolved[d] = d.xreplace(resolved).doit(deep=False)
         expression = expression.xreplace(resolved)
-    if bound:
+    if bound or delayed:
         # In \int_0^1 P_t dP_t, P_t is a dummy variable even if nPt was supplied.
         free = expression.free_symbols
         substitutions = {s: value for s, value in substitutions.items() if s in free}
-    if bound.intersection(substitutions) or (
-        derivatives and expression.has(sp.Derivative)
+    if (
+        bound.intersection(substitutions)
+        or (derivatives and expression.has(sp.Derivative))
+        or (delayed and expression.has(sp.Subs))
     ):
         # Only subs distinguishes the free and bound occurrences of P_t
         # in an expression such as P_t + \int_0^1 P_t dP_t.

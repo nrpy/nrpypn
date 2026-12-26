@@ -162,9 +162,17 @@ Evidence (descriptive behavior): `nrpypn/NRPyPN_shortcuts.py::num_eval`, `nrpypn
 
 `num_eval` substitutes all values simultaneously so that a zero numerator
 cannot hide a zero denominator in expressions such as `chi1U[0]/chi2U[0]`.
-With all inputs supplied, it evaluates nested derivatives from the inside
-out. For $d(r\,dp_t/dr)/dr$, it computes $dp_t/dr$ symbolically before
-differentiating the product and substituting the separation. If SymPy
+This includes numerical points in SymPy `Subs`. For example, at `Pr = 0`
+and `ndrdt = 0`, the relative difference `(drdt - 4*Pr)/(4*Pr)` is
+undefined. `num_eval` raises `ValueError` without taking a limit.
+
+Evidence (descriptive behavior): `nrpypn/NRPyPN_shortcuts.py::num_eval`.
+
+With all inputs supplied, `num_eval` evaluates nested derivatives from the
+inside out. For $d(r\,dp_t/dr)/dr$, it computes $dp_t/dr$ symbolically before
+differentiating the product and substituting the separation. If the inner
+derivative uses $u=1/r$, it computes $dp_t/du$, substitutes $1/r$ for $u$,
+then differentiates $-(dp_t/du)/r$ with respect to $r$. If SymPy
 cannot resolve a substitution such as $f'(r)$ at `r = nr` with $f$
 undefined, `num_eval` raises `ValueError`.
 `sp.pi` and `gamma_EulerMascheroni` remain symbolic until `sp.N(..., 32)`.
