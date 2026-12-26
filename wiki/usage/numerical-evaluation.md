@@ -167,8 +167,15 @@ and `ndrdt = 0`, the relative difference `(drdt - 4*Pr)/(4*Pr)` is
 undefined. The same rule applies when comparing a derivative to a reference
 value. If both the spin-orbit derivative and its reference vanish at zero
 spin, their ratio is undefined even if symbolic simplification would give
-one. `num_eval` raises `ValueError` for a zero denominator still present in
-the input expression.
+one. `num_eval` raises `ValueError` for these undefined ratios.
+
+Evidence (descriptive behavior): `nrpypn/NRPyPN_shortcuts.py::num_eval`.
+
+**WONTFIX — reusing a free spin component as an integration variable.**
+If an integral in the same expression binds `S1U[2]`, SymPy can cancel
+the free `S1U[2]` in the derivative ratio before `num_eval` substitutes
+zero spin. The undefined ratio can then appear to equal one. Use a
+distinct integration variable.
 
 Evidence (descriptive behavior): `nrpypn/NRPyPN_shortcuts.py::num_eval`.
 
