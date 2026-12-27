@@ -26,9 +26,9 @@ class PN_Hamiltonian_NS:
 
     :param m1: Mass of the first object
     :param m2: Mass of the second object
-    :param PU: Momentum 3-vector
-    :param nU: Unit vector pointing from m1 to m2
-    :param q: Scalar related to the separation between m1 and m2
+    :param PU: Momentum 3-vector (dimensionful; rescaled internally to pU = PU / mu)
+    :param nU: Unit separation vector between m1 and m2 (e.g., n12U = (x1 - x2)/r12 from m2 to m1; all nonspinning terms through 3PN depend only on (nU . pU)^2 and are invariant under nU -> -nU)
+    :param q: Dimensionless separation q = r / (m1 + m2) between m1 and m2 (equals r when M = m1 + m2 = 1)
 
     Stored expressions:
     - H_Newt (sp.Expr): Newtonian Hamiltonian
@@ -37,12 +37,12 @@ class PN_Hamiltonian_NS:
     - H_NS_3PN (sp.Expr): 3rd order Post-Newtonian Hamiltonian
 
     Basic functions:
-    f_H_Newt__H_NS_1PN__H_NS_2PN(m1,m2, pU, nU, q): Compute H_Newt,
-                                                    H_NS_1PN, and H_NS_2PN
-                                                    and store to class
-                                                    variables of the same
-                                                    names.
-    f_H_NS_3PN: Compute H_NS_3PN, and store to global variable of same name
+    f_H_Newt__H_NS_1PN__H_NS_2PN(m1, m2, PU, nU, q): Compute H_Newt,
+                                                     H_NS_1PN, and H_NS_2PN
+                                                     and store to class
+                                                     attributes of the same
+                                                     names.
+    f_H_NS_3PN: Compute H_NS_3PN, and store to the class attribute self.H_NS_3PN
     """
 
     def __init__(
@@ -64,9 +64,9 @@ class PN_Hamiltonian_NS:
 
         :param m1: Mass of the first object
         :param m2: Mass of the second object
-        :param PU: Momentum 3-vector
-        :param nU: Unit vector nU, as in the class parameters
-        :param q: Scalar related to the separation between m1 and m2
+        :param PU: Momentum 3-vector (dimensionful; rescaled internally to pU = PU / mu)
+        :param nU: Unit separation vector nU, as in the class parameters
+        :param q: Dimensionless separation q = r / (m1 + m2) between m1 and m2
         """
         mu = m1 * m2 / (m1 + m2)
         eta = m1 * m2 / (m1 + m2) ** 2
@@ -97,9 +97,9 @@ class PN_Hamiltonian_NS:
 
         :param m1: Mass of the first object
         :param m2: Mass of the second object
-        :param PU: Momentum 3-vector
-        :param nU: Unit vector nU, as in the class parameters
-        :param q: Scalar related to the separation between m1 and m2
+        :param PU: Momentum 3-vector (dimensionful; rescaled internally to pU = PU / mu)
+        :param nU: Unit separation vector nU, as in the class parameters
+        :param q: Dimensionless separation q = r / (m1 + m2) between m1 and m2
         """
         mu = m1 * m2 / (m1 + m2)
         eta = m1 * m2 / (m1 + m2) ** 2

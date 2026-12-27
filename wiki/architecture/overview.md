@@ -43,13 +43,12 @@ names identify the stored expressions.
 
 ### Numerical Call Sequence
 
-`eval__P_t__and__P_r` constructs `PN_p_t` and `PN_p_r` using the shared
-symbols. It evaluates `pt.p_t` with `num_eval`, evaluates `pr.p_r` with the
-same physical inputs plus the computed `nPt`, and returns
-`(float(nPt), float(nPr))`. It constructs the expressions on each call; there
-is no saved-expression cache in this function.
+`eval__P_t__and__P_r` uses the cached circular expressions in `PN_p_r`
+to compute the tangential momentum and the inward speed needed for the
+radial momentum. See [Numerical Evaluation](../usage/numerical-evaluation.md#tangential-evaluation-and-the-radial-method)
+for the evaluation order and positivity checks.
 
-Evidence (descriptive behavior): `nrpypn/eval_p_t_and_p_r.py::eval__P_t__and__P_r`; corroboration: `nrpypn/quasicirc.py::main`.
+Evidence (descriptive behavior): `nrpypn/PN_p_r.py::_circular_expressions`, `nrpypn/eval_p_t_and_p_r.py::eval__P_t__and__P_r`.
 
 The radial expression depends on the Hamiltonian modules as well as the
 frequency and flux modules. `f_Htot_xyplane_binary` calls `_plane_hamiltonian`,
@@ -87,7 +86,7 @@ with a printed reference or stored values can establish.
 - [PN_p_t.py](../../nrpypn/PN_p_t.py) — `PN_p_t.__init__`, `f_p_t`, and the `__main__` block.
 - [PN_MOmega.py](../../nrpypn/PN_MOmega.py) — `PN_MOmega.__init__` and `f_MOmega`.
 - [PN_dE_GW_dt_and_dM_dt.py](../../nrpypn/PN_dE_GW_dt_and_dM_dt.py) — `PN_dE_GW_dt_and_dM_dt.__init__` and `f_dE_GW_dt_and_dM_dt`.
-- [PN_p_r.py](../../nrpypn/PN_p_r.py) — `_plane_hamiltonian`, `_circular_balance`, `PN_p_r.__init__`, `f_Htot_xyplane_binary`, `f_dr_dt`, and the `__main__` block.
+- [PN_p_r.py](../../nrpypn/PN_p_r.py) — `_plane_hamiltonian`, `_circular_balance`, `_circular_expressions`, `PN_p_r.__init__`, `f_Htot_xyplane_binary`, `f_dr_dt`, and the `__main__` block.
 - [eval_p_t_and_p_r.py](../../nrpypn/eval_p_t_and_p_r.py) — `eval__P_t__and__P_r` and `test_results_against_trusted`.
 - [quasicirc.py](../../nrpypn/quasicirc.py) — `main` and the `__main__` block.
 

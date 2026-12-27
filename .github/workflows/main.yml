@@ -171,7 +171,7 @@ jobs:
 
       - name: Compare p_t and p_r against the stored physical-case regression values, then run the command-line example.
         run: |
-          # The comparison accepts NaN momenta, so every evaluated momentum must also be finite.
+          # test_results_against_trusted() and evaluate_finite independently reject non-finite momenta.
           PYTHONPATH=.:$PYTHONPATH python - <<'PYEOF'
           from math import isfinite
           from unittest.mock import patch

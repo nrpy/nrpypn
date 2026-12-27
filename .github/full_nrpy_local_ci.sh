@@ -126,8 +126,9 @@ fi
 echo ""
 echo "All static analysis tests passed successfully."
 
-# Compare tangential and radial momenta for the stored physical cases. The
-# comparison accepts NaN momenta, so every evaluated momentum must also be finite.
+# Compare tangential and radial momenta for the stored physical cases.
+# test_results_against_trusted() checks finiteness directly; keep evaluate_finite
+# here as an independent finite-output guard.
 echo ""
 echo "Running the physical-case momentum regression..."
 PYTHONPATH=.:$PYTHONPATH python - <<'PYEOF'

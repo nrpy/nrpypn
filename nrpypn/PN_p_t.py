@@ -34,13 +34,14 @@ class PN_p_t:
 
     The expression has the form
     p_t = q / (sqrt(r) * (1 + q)^2) * (1 + sum_{k=2}^7 (a_k / r^{k/2})),
-    where the methods below construct the a_k terms.
+    where r is the dimensionless separation r_phys / M (assuming M = m1 + m2 = 1)
+    and the methods below construct the a_k terms.
 
     :param m1: mass of object 1
     :param m2: mass of object 2
     :param chi1U: spin of object 1
     :param chi2U: spin of object 2
-    :param r: radius of separation
+    :param r: dimensionless radius of separation r_phys / M (with M = m1 + m2 = 1)
     """
 
     def __init__(

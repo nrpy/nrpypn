@@ -63,10 +63,10 @@ Evidence (descriptive behavior): `nrpypn/PN_p_t.py::PN_p_t.p_t__a_7`; `nrpypn/PN
 
 In `PN_p_r.f_dr_dt`, the tangential series supplies \(dp_t/dr\) in the
 circular-Hamiltonian derivative, and `.MOmega` supplies the flux input.
-The numerical driver evaluates `.p_t` first and passes its numerical value
-as `nPt` when evaluating `.p_r`.
+[Numerical Evaluation](../../usage/numerical-evaluation.md#tangential-evaluation-and-the-radial-method)
+explains how the momentum evaluator uses the numerical `p_t` and `M Omega`.
 
-Evidence (descriptive behavior): `nrpypn/PN_p_r.py::PN_p_r.f_dr_dt`; `nrpypn/eval_p_t_and_p_r.py::eval__P_t__and__P_r`; corroboration: `nrpypn/NRPyPN_shortcuts.py::num_eval`.
+Evidence (descriptive behavior): `nrpypn/PN_p_r.py::PN_p_r.f_dr_dt`, `nrpypn/PN_p_r.py::_circular_balance`, `nrpypn/eval_p_t_and_p_r.py::eval__P_t__and__P_r`.
 
 ### Nonspinning radial frequency and momentum response
 
@@ -103,7 +103,7 @@ Evidence (descriptive behavior): `nrpypn/PN_small_eccentricity.py::_response_fun
 - [PN_p_t.py](../../../nrpypn/PN_p_t.py) — `PN_p_t.__init__`, `p_t__a_2_thru_a_4`, `p_t__a_5_thru_a_6`, `p_t__a_7`, and `f_p_t`.
 - [PN_MOmega.py](../../../nrpypn/PN_MOmega.py) — `PN_MOmega.__init__`, `MOmega__a_2_thru_a_4`, `MOmega__a_7`, and `f_MOmega`.
 - [PN_Hamiltonian_SSS.py](../../../nrpypn/PN_Hamiltonian_SSS.py) — `PN_Hamiltonian_SSS.f_H_SSS_3PN`.
-- [PN_p_r.py](../../../nrpypn/PN_p_r.py) — `PN_p_r.f_dr_dt`.
+- [PN_p_r.py](../../../nrpypn/PN_p_r.py) — `PN_p_r.f_dr_dt` and `_circular_balance`.
 - [PN_Hamiltonian_NS.py](../../../nrpypn/PN_Hamiltonian_NS.py) — nonspinning ADM Hamiltonian through 1PN.
 - [PN_small_eccentricity.py](../../../nrpypn/PN_small_eccentricity.py) — `_response_function`, `eval_small_eccentricity_response`, `small_eccentricity_correction`.
 - [eval_p_t_and_p_r.py](../../../nrpypn/eval_p_t_and_p_r.py) — `eval__P_t__and__P_r`.
